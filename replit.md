@@ -26,15 +26,24 @@ Preferred communication style: Simple, everyday language.
 
 **Color System**: Semantic color palette with separate light/dark mode themes. Impact scores use a 7-level gradient system (major loss to major win) with distinct HSL values for each level.
 
-**Starburst Visualization**: Custom SVG implementation with the following geometric properties:
-- **Line Length**: Pure magnitude representation - `lineLength = maxRadius × (|score| / 10)` with no artificial minimums
-- **Circle Radius**: Proportional to line length - `circleRadius = min(32px, lineLength × 0.4)` ensuring circles never extend past center
-- **Icon Sizing**: Proportional to circle radius - `iconSize = circleRadius × 1.2`, only rendered when `circleRadius > 10px`
+**Starburst Visualization**: Custom SVG implementation with baseline positioning system:
+- **Baseline Positioning**: All stakeholders have a fixed baseline position for zero impact (60% of max radius)
+  - Score = 0: Stays at baseline position
+  - Negative scores (-10 to 0): Move toward center (20% to 60% of max radius)
+  - Positive scores (0 to +10): Move away from center (60% to 100% of max radius)
+- **Line Length**: `lineLength = baselineRadius + (clampedScore/10) × (maxRadius - baselineRadius)`
+  - Scores clamped to [-10, +10] range to ensure valid positioning
+  - Baseline radius = 60% of max radius
+- **Circle Radius**: Scales from 16px (at baseline) to 32px (at extremes) based on distance from baseline
+  - Formula: `circleRadius = 16 + (distanceFromBaseline / maxDistance) × 16`
+  - Guard against division by zero for small viewports
+- **Icon Sizing**: Proportional to circle radius - `iconSize = circleRadius × 1.2`
+  - Always visible since baseline ensures minimum distance from center
 - **Label Positioning**: Dynamically offset from endpoint by `circleRadius + 15px` to maintain alignment
 - **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
 - **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
 
-This design ensures accurate magnitude encoding while preventing geometric overlap at the center point. Zero or near-zero scores render as minimal/invisible markers, accurately representing negligible impact.
+This baseline-centered design accurately represents changes from neutral impact, with negative scores showing contraction toward center and positive scores showing expansion outward.
 
 ### Backend Architecture
 
