@@ -1,0 +1,596 @@
+# Healthcare Radar AI Integration
+## Claude API Prompts & Response Handling
+
+---
+
+## Overview
+
+This document contains the complete Claude API integration for generating healthcare policy impact scenarios. The AI analyzes user input and returns comprehensive stakeholder impact assessments.
+
+---
+
+## API Configuration
+
+### Endpoint
+
+```typescript
+const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-20250514";
+const MAX_TOKENS = 4000;
+```
+
+**Note:** In Replit, API key is not required - handled automatically
+
+### Basic API Call Structure
+
+```typescript
+async function callClaudeAPI(prompt: string): Promise<any> {
+  const response = await fetch(CLAUDE_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      messages: [{
+        role: "user",
+        content: prompt
+      }]
+    })
+  });
+  
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status}`);
+  }
+  
+  const data = await response.json();
+  return data.content[0].text;
+}
+```
+
+---
+
+## Main Prompt Template
+
+### Complete Prompt
+
+```typescript
+function generateScenarioPrompt(formData: ScenarioFormData): string {
+  return `You are an expert healthcare policy analyst using the "Health as Other People" stakeholder framework.
+
+SCENARIO TO ANALYZE:
+Change Type: ${formData.changeType}
+Description: ${formData.description}
+Change Drivers: ${formData.changeDrivers.join(', ')}
+Financial Scale: ${formData.financialScale}
+
+ANALYSIS REQUIREMENTS:
+
+1. SCORING SCALE (-10 to +10):
+   -10 to -7: Existential threat (business model collapse, massive access loss)
+   -6 to -4: Major harm (significant revenue loss, substantial access barriers)
+   -3 to -1: Minor negative impact
+   0: Neutral or offsetting effects
+   +1 to +3: Minor positive impact
+   +4 to +6: Significant win (material benefit, meaningful improvement)
+   +7 to +10: Transformational opportunity (fundamental positive change)
+
+2. TIMEFRAMES TO ANALYZE:
+   - Immediate (0-12 months): Direct implementation effects
+   - Five Year (5 years): Market adaptation and secondary effects
+   - Ten Year (10 years): Long-term equilibrium and systemic changes
+
+3. STAKEHOLDER GROUPS:
+   Main: patients, providers, payers, government, suppliers
+   
+   Sub-stakeholders by group:
+   - Patients: commercial, medicare, medicaid, uninsured, advocacy
+   - Providers: hospitals, physicians, behavioral, postAcute, ambulatory
+   - Payers: insurers, employers, pbms, govPrograms, brokers
+   - Government: programAdmin, regulatory, publicHealth, policy, stateLocal
+   - Suppliers: pharma, devices, healthIT, digital, services
+
+4. CRITICAL ANALYSIS PRINCIPLES:
+   - Show realistic variance WITHIN stakeholder groups (sub-stakeholders should differ by at least 3-5 points)
+   - Identify second-order effects (especially in 5Y and 10Y timeframes)
+   - Consider implementation complexity and unintended consequences
+   - Be realistic about timeframes (change takes time, resistance matters)
+   - Acknowledge uncertainty and provide confidence assessment
+
+5. INSIGHT GENERATION:
+   Generate 3-5 insights across these types:
+   - pattern: Clear winners/losers, coalitions, systematic effects
+   - second_order: Cascading effects, unintended consequences, feedback loops
+   - variance: Surprising differences within stakeholder groups
+   - quality: Confidence level assessment, data quality, prediction reliability
+
+FORMATTING RULES:
+- Main stakeholder justifications: 2-3 sentences with specific mechanisms
+- Sub-stakeholder justifications: 1-2 sentences each
+- Be specific (mention dollar amounts, percentages, mechanisms)
+- Avoid vague language - be definitive about impacts
+- Show WHY impacts occur, not just THAT they occur
+
+OUTPUT FORMAT - RETURN ONLY VALID JSON:`;
+
+  // Note: Full JSON structure provided in next section for clarity
+}
+```
+
+### JSON Response Structure
+
+```json
+{
+  "scenarioName": "Brief name (max 40 chars)",
+  "scenarioDescription": "One sentence description",
+  "confidenceLevel": "high|medium|low",
+  "confidenceReasoning": "1-2 sentence explanation",
+  "impacts": {
+    "immediate": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}},
+    "fiveYear": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}},
+    "tenYear": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}}
+  },
+  "justifications": {
+    "immediate": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
+    "fiveYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
+    "tenYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."}
+  },
+  "subStakeholders": {
+    "patients": {
+      "impacts": {
+        "immediate": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}},
+        "fiveYear": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}},
+        "tenYear": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}}
+      },
+      "justifications": {
+        "immediate": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."},
+        "fiveYear": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."},
+        "tenYear": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."}
+      }
+    },
+    "providers": {
+      "impacts": {
+        "immediate": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}},
+        "fiveYear": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}},
+        "tenYear": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}}
+      },
+      "justifications": {
+        "immediate": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."},
+        "fiveYear": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."},
+        "tenYear": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."}
+      }
+    },
+    "payers": {
+      "impacts": {
+        "immediate": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}},
+        "fiveYear": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}},
+        "tenYear": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}}
+      },
+      "justifications": {
+        "immediate": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."},
+        "fiveYear": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."},
+        "tenYear": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."}
+      }
+    },
+    "government": {
+      "impacts": {
+        "immediate": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}},
+        "fiveYear": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}},
+        "tenYear": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}}
+      },
+      "justifications": {
+        "immediate": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."},
+        "fiveYear": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."},
+        "tenYear": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."}
+      }
+    },
+    "suppliers": {
+      "impacts": {
+        "immediate": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}},
+        "fiveYear": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}},
+        "tenYear": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}}
+      },
+      "justifications": {
+        "immediate": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."},
+        "fiveYear": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."},
+        "tenYear": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."}
+      }
+    }
+  },
+  "insights": [
+    {"type": "pattern", "description": "Clear insight about winners/losers or patterns", "significance": "high|medium|low"},
+    {"type": "second_order", "description": "Cascading effect or unintended consequence", "significance": "high|medium|low", "timeframe": "fiveYear|tenYear"},
+    {"type": "variance", "description": "Surprising within-group differences", "significance": "high|medium|low"},
+    {"type": "quality", "description": "Confidence assessment", "significance": "high|medium|low"}
+  ]
+}
+```
+
+---
+
+## Response Parsing
+
+### Clean and Parse JSON
+
+```typescript
+function parseAIResponse(responseText: string): any {
+  // Remove markdown code blocks if present
+  let cleanText = responseText
+    .replace(/```json\n?/g, '')
+    .replace(/```\n?/g, '')
+    .trim();
+  
+  // Parse JSON
+  try {
+    const parsed = JSON.parse(cleanText);
+    return parsed;
+  } catch (error) {
+    console.error('JSON parse error:', error);
+    console.error('Response text:', cleanText);
+    throw new Error('Failed to parse AI response as JSON');
+  }
+}
+```
+
+### Validation
+
+```typescript
+function validateAIResponse(data: any): string[] {
+  const errors: string[] = [];
+  
+  // Check required fields
+  if (!data.scenarioName || data.scenarioName.length > 40) {
+    errors.push('Scenario name missing or too long');
+  }
+  
+  if (!data.scenarioDescription) {
+    errors.push('Scenario description missing');
+  }
+  
+  if (!['high', 'medium', 'low'].includes(data.confidenceLevel)) {
+    errors.push('Invalid confidence level');
+  }
+  
+  // Check impacts structure
+  ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+    if (!data.impacts?.[timeframe]) {
+      errors.push(`Missing impacts for ${timeframe}`);
+      return;
+    }
+    
+    ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
+      const score = data.impacts[timeframe][stakeholder]?.score;
+      if (typeof score !== 'number' || score < -10 || score > 10) {
+        errors.push(`Invalid ${stakeholder} score for ${timeframe}: ${score}`);
+      }
+    });
+  });
+  
+  // Check justifications exist
+  ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+    if (!data.justifications?.[timeframe]) {
+      errors.push(`Missing justifications for ${timeframe}`);
+    }
+  });
+  
+  // Check sub-stakeholders exist
+  if (!data.subStakeholders) {
+    errors.push('Missing subStakeholders');
+  }
+  
+  // Check insights
+  if (!Array.isArray(data.insights) || data.insights.length < 3) {
+    errors.push('Must have at least 3 insights');
+  }
+  
+  return errors;
+}
+```
+
+### Warning Detection
+
+```typescript
+function detectWarnings(data: any): string[] {
+  const warnings: string[] = [];
+  
+  // Check for unrealistic uniformity
+  ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+    const scores = Object.values(data.impacts[timeframe]).map((s: any) => s.score);
+    const allPositive = scores.every(s => s > 5);
+    const allNegative = scores.every(s => s < -5);
+    
+    if (allPositive) {
+      warnings.push(`All ${timeframe} impacts are highly positive - unusual`);
+    }
+    if (allNegative) {
+      warnings.push(`All ${timeframe} impacts are highly negative - unusual`);
+    }
+  });
+  
+  // Check sub-stakeholder variance
+  Object.entries(data.subStakeholders).forEach(([parent, subData]: [string, any]) => {
+    ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+      const subScores = Object.values(subData.impacts[timeframe]).map((s: any) => s.score);
+      const variance = Math.max(...subScores) - Math.min(...subScores);
+      
+      if (variance < 2) {
+        warnings.push(`Low variance in ${parent} sub-stakeholders for ${timeframe} (${variance} points)`);
+      }
+    });
+  });
+  
+  return warnings;
+}
+```
+
+---
+
+## Complete Generation Function
+
+```typescript
+interface ScenarioFormData {
+  changeType: 'policy' | 'technology' | 'business' | 'market';
+  description: string;
+  changeDrivers: string[];
+  financialScale: string;
+}
+
+async function generateScenario(formData: ScenarioFormData): Promise<Scenario> {
+  // 1. Generate prompt
+  const prompt = generateScenarioPrompt(formData);
+  
+  // 2. Call API
+  const responseText = await callClaudeAPI(prompt);
+  
+  // 3. Parse response
+  const parsedData = parseAIResponse(responseText);
+  
+  // 4. Validate
+  const errors = validateAIResponse(parsedData);
+  if (errors.length > 0) {
+    throw new Error(`AI response validation failed: ${errors.join(', ')}`);
+  }
+  
+  // 5. Check for warnings
+  const warnings = detectWarnings(parsedData);
+  if (warnings.length > 0) {
+    console.warn('AI response warnings:', warnings);
+    // Optionally show warnings to user
+  }
+  
+  // 6. Transform to Scenario object
+  const scenario: Scenario = {
+    id: `gen_${Date.now()}`,
+    name: parsedData.scenarioName,
+    description: parsedData.scenarioDescription,
+    changeType: formData.changeType,
+    changeDrivers: formData.changeDrivers,
+    financialScale: formData.financialScale,
+    confidenceLevel: parsedData.confidenceLevel,
+    confidenceReasoning: parsedData.confidenceReasoning,
+    impacts: parsedData.impacts,
+    justifications: parsedData.justifications,
+    subStakeholders: parsedData.subStakeholders,
+    insights: parsedData.insights
+  };
+  
+  return scenario;
+}
+```
+
+---
+
+## Error Handling
+
+### Retry Logic
+
+```typescript
+async function generateScenarioWithRetry(
+  formData: ScenarioFormData,
+  maxRetries: number = 2
+): Promise<Scenario> {
+  let lastError: Error | null = null;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await generateScenario(formData);
+    } catch (error) {
+      lastError = error as Error;
+      console.error(`Attempt ${attempt + 1} failed:`, error);
+      
+      if (attempt < maxRetries) {
+        // Wait before retry (exponential backoff)
+        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+      }
+    }
+  }
+  
+  throw new Error(`Failed to generate scenario after ${maxRetries + 1} attempts: ${lastError?.message}`);
+}
+```
+
+### User-Friendly Error Messages
+
+```typescript
+function getUserFriendlyError(error: Error): string {
+  const message = error.message.toLowerCase();
+  
+  if (message.includes('timeout') || message.includes('network')) {
+    return 'Network error. Please check your connection and try again.';
+  }
+  
+  if (message.includes('json') || message.includes('parse')) {
+    return 'AI generated an invalid response. Please try again.';
+  }
+  
+  if (message.includes('validation')) {
+    return 'AI response was incomplete. Please try regenerating.';
+  }
+  
+  if (message.includes('rate limit')) {
+    return 'Too many requests. Please wait a moment and try again.';
+  }
+  
+  return 'An unexpected error occurred. Please try again.';
+}
+```
+
+---
+
+## Progress States
+
+### Progress Tracking
+
+```typescript
+const GENERATION_STEPS = [
+  'Analyzing scenario context...',
+  'Calculating immediate impacts...',
+  'Projecting 5-year effects...',
+  'Modeling 10-year outcomes...',
+  'Analyzing sub-stakeholder variance...',
+  'Identifying second-order effects...',
+  'Generating insights...',
+  'Finalizing analysis...'
+];
+
+function simulateProgress(
+  onProgress: (step: string, percent: number) => void
+): () => void {
+  let currentStep = 0;
+  
+  const interval = setInterval(() => {
+    if (currentStep < GENERATION_STEPS.length) {
+      onProgress(
+        GENERATION_STEPS[currentStep],
+        ((currentStep + 1) / GENERATION_STEPS.length) * 100
+      );
+      currentStep++;
+    }
+  }, 2500); // Update every 2.5 seconds
+  
+  // Return cleanup function
+  return () => clearInterval(interval);
+}
+```
+
+### Usage in Component
+
+```typescript
+async function handleGenerate() {
+  setIsGenerating(true);
+  setGenerationError(null);
+  
+  // Start progress simulation
+  const stopProgress = simulateProgress((step, percent) => {
+    setProgressText(step);
+    setProgressPercent(percent);
+  });
+  
+  try {
+    const scenario = await generateScenarioWithRetry(formData);
+    
+    // Save to database
+    saveScenario(scenario);
+    
+    // Add to session state
+    setScenarios(prev => [scenario, ...prev]);
+    setCurrentScenarioId(scenario.id);
+    
+  } catch (error) {
+    setGenerationError(getUserFriendlyError(error as Error));
+  } finally {
+    stopProgress();
+    setIsGenerating(false);
+    setProgressText('');
+    setProgressPercent(0);
+  }
+}
+```
+
+---
+
+## Testing Prompts
+
+### Test with Known Scenarios
+
+```typescript
+const TEST_SCENARIOS = [
+  {
+    changeType: 'policy',
+    description: 'Mandatory hospital price transparency for all procedures',
+    changeDrivers: ['Federal government', 'Market forces'],
+    financialScale: '$10-100B'
+  },
+  {
+    changeType: 'technology',
+    description: 'AI-powered prior authorization for all procedures over $10,000',
+    changeDrivers: ['Federal government', 'Technology disruption'],
+    financialScale: '$10-100B'
+  }
+];
+
+async function testAIGeneration() {
+  for (const testCase of TEST_SCENARIOS) {
+    console.log('Testing:', testCase.description);
+    try {
+      const scenario = await generateScenario(testCase);
+      console.log('✓ Generated successfully:', scenario.name);
+    } catch (error) {
+      console.error('✗ Failed:', error);
+    }
+  }
+}
+```
+
+---
+
+## Response Time Expectations
+
+**Typical Generation Times:**
+- Simple scenarios: 10-15 seconds
+- Complex scenarios: 20-30 seconds
+- With retries: Up to 60 seconds
+
+**Timeout Configuration:**
+```typescript
+const API_TIMEOUT_MS = 45000; // 45 seconds
+
+async function callClaudeAPIWithTimeout(prompt: string): Promise<any> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  
+  try {
+    const response = await fetch(CLAUDE_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        messages: [{ role: "user", content: prompt }]
+      }),
+      signal: controller.signal
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (!response.ok) {
+      throw new Error(`API request failed: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return data.content[0].text;
+    
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error.name === 'AbortError') {
+      throw new Error('Request timeout - AI took too long to respond');
+    }
+    throw error;
+  }
+}
+```
+
+---
+
+**This AI integration guide is complete and ready for implementation. It provides everything needed to connect the form to Claude API and parse responses into the database format.**

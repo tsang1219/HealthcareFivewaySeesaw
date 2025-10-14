@@ -1,0 +1,757 @@
+# Healthcare Radar - Final Implementation Guide
+
+## Setup
+
+```bash
+npm install recharts better-sqlite3 lucide-react
+
+# If better-sqlite3 fails:
+npm install better-sqlite3@9.2.2 --build-from-source
+
+# Backup if Recharts fails:
+npm install react-chartjs-2 chart.js
+```
+
+---
+
+## Complete File Structure
+
+```
+src/
+├── App.tsx              (main component - below)
+├── types.ts             (TypeScript interfaces)
+├── db.ts               (SQLite database layer)
+├── ai.ts               (Claude/OpenAI API calls)
+├── utils.ts            (helper functions + quotes)
+└── seed.ts             (see SEED_DATA.md - run once)
+```
+
+---
+
+## 1. types.ts
+
+```typescript
+export interface Scenario {
+  id: string;
+  name: string;
+  description: string;
+  changeType: 'policy' | 'technology' | 'business' | 'market';
+  changeDrivers: string[];
+  financialScale: string;
+  confidenceLevel?: string;
+  confidenceReasoning?: string;
+  impacts: {
+    immediate: StakeholderImpacts;
+    fiveYear: StakeholderImpacts;
+    tenYear: StakeholderImpacts;
+  };
+  justifications: {
+    immediate: StakeholderJustifications;
+    fiveYear: StakeholderJustifications;
+    tenYear: StakeholderJustifications;
+  };
+  subStakeholders: {
+    patients: SubStakeholderData;
+    providers: SubStakeholderData;
+    payers: SubStakeholderData;
+    government: SubStakeholderData;
+    suppliers: SubStakeholderData;
+  };
+  insights: Insight[];
+}
+
+export interface StakeholderImpacts {
+  patients: { score: number };
+  providers: { score: number };
+  payers: { score: number };
+  government: { score: number };
+  suppliers: { score: number };
+}
+
+export interface StakeholderJustifications {
+  patients: string;
+  providers: string;
+  payers: string;
+  government: string;
+  suppliers: string;
+}
+
+export interface SubStakeholderData {
+  impacts: {
+    immediate: Record<string, { score: number }>;
+    fiveYear: Record<string, { score: number }>;
+    tenYear: Record<string, { score: number }>;
+  };
+  justifications: {
+    immediate: Record<string, string>;
+    fiveYear: Record<string, string>;
+    tenYear: Record<string, string>;
+  };
+}
+
+export interface Insight {
+  type: 'pattern' | 'second_order' | 'variance' | 'quality';
+  description: string;
+  significance: 'high' | 'medium' | 'low';
+  timeframe?: string;
+}
+
+export interface ScenarioFormData {
+  changeType: 'policy' | 'technology' | 'business' | 'market';
+  description: string;
+  changeDrivers: string[];
+  financialScale: string;
+}
+```
+
+---
+
+## 2. utils.ts
+
+```typescript
+export function getImpactColor(score: number): string {
+  if (score >= 7) return '#22c55e';
+  if (score >= 4) return '#4ade80';
+  if (score >= 1) return '#86efac';
+  if (score >= -3) return '#6b7280';
+  if (score >= -6) return '#fca5a5';
+  if (score >= -9) return '#f87171';
+  return '#ef4444';
+}
+
+export function getImpactLabel(score: number): string {
+  if (score >= 7) return 'Major Win';
+  if (score >= 4) return 'Win';
+  if (score >= 1) return 'Small Win';
+  if (score >= -3) return 'Neutral';
+  if (score >= -6) return 'Small Loss';
+  if (score >= -9) return 'Loss';
+  return 'Major Loss';
+}
+
+export function formatChartData(scenario: any, timeframe: string, viewMode: string) {
+  if (viewMode === 'main') {
+    return [
+      { stakeholder: 'Patients', score: scenario.impacts[timeframe].patients.score },
+      { stakeholder: 'Providers', score: scenario.impacts[timeframe].providers.score },
+      { stakeholder: 'Payers', score: scenario.impacts[timeframe].payers.score },
+      { stakeholder: 'Government', score: scenario.impacts[timeframe].government.score },
+      { stakeholder: 'Suppliers', score: scenario.impacts[timeframe].suppliers.score }
+    ];
+  }
+  
+  const subData = scenario.subStakeholders[viewMode];
+  const subNames = {
+    patients: ['Commercial', 'Medicare', 'Medicaid', 'Uninsured', 'Advocacy'],
+    providers: ['Hospitals', 'Physicians', 'Behavioral', 'Post-Acute', 'Ambulatory'],
+    payers: ['Insurers', 'Employers', 'PBMs', 'Gov Programs', 'Brokers'],
+    government: ['Program Admin', 'Regulatory', 'Public Health', 'Policy', 'State/Local'],
+    suppliers: ['Pharma', 'Devices', 'Health IT', 'Digital', 'Services']
+  };
+  
+  const keys = Object.keys(subData.impacts[timeframe]);
+  return keys.map((key, i) => ({
+    stakeholder: subNames[viewMode][i],
+    score: subData.impacts[timeframe][key].score
+  }));
+}
+
+// Loading quotes
+export const LOADING_QUOTES = [
+  "Healthcare is simple. Said no one ever.",
+  "In healthcare, everyone loses except the people making PowerPoints about how everyone can win.",
+  "Five stakeholders, infinite ways to misalign incentives.",
+  "Remember: The most expensive healthcare is the kind that doesn't make anyone healthy.",
+  "Plot twist: The real villain is administrative overhead.",
+  "Healthcare reform: Where good intentions go to die in committee.",
+  "Analyzing stakeholder dynamics... finding creative ways to make everyone slightly unhappy.",
+  "Fun fact: Healthcare spending goes up no matter what policy you implement.",
+  "Calculating how many meetings it would take to implement this... answer: too many.",
+  "If healthcare were easy, we wouldn't need five-sided charts to explain it."
+];
+
+export function getRandomQuote(): string {
+  return LOADING_QUOTES[Math.floor(Math.random() * LOADING_QUOTES.length)];
+}
+
+// Validate AI response
+export function validateAIResponse(data: any): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  
+  if (!data.impacts || !data.justifications) {
+    errors.push('Missing impacts or justifications');
+  }
+  
+  ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+    ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
+      const score = data.impacts?.[timeframe]?.[stakeholder]?.score;
+      if (typeof score !== 'number' || score < -10 || score > 10) {
+        errors.push(`Invalid ${stakeholder} score for ${timeframe}: ${score}`);
+      }
+      
+      const just = data.justifications?.[timeframe]?.[stakeholder];
+      if (!just || typeof just !== 'string') {
+        errors.push(`Missing justification for ${stakeholder} ${timeframe}`);
+      }
+    });
+  });
+  
+  return { valid: errors.length === 0, errors };
+}
+
+// Sanitize AI response
+export function sanitizeAIResponse(data: any): any {
+  ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+    ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
+      if (data.impacts?.[timeframe]?.[stakeholder]) {
+        const score = data.impacts[timeframe][stakeholder].score;
+        data.impacts[timeframe][stakeholder].score = Math.max(-10, Math.min(10, score));
+      }
+      
+      if (data.justifications?.[timeframe]?.[stakeholder]) {
+        let just = data.justifications[timeframe][stakeholder];
+        if (just.length > 300) {
+          data.justifications[timeframe][stakeholder] = just.substring(0, 297) + '...';
+        }
+      }
+    });
+  });
+  
+  return data;
+}
+
+export const SUB_STAKEHOLDER_CONFIG = {
+  patients: {
+    keys: ['commercial', 'medicare', 'medicaid', 'uninsured', 'advocacy'],
+    names: ['Commercial', 'Medicare', 'Medicaid', 'Uninsured', 'Advocacy']
+  },
+  providers: {
+    keys: ['hospitals', 'physicians', 'behavioral', 'postAcute', 'ambulatory'],
+    names: ['Hospitals', 'Physicians', 'Behavioral', 'Post-Acute', 'Ambulatory']
+  },
+  payers: {
+    keys: ['insurers', 'employers', 'pbms', 'govPrograms', 'brokers'],
+    names: ['Insurers', 'Employers', 'PBMs', 'Gov Programs', 'Brokers']
+  },
+  government: {
+    keys: ['programAdmin', 'regulatory', 'publicHealth', 'policy', 'stateLocal'],
+    names: ['Program Admin', 'Regulatory', 'Public Health', 'Policy', 'State/Local']
+  },
+  suppliers: {
+    keys: ['pharma', 'devices', 'healthIT', 'digital', 'services'],
+    names: ['Pharma', 'Devices', 'Health IT', 'Digital', 'Services']
+  }
+};
+```
+
+---
+
+## 3. db.ts (Copy from DATABASE.md + add delete)
+
+```typescript
+// Copy entire db.ts from DATABASE.md
+
+// ADD THIS FUNCTION:
+export function deleteScenario(scenarioId: string): void {
+  const db = getDB();
+  db.prepare('DELETE FROM scenarios WHERE id = ?').run(scenarioId);
+}
+```
+
+---
+
+## 4. ai.ts (Enhanced - copy from AI_PROMPTS.md)
+
+```typescript
+// Copy from AI_PROMPTS.md and ADD:
+import { validateAIResponse, sanitizeAIResponse } from './utils';
+
+export async function generateScenarioSafe(formData: ScenarioFormData): Promise<Scenario> {
+  const rawScenario = await generateScenarioWithRetry(formData);
+  
+  const validation = validateAIResponse(rawScenario);
+  if (!validation.valid) {
+    console.warn('AI validation warnings:', validation.errors);
+  }
+  
+  const cleanScenario = sanitizeAIResponse(rawScenario);
+  return cleanScenario;
+}
+```
+
+---
+
+## 5. App.tsx (Complete Implementation)
+
+```typescript
+import React, { useState, useEffect } from 'react';
+import { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
+import { Users, Stethoscope, CreditCard, Landmark, Pill, Loader2, Home, Trash2, AlertCircle } from 'lucide-react';
+import { getDB, loadScenario, saveScenario, listScenarios, deleteScenario } from './db';
+import { generateScenarioSafe } from './ai';
+import { formatChartData, getImpactLabel, getImpactColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG } from './utils';
+import { seedExamples } from './seed';
+import type { Scenario } from './types';
+
+const getChartSize = () => {
+  if (typeof window === 'undefined') return 600;
+  return window.innerWidth > 768 ? 600 : Math.min(window.innerWidth - 40, 400);
+};
+
+function App() {
+  const [scenarios, setScenarios] = useState<any[]>([]);
+  const [currentScenarioId, setCurrentScenarioId] = useState('');
+  const [currentScenario, setCurrentScenario] = useState<Scenario | null>(null);
+  const [timeframe, setTimeframe] = useState<'immediate' | 'fiveYear' | 'tenYear'>('immediate');
+  const [viewMode, setViewMode] = useState('main');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [loadingQuote, setLoadingQuote] = useState('');
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [chartSize, setChartSize] = useState(getChartSize());
+  const [formData, setFormData] = useState({
+    changeType: 'policy' as const,
+    description: '',
+    changeDrivers: [] as string[],
+    financialScale: 'unknown'
+  });
+  const [errors, setErrors] = useState<string[]>([]);
+  const [showExamples, setShowExamples] = useState(false);
+
+  useEffect(() => {
+    getDB();
+    seedExamples();
+    const list = listScenarios();
+    setScenarios(list);
+    if (list.length > 0) {
+      setCurrentScenarioId(list[0].id);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentScenarioId) {
+      const scenario = loadScenario(currentScenarioId);
+      setCurrentScenario(scenario);
+      setViewMode('main');
+    }
+  }, [currentScenarioId]);
+
+  useEffect(() => {
+    const handleResize = () => setChartSize(getChartSize());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (isGenerating) {
+      setLoadingQuote(getRandomQuote());
+      setLoadingProgress(0);
+      
+      const interval = setInterval(() => {
+        setLoadingProgress(prev => prev >= 90 ? prev : prev + Math.random() * 15);
+      }, 1500);
+      
+      return () => clearInterval(interval);
+    } else {
+      setLoadingProgress(0);
+    }
+  }, [isGenerating]);
+
+  const handleGenerate = async () => {
+    const validationErrors = [];
+    if (!formData.description || formData.description.length < 50) {
+      validationErrors.push('Description must be at least 50 characters');
+    }
+    if (formData.description.length > 500) {
+      validationErrors.push('Description must be less than 500 characters');
+    }
+    if (formData.changeDrivers.length === 0) {
+      validationErrors.push('Select at least one change driver');
+    }
+    if (validationErrors.length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors([]);
+
+    setIsGenerating(true);
+    try {
+      const scenario = await generateScenarioSafe(formData);
+      saveScenario(scenario);
+      const updatedList = listScenarios();
+      setScenarios(updatedList);
+      setCurrentScenarioId(scenario.id);
+      setLoadingProgress(100);
+    } catch (error) {
+      setErrors([`Generation failed: ${(error as Error).message}. Please try again.`]);
+    } finally {
+      setTimeout(() => setIsGenerating(false), 500);
+    }
+  };
+
+  const handleDelete = (scenarioId: string) => {
+    if (confirm('Delete this scenario?')) {
+      deleteScenario(scenarioId);
+      const updatedList = listScenarios();
+      setScenarios(updatedList);
+      if (currentScenarioId === scenarioId && updatedList.length > 0) {
+        setCurrentScenarioId(updatedList[0].id);
+      } else if (updatedList.length === 0) {
+        setCurrentScenario(null);
+        setCurrentScenarioId('');
+      }
+    }
+  };
+
+  const chartData = currentScenario ? formatChartData(currentScenario, timeframe, viewMode) : [];
+
+  const exampleScenarios = [
+    "Mandatory AI-powered prior authorization for all procedures over $10,000",
+    "Medicare negotiates prices for top 25 prescription medications",
+    "Nurse practitioners granted full practice authority in all states",
+    "Federal ban on hospital mergers in markets with fewer than 3 health systems"
+  ];
+
+  return (
+    <div className="w-full min-h-screen bg-gray-50 p-4">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold mb-2">Healthcare Stakeholder Impact Analyzer</h1>
+        <p className="text-gray-600 mb-6">Analyze how policy changes affect the healthcare ecosystem</p>
+
+        <div className="bg-white rounded-lg shadow p-6 mb-6">
+          <h2 className="text-xl font-semibold mb-4">Generate Scenario Analysis</h2>
+          
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2">Change Type</label>
+            <select
+              value={formData.changeType}
+              onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
+              className="w-full px-3 py-2 border rounded-md"
+              disabled={isGenerating}
+            >
+              <option value="policy">Policy/Regulatory Change</option>
+              <option value="technology">Technology Innovation</option>
+              <option value="business">Business Model Disruption</option>
+              <option value="market">Market Structure Change</option>
+            </select>
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2">
+              Description (50-500 characters)
+              <button 
+                onClick={() => setShowExamples(!showExamples)}
+                className="ml-2 text-xs text-blue-600 hover:underline"
+              >
+                {showExamples ? 'Hide' : 'Show'} examples
+              </button>
+            </label>
+            {showExamples && (
+              <div className="mb-2 p-3 bg-blue-50 rounded text-xs">
+                <div className="font-medium mb-1">Example scenarios:</div>
+                {exampleScenarios.map((ex, i) => (
+                  <div key={i} className="mb-1">• {ex}</div>
+                ))}
+              </div>
+            )}
+            <textarea
+              value={formData.description}
+              onChange={(e) => setFormData({...formData, description: e.target.value})}
+              placeholder="Describe the policy change, technology innovation, or market shift..."
+              className="w-full px-3 py-2 border rounded-md h-24"
+              disabled={isGenerating}
+            />
+            <p className="text-xs text-gray-500 mt-1">{formData.description.length}/500</p>
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2">Change Drivers (select at least 1)</label>
+            {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
+              <label key={driver} className="flex items-center mb-1">
+                <input
+                  type="checkbox"
+                  checked={formData.changeDrivers.includes(driver)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
+                    } else {
+                      setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
+                    }
+                  }}
+                  className="mr-2"
+                  disabled={isGenerating}
+                />
+                <span className="text-sm">{driver}</span>
+              </label>
+            ))}
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2">Financial Scale</label>
+            <div className="flex flex-wrap gap-2">
+              {['<$1B', '$1-10B', '$10-100B', '>$100B', 'unknown'].map(scale => (
+                <button
+                  key={scale}
+                  onClick={() => setFormData({...formData, financialScale: scale})}
+                  disabled={isGenerating}
+                  className={`px-3 py-2 rounded text-sm ${formData.financialScale === scale ? 'bg-blue-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}
+                >
+                  {scale}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {errors.length > 0 && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded flex items-start gap-2">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <div>
+                {errors.map((err, i) => <p key={i} className="text-sm text-red-800">{err}</p>)}
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={handleGenerate}
+            disabled={isGenerating}
+            className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {isGenerating ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Analyzing... {Math.round(loadingProgress)}%
+              </>
+            ) : (
+              'Generate Analysis'
+            )}
+          </button>
+
+          {isGenerating && (
+            <div className="mt-4 p-4 bg-blue-50 rounded text-center">
+              <p className="text-sm text-gray-700 italic">"{loadingQuote}"</p>
+              <div className="mt-3 w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${loadingProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {scenarios.length > 0 && (
+          <div className="bg-white rounded-lg shadow p-4 mb-6">
+            <label className="block text-sm font-medium mb-2">Saved Scenarios</label>
+            <div className="flex gap-2">
+              <select
+                value={currentScenarioId}
+                onChange={(e) => setCurrentScenarioId(e.target.value)}
+                className="flex-1 px-3 py-2 border rounded-md"
+              >
+                {scenarios.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
+                <button
+                  onClick={() => handleDelete(currentScenarioId)}
+                  className="px-3 py-2 bg-red-100 text-red-700 rounded hover:bg-red-200"
+                  title="Delete scenario"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {currentScenario && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-semibold mb-2">{currentScenario.name}</h2>
+              <p className="text-gray-600">{currentScenario.description}</p>
+            </div>
+
+            {viewMode !== 'main' && (
+              <button
+                onClick={() => setViewMode('main')}
+                className="mb-4 px-4 py-2 bg-blue-600 text-white rounded flex items-center gap-2 hover:bg-blue-700"
+              >
+                <Home className="w-4 h-4" /> Back to Main View
+              </button>
+            )}
+
+            <div className="flex gap-2 mb-6">
+              {[
+                { value: 'immediate', label: 'Immediate' },
+                { value: 'fiveYear', label: '5 Years' },
+                { value: 'tenYear', label: '10 Years' }
+              ].map(({ value, label }) => (
+                <button
+                  key={value}
+                  onClick={() => setTimeframe(value as any)}
+                  className={`flex-1 py-2 px-4 rounded font-medium transition-colors ${
+                    timeframe === value ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-center mb-6">
+              <RadarChart width={chartSize} height={chartSize} data={chartData}>
+                <PolarGrid />
+                <PolarAngleAxis dataKey="stakeholder" />
+                <PolarRadiusAxis domain={[-10, 10]} />
+                <Radar 
+                  dataKey="score" 
+                  stroke="#2563eb" 
+                  fill="#3b82f6" 
+                  fillOpacity={0.5}
+                  animationDuration={500}
+                />
+              </RadarChart>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {chartData.map((item: any, index: number) => {
+                const stakeholderId = viewMode === 'main' 
+                  ? item.stakeholder.toLowerCase()
+                  : SUB_STAKEHOLDER_CONFIG[viewMode].keys[index];
+                
+                const justification = viewMode === 'main'
+                  ? currentScenario.justifications[timeframe][stakeholderId]
+                  : currentScenario.subStakeholders[viewMode].justifications[timeframe][stakeholderId];
+                
+                return (
+                  <div 
+                    key={item.stakeholder} 
+                    className="border rounded-lg p-4 hover:shadow-md transition-shadow"
+                    style={{ borderColor: getImpactColor(item.score) + '40' }}
+                  >
+                    <div className="font-semibold mb-2">{item.stakeholder}</div>
+                    <div className="mb-2">
+                      <span 
+                        className="inline-block px-2 py-1 rounded text-sm font-medium"
+                        style={{ 
+                          backgroundColor: getImpactColor(item.score) + '20',
+                          color: getImpactColor(item.score)
+                        }}
+                      >
+                        {item.score > 0 ? '+' : ''}{item.score} - {getImpactLabel(item.score)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-600 leading-relaxed">{justification}</p>
+                    {viewMode === 'main' && (
+                      <button
+                        onClick={() => setViewMode(stakeholderId)}
+                        className="mt-3 text-xs text-blue-600 hover:underline font-medium"
+                      >
+                        View sub-categories →
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {currentScenario.insights && currentScenario.insights.length > 0 && (
+              <div className="mt-8 border-t pt-6">
+                <h3 className="text-lg font-semibold mb-4">Key Insights</h3>
+                <div className="space-y-3">
+                  {currentScenario.insights.map((insight, i) => (
+                    <div key={i} className="p-4 bg-gray-50 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <span className="text-xs font-semibold uppercase text-gray-500 mt-1">
+                          {insight.type.replace('_', ' ')}
+                        </span>
+                        <div className="flex-1">
+                          <p className="text-sm text-gray-800">{insight.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+---
+
+## 6. Replit-Specific Fixes
+
+### In Replit Shell:
+```bash
+# Fix SQLite compilation
+npm install better-sqlite3@9.2.2 --build-from-source
+
+# If still fails, use this workaround:
+npm install sql.js
+# Then modify db.ts to use sql.js instead
+```
+
+### Database Path Fix:
+```typescript
+// In db.ts, use absolute path
+const dbPath = process.cwd() + '/healthcare_scenarios.db';
+const db = new Database(dbPath);
+```
+
+---
+
+## Testing Checklist
+
+- [ ] App starts without errors
+- [ ] Form validates correctly
+- [ ] AI generates scenario (10-30 sec)
+- [ ] Loading quotes display
+- [ ] Progress bar animates
+- [ ] Radar chart renders
+- [ ] Timeline toggle works
+- [ ] Cards show justifications
+- [ ] Drill-down shows sub-stakeholders
+- [ ] Delete button works
+- [ ] Mobile responsive
+- [ ] Examples seed on first load
+
+---
+
+## Backup Plan if Recharts Fails
+
+If Recharts won't compile, use simple table view:
+
+```typescript
+// Simple fallback
+<div className="overflow-x-auto">
+  <table className="w-full">
+    <thead>
+      <tr>
+        <th>Stakeholder</th>
+        <th>Score</th>
+        <th>Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      {chartData.map(item => (
+        <tr key={item.stakeholder}>
+          <td>{item.stakeholder}</td>
+          <td>{item.score}</td>
+          <td>{getImpactLabel(item.score)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+```
+
+---
+
+**Implementation complete. For seed data, see SEED_DATA.md artifact.**
