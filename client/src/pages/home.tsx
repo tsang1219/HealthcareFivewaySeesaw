@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
 import { Users, Building2, CreditCard, Landmark, Package, Loader2, Home, Trash2, AlertCircle } from 'lucide-react';
 import { formatChartData, getImpactLabel, getImpactColor, getScoreGradientColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG } from '../../../src/utils';
 import type { Scenario } from '../../../src/types';
@@ -340,100 +339,106 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="flex justify-center mb-6 relative" data-testid="radar-chart">
-                <RadarChart width={chartSize} height={chartSize} data={chartData}>
-                  <PolarGrid stroke="transparent" strokeWidth={0} />
-                  <PolarAngleAxis dataKey="stakeholder" tick={false} axisLine={false} />
-                  <PolarRadiusAxis domain={[-10, 10]} tick={false} axisLine={false} stroke="transparent" />
-                  <Radar 
-                    dataKey="score" 
-                    stroke="none"
-                    fill="none"
-                    animationDuration={500}
-                    dot={false}
-                    shape={(props: any) => {
-                      const { points } = props;
-                      if (!points || points.length === 0) return null;
-                      
-                      const pathData = points.map((point: any, i: number) => 
-                        `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
-                      ).join(' ') + ' Z';
-                      
-                      return (
-                        <>
-                          {/* Draw colored line segments */}
-                          {points.map((point: any, i: number) => {
-                            const nextPoint = points[(i + 1) % points.length];
-                            const color = getScoreGradientColor(chartData[i].score);
-                            return (
-                              <line
-                                key={`line-${i}`}
-                                x1={point.x}
-                                y1={point.y}
-                                x2={nextPoint.x}
-                                y2={nextPoint.y}
-                                stroke={color}
-                                strokeWidth={2}
-                              />
-                            );
-                          })}
-                          {/* Draw filled polygon with low opacity */}
-                          <path
-                            d={pathData}
-                            fill="hsl(var(--primary))"
-                            fillOpacity={0.1}
-                          />
-                          {/* Draw colored dots */}
-                          {points.map((point: any, i: number) => {
-                            const color = getScoreGradientColor(chartData[i].score);
-                            return (
-                              <circle
-                                key={`dot-${i}`}
-                                cx={point.x}
-                                cy={point.y}
-                                r={6}
-                                fill={color}
-                                stroke="white"
-                                strokeWidth={2}
-                              />
-                            );
-                          })}
-                        </>
-                      );
-                    }}
+              <div className="flex justify-center mb-6" data-testid="starburst-chart">
+                <svg width={chartSize} height={chartSize} className="overflow-visible">
+                  {chartData.map((item: any, index: number) => {
+                    const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
+                    const centerX = chartSize / 2;
+                    const centerY = chartSize / 2;
+                    
+                    // Calculate line length based on score magnitude - pure representation
+                    const maxRadius = chartSize / 2 - 90;
+                    const scoreRatio = Math.abs(item.score) / 10; // Normalize to 0-1
+                    const lineLength = maxRadius * scoreRatio;
+                    
+                    // Derive circle radius from lineLength - proportional with upper cap
+                    // Circle is 40% of line length, capped at 32px
+                    // For zero/very low scores, marker will be tiny or invisible (accurate representation)
+                    const maxCircleRadius = 32;
+                    const circleRadius = Math.min(maxCircleRadius, lineLength * 0.4);
+                    
+                    const endX = centerX + lineLength * Math.cos(angle);
+                    const endY = centerY + lineLength * Math.sin(angle);
+                    
+                    // Calculate label position (relative to actual endpoint + circle radius)
+                    const labelOffset = circleRadius + 15; // Distance from endpoint to label
+                    const labelX = centerX + (lineLength + labelOffset) * Math.cos(angle);
+                    const labelY = centerY + (lineLength + labelOffset) * Math.sin(angle);
+                    
+                    const color = getScoreGradientColor(item.score);
+                    
+                    const IconComponent = 
+                      item.stakeholder === 'Patients' ? Users :
+                      item.stakeholder === 'Providers' ? Building2 :
+                      item.stakeholder === 'Payers' ? CreditCard :
+                      item.stakeholder === 'Government' ? Landmark :
+                      Package;
+                    
+                    // Icon size proportional to circle radius, slightly smaller to fit inside
+                    const iconSize = circleRadius * 1.2;
+                    // Only show icon if circle is large enough to contain it (> 10px radius)
+                    const showIcon = circleRadius > 10;
+                    
+                    return (
+                      <g key={item.stakeholder}>
+                        {/* Line from center to endpoint */}
+                        <line
+                          x1={centerX}
+                          y1={centerY}
+                          x2={endX}
+                          y2={endY}
+                          stroke={color}
+                          strokeWidth={3}
+                          strokeLinecap="round"
+                        />
+                        
+                        {/* Circle at endpoint */}
+                        <circle
+                          cx={endX}
+                          cy={endY}
+                          r={circleRadius}
+                          fill={color}
+                          opacity={0.9}
+                        />
+                        
+                        {/* Icon inside circle - only render if circle is large enough */}
+                        {showIcon && (
+                          <foreignObject
+                            x={endX - iconSize / 2}
+                            y={endY - iconSize / 2}
+                            width={iconSize}
+                            height={iconSize}
+                          >
+                            <div className="flex items-center justify-center w-full h-full">
+                              <IconComponent style={{ width: iconSize, height: iconSize, color: 'white' }} />
+                            </div>
+                          </foreignObject>
+                        )}
+                        
+                        {/* Label below circle */}
+                        <foreignObject
+                          x={labelX - 50}
+                          y={labelY - 10}
+                          width={100}
+                          height={40}
+                        >
+                          <div className="flex flex-col items-center justify-center text-center">
+                            <span className="text-sm font-semibold text-card-foreground">{item.stakeholder}</span>
+                          </div>
+                        </foreignObject>
+                      </g>
+                    );
+                  })}
+                  
+                  {/* Center dot */}
+                  <circle
+                    cx={chartSize / 2}
+                    cy={chartSize / 2}
+                    r={6}
+                    fill="hsl(var(--muted-foreground))"
+                    opacity={0.5}
                   />
-                </RadarChart>
-                {chartData.map((item: any, index: number) => {
-                  const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
-                  const radius = chartSize / 2 - 40;
-                  const iconX = chartSize / 2 + radius * Math.cos(angle);
-                  const iconY = chartSize / 2 + radius * Math.sin(angle);
-                  const color = getScoreGradientColor(item.score);
-                  
-                  const IconComponent = 
-                    item.stakeholder === 'Patients' ? Users :
-                    item.stakeholder === 'Providers' ? Building2 :
-                    item.stakeholder === 'Payers' ? CreditCard :
-                    item.stakeholder === 'Government' ? Landmark :
-                    Package;
-                  
-                  return (
-                    <div
-                      key={item.stakeholder}
-                      className="absolute"
-                      style={{
-                        left: `${iconX}px`,
-                        top: `${iconY}px`,
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                    >
-                      <IconComponent 
-                        className="w-6 h-6" 
-                        style={{ color }}
-                      />
-                    </div>
-                  );
-                })}
+                </svg>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
