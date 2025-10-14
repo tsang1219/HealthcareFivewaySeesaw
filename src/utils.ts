@@ -8,6 +8,30 @@ export function getImpactColor(score: number): string {
   return '#ef4444';
 }
 
+export function getScoreGradientColor(score: number): string {
+  // Maps score from -10 to +10 into a red-yellow-green gradient
+  // -10 to 0: red to yellow
+  // 0 to +10: yellow to green
+  
+  const clampedScore = Math.max(-10, Math.min(10, score));
+  
+  if (clampedScore < 0) {
+    // Red to yellow gradient (-10 to 0)
+    const normalized = (clampedScore + 10) / 10; // 0 to 1
+    const red = 239;
+    const green = Math.round(68 + (234 - 68) * normalized); // 68 to 234
+    const blue = 68;
+    return `rgb(${red}, ${green}, ${blue})`;
+  } else {
+    // Yellow to green gradient (0 to +10)
+    const normalized = clampedScore / 10; // 0 to 1
+    const red = Math.round(234 - (234 - 34) * normalized); // 234 to 34
+    const green = Math.round(179 + (197 - 179) * normalized); // 179 to 197
+    const blue = 68 + Math.round((94 - 68) * normalized); // 68 to 94
+    return `rgb(${red}, ${green}, ${blue})`;
+  }
+}
+
 export function getImpactLabel(score: number): string {
   if (score >= 7) return 'Major Win';
   if (score >= 4) return 'Win';
