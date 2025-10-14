@@ -342,9 +342,9 @@ export default function HomePage() {
 
               <div className="flex justify-center mb-6 relative" data-testid="radar-chart">
                 <RadarChart width={chartSize} height={chartSize} data={chartData}>
-                  <PolarGrid stroke="none" />
-                  <PolarAngleAxis dataKey="stakeholder" tick={false} />
-                  <PolarRadiusAxis domain={[-10, 10]} tick={false} axisLine={false} />
+                  <PolarGrid stroke="transparent" strokeWidth={0} />
+                  <PolarAngleAxis dataKey="stakeholder" tick={false} axisLine={false} />
+                  <PolarRadiusAxis domain={[-10, 10]} tick={false} axisLine={false} stroke="transparent" />
                   <Radar 
                     dataKey="score" 
                     stroke="none"
