@@ -2,7 +2,7 @@
 
 ## Overview
 
-Healthcare Radar is an AI-powered policy analysis tool that evaluates the impact of healthcare changes on various stakeholders using the "Health as Other People" framework. The application allows users to input policy scenarios and receive comprehensive multi-timeframe impact assessments (immediate, 5-year, 10-year) across five main stakeholder groups: patients, providers, payers, government, and suppliers. Results are visualized using interactive radar charts with color-coded impact scores ranging from -10 (major loss) to +10 (major win).
+Healthcare Radar is an AI-powered policy analysis tool that evaluates the impact of healthcare changes on various stakeholders using the "Health as Other People" framework. The application allows users to input policy scenarios and receive comprehensive multi-timeframe impact assessments (immediate, 5-year, 10-year) across five main stakeholder groups: patients, providers, payers, government, and suppliers. Results are visualized using a custom SVG starburst chart where colored spokes radiate from the center, with spoke length representing impact magnitude and color representing positive/negative impact (red to green gradient for scores -10 to +10).
 
 The application uses Claude AI (Anthropic) for scenario generation and provides pre-seeded example scenarios including Price Transparency, Medicare for All, and AI-Powered Diagnostics to help users understand the analysis framework.
 
@@ -22,9 +22,19 @@ Preferred communication style: Simple, everyday language.
 
 **Routing**: Wouter for lightweight client-side routing
 
-**Data Visualization**: Recharts library for rendering radar charts showing stakeholder impact scores
+**Data Visualization**: Custom SVG starburst chart visualization showing stakeholder impact scores with magnitude-based spoke lengths radiating from center
 
 **Color System**: Semantic color palette with separate light/dark mode themes. Impact scores use a 7-level gradient system (major loss to major win) with distinct HSL values for each level.
+
+**Starburst Visualization**: Custom SVG implementation with the following geometric properties:
+- **Line Length**: Pure magnitude representation - `lineLength = maxRadius × (|score| / 10)` with no artificial minimums
+- **Circle Radius**: Proportional to line length - `circleRadius = min(32px, lineLength × 0.4)` ensuring circles never extend past center
+- **Icon Sizing**: Proportional to circle radius - `iconSize = circleRadius × 1.2`, only rendered when `circleRadius > 10px`
+- **Label Positioning**: Dynamically offset from endpoint by `circleRadius + 15px` to maintain alignment
+- **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
+- **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
+
+This design ensures accurate magnitude encoding while preventing geometric overlap at the center point. Zero or near-zero scores render as minimal/invisible markers, accurately representing negligible impact.
 
 ### Backend Architecture
 
@@ -87,7 +97,7 @@ Preferred communication style: Simple, everyday language.
 
 **Shadcn UI**: Pre-styled component collection built on Radix UI, configured with "New York" style variant and Tailwind CSS integration.
 
-**Recharts**: Declarative charting library for rendering radar visualizations of stakeholder impacts.
+**Custom SVG Visualization**: Hand-crafted starburst chart using native SVG elements with geometric calculations for magnitude-based spoke rendering and gradient color mapping.
 
 **Lucide React**: Icon library for UI elements (chart icons, stakeholder icons, UI controls).
 
