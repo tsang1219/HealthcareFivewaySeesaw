@@ -1,0 +1,428 @@
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
+import { Users, Stethoscope, CreditCard, Landmark, Pill, Loader2, Home, Trash2, AlertCircle } from 'lucide-react';
+import { formatChartData, getImpactLabel, getImpactColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG } from '../../../src/utils';
+import type { Scenario } from '../../../src/types';
+import { apiRequest } from '@/lib/queryClient';
+
+const getChartSize = () => {
+  if (typeof window === 'undefined') return 600;
+  return window.innerWidth > 768 ? 600 : Math.min(window.innerWidth - 40, 400);
+};
+
+export default function HomePage() {
+  const queryClient = useQueryClient();
+  const [currentScenarioId, setCurrentScenarioId] = useState('');
+  const [timeframe, setTimeframe] = useState<'immediate' | 'fiveYear' | 'tenYear'>('immediate');
+  const [viewMode, setViewMode] = useState('main');
+  const [loadingQuote, setLoadingQuote] = useState('');
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [chartSize, setChartSize] = useState(getChartSize());
+  const [formData, setFormData] = useState({
+    changeType: 'policy' as const,
+    description: '',
+    changeDrivers: [] as string[],
+    financialScale: 'unknown'
+  });
+  const [errors, setErrors] = useState<string[]>([]);
+  const [showExamples, setShowExamples] = useState(false);
+
+  const { data: scenarios = [] } = useQuery({
+    queryKey: ['/api/scenarios'],
+  });
+
+  const { data: currentScenario } = useQuery({
+    queryKey: ['/api/scenarios', currentScenarioId],
+    enabled: !!currentScenarioId,
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return apiRequest('/api/scenarios/generate', 'POST', data);
+    },
+    onSuccess: (scenario) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/scenarios'] });
+      setCurrentScenarioId(scenario.id);
+      setLoadingProgress(100);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/scenarios/${id}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/scenarios'] });
+      if (scenarios.length > 0) {
+        setCurrentScenarioId(scenarios[0].id);
+      } else {
+        setCurrentScenarioId('');
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (scenarios.length > 0 && !currentScenarioId) {
+      setCurrentScenarioId(scenarios[0].id);
+    }
+  }, [scenarios, currentScenarioId]);
+
+  useEffect(() => {
+    if (currentScenario) {
+      setViewMode('main');
+    }
+  }, [currentScenario]);
+
+  useEffect(() => {
+    const handleResize = () => setChartSize(getChartSize());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (generateMutation.isPending) {
+      setLoadingQuote(getRandomQuote());
+      setLoadingProgress(0);
+      
+      const interval = setInterval(() => {
+        setLoadingProgress(prev => prev >= 90 ? prev : prev + Math.random() * 15);
+      }, 1500);
+      
+      return () => clearInterval(interval);
+    } else {
+      setLoadingProgress(0);
+    }
+  }, [generateMutation.isPending]);
+
+  const handleGenerate = async () => {
+    const validationErrors = [];
+    if (!formData.description || formData.description.length < 50) {
+      validationErrors.push('Description must be at least 50 characters');
+    }
+    if (formData.description.length > 500) {
+      validationErrors.push('Description must be less than 500 characters');
+    }
+    if (formData.changeDrivers.length === 0) {
+      validationErrors.push('Select at least one change driver');
+    }
+    if (validationErrors.length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors([]);
+    generateMutation.mutate(formData);
+  };
+
+  const handleDelete = (scenarioId: string) => {
+    if (confirm('Delete this scenario?')) {
+      deleteMutation.mutate(scenarioId);
+    }
+  };
+
+  const chartData = currentScenario ? formatChartData(currentScenario, timeframe, viewMode) : [];
+
+  const exampleScenarios = [
+    "Mandatory AI-powered prior authorization for all procedures over $10,000",
+    "Medicare negotiates prices for top 25 prescription medications",
+    "Nurse practitioners granted full practice authority in all states",
+    "Federal ban on hospital mergers in markets with fewer than 3 health systems"
+  ];
+
+  return (
+    <div className="w-full min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto p-6 md:p-8">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold mb-2 text-foreground">Healthcare Radar</h1>
+          <p className="text-muted-foreground">Analyze policy changes across the healthcare ecosystem using AI-powered stakeholder impact assessment</p>
+        </div>
+
+        <div className="grid md:grid-cols-[380px_1fr] gap-6">
+          <div className="space-y-6">
+            <div className="bg-card rounded-lg border border-card-border p-6">
+              <h2 className="text-xl font-semibold mb-4 text-card-foreground">Generate Analysis</h2>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
+                  <select
+                    value={formData.changeType}
+                    onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
+                    className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    disabled={generateMutation.isPending}
+                    data-testid="select-change-type"
+                  >
+                    <option value="policy">Policy/Regulatory</option>
+                    <option value="technology">Technology</option>
+                    <option value="business">Business Model</option>
+                    <option value="market">Market Structure</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-card-foreground">
+                    Description (50-500 characters)
+                    <button 
+                      onClick={() => setShowExamples(!showExamples)}
+                      className="ml-2 text-xs text-primary hover:underline"
+                      data-testid="button-toggle-examples"
+                    >
+                      {showExamples ? 'Hide' : 'Show'} examples
+                    </button>
+                  </label>
+                  {showExamples && (
+                    <div className="mb-2 p-3 bg-muted rounded-md text-xs">
+                      <div className="font-medium mb-1 text-muted-foreground">Example scenarios:</div>
+                      {exampleScenarios.map((ex, i) => (
+                        <div key={i} className="mb-1 text-muted-foreground">• {ex}</div>
+                      ))}
+                    </div>
+                  )}
+                  <textarea
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                    placeholder="Describe the policy change, technology innovation, or market shift..."
+                    className="w-full px-3 py-2 bg-background border border-input rounded-md h-24 text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                    disabled={generateMutation.isPending}
+                    data-testid="textarea-description"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-char-count">{formData.description.length}/500</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
+                  {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
+                    <label key={driver} className="flex items-center mb-2 cursor-pointer hover-elevate active-elevate-2 p-1 rounded">
+                      <input
+                        type="checkbox"
+                        checked={formData.changeDrivers.includes(driver)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
+                          } else {
+                            setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
+                          }
+                        }}
+                        className="mr-2"
+                        disabled={generateMutation.isPending}
+                        data-testid={`checkbox-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
+                      />
+                      <span className="text-sm text-card-foreground">{driver}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-card-foreground">Financial Scale</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['<$1B', '$1-10B', '$10-100B', '>$100B', 'unknown'].map(scale => (
+                      <button
+                        key={scale}
+                        onClick={() => setFormData({...formData, financialScale: scale})}
+                        disabled={generateMutation.isPending}
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${formData.financialScale === scale ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'}`}
+                        data-testid={`button-scale-${scale}`}
+                      >
+                        {scale}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {(errors.length > 0 || generateMutation.error) && (
+                  <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md flex items-start gap-2" data-testid="error-container">
+                    <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                    <div>
+                      {errors.map((err, i) => <p key={i} className="text-sm text-destructive" data-testid={`error-message-${i}`}>{err}</p>)}
+                      {generateMutation.error && <p className="text-sm text-destructive">{(generateMutation.error as Error).message}</p>}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={handleGenerate}
+                  disabled={generateMutation.isPending}
+                  className="w-full bg-primary text-primary-foreground py-3 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  data-testid="button-generate"
+                >
+                  {generateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Analyzing... {Math.round(loadingProgress)}%
+                    </>
+                  ) : (
+                    'Generate Analysis'
+                  )}
+                </button>
+
+                {generateMutation.isPending && (
+                  <div className="p-4 bg-muted rounded-md text-center" data-testid="loading-state">
+                    <p className="text-sm text-muted-foreground italic" data-testid="loading-quote">"{loadingQuote}"</p>
+                    <div className="mt-3 w-full bg-secondary rounded-full h-2">
+                      <div 
+                        className="bg-primary h-2 rounded-full transition-all duration-500"
+                        style={{ width: `${loadingProgress}%` }}
+                        data-testid="progress-bar"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {scenarios.length > 0 && (
+              <div className="bg-card rounded-lg border border-card-border p-4">
+                <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
+                <div className="flex gap-2">
+                  <select
+                    value={currentScenarioId}
+                    onChange={(e) => setCurrentScenarioId(e.target.value)}
+                    className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    data-testid="select-scenario"
+                  >
+                    {scenarios.map((s: any) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                  {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
+                    <button
+                      onClick={() => handleDelete(currentScenarioId)}
+                      className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
+                      title="Delete scenario"
+                      data-testid="button-delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {currentScenario && (
+            <div className="bg-card rounded-lg border border-card-border p-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-semibold mb-2 text-card-foreground" data-testid="scenario-name">{currentScenario.name}</h2>
+                <p className="text-muted-foreground" data-testid="scenario-description">{currentScenario.description}</p>
+                {currentScenario.confidenceLevel && (
+                  <div className="mt-2 inline-block px-2 py-1 bg-muted rounded text-xs">
+                    <span className="font-medium">Confidence:</span> {currentScenario.confidenceLevel}
+                  </div>
+                )}
+              </div>
+
+              {viewMode !== 'main' && (
+                <button
+                  onClick={() => setViewMode('main')}
+                  className="mb-4 px-4 py-2 bg-primary text-primary-foreground rounded-md flex items-center gap-2 hover-elevate active-elevate-2"
+                  data-testid="button-back-to-main"
+                >
+                  <Home className="w-4 h-4" /> Back to Main View
+                </button>
+              )}
+
+              <div className="flex gap-2 mb-6">
+                {[
+                  { value: 'immediate', label: 'Immediate' },
+                  { value: 'fiveYear', label: '5 Years' },
+                  { value: 'tenYear', label: '10 Years' }
+                ].map(({ value, label }) => (
+                  <button
+                    key={value}
+                    onClick={() => setTimeframe(value as any)}
+                    className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
+                      timeframe === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                    }`}
+                    data-testid={`button-timeframe-${value}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex justify-center mb-6" data-testid="radar-chart">
+                <RadarChart width={chartSize} height={chartSize} data={chartData}>
+                  <PolarGrid stroke="hsl(var(--border))" />
+                  <PolarAngleAxis dataKey="stakeholder" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                  <PolarRadiusAxis domain={[-10, 10]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <Radar 
+                    dataKey="score" 
+                    stroke="hsl(var(--primary))" 
+                    fill="hsl(var(--primary))" 
+                    fillOpacity={0.5}
+                    animationDuration={500}
+                  />
+                </RadarChart>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {chartData.map((item: any, index: number) => {
+                  const stakeholderId = viewMode === 'main' 
+                    ? item.stakeholder.toLowerCase()
+                    : SUB_STAKEHOLDER_CONFIG[viewMode].keys[index];
+                  
+                  const justification = viewMode === 'main'
+                    ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
+                    : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
+                  
+                  return (
+                    <div 
+                      key={item.stakeholder} 
+                      className="border border-card-border rounded-lg p-4 hover-elevate transition-shadow"
+                      style={{ borderLeftWidth: '4px', borderLeftColor: getImpactColor(item.score) }}
+                      data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
+                    >
+                      <div className="font-semibold mb-2 text-card-foreground" data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{item.stakeholder}</div>
+                      <div className="mb-2">
+                        <span 
+                          className="inline-block px-2 py-1 rounded-md text-sm font-medium"
+                          style={{ 
+                            backgroundColor: getImpactColor(item.score) + '20',
+                            color: getImpactColor(item.score)
+                          }}
+                          data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
+                        >
+                          {item.score > 0 ? '+' : ''}{item.score} - {getImpactLabel(item.score)}
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed" data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{justification}</p>
+                      {viewMode === 'main' && (
+                        <button
+                          onClick={() => setViewMode(stakeholderId)}
+                          className="mt-3 text-sm text-primary hover:underline font-medium"
+                          data-testid={`button-drill-down-${stakeholderId}`}
+                        >
+                          View sub-categories →
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {currentScenario.insights && currentScenario.insights.length > 0 && (
+                <div className="mt-8 border-t border-card-border pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-card-foreground">Key Insights</h3>
+                  <div className="space-y-3">
+                    {currentScenario.insights.map((insight: any, i: number) => (
+                      <div key={i} className="p-4 bg-muted rounded-lg" data-testid={`insight-${i}`}>
+                        <div className="flex items-start gap-3">
+                          <span className="text-xs font-semibold uppercase text-muted-foreground mt-1">
+                            {insight.type.replace('_', ' ')}
+                          </span>
+                          <div className="flex-1">
+                            <p className="text-sm text-foreground">{insight.description}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
