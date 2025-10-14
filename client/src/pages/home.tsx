@@ -346,16 +346,26 @@ export default function HomePage() {
                     const centerX = chartSize / 2;
                     const centerY = chartSize / 2;
                     
-                    // Calculate line length based on score magnitude - pure representation
+                    // Calculate line length with baseline positioning
+                    // Score = 0 stays at baseline, negative moves toward center, positive moves away
                     const maxRadius = chartSize / 2 - 90;
-                    const scoreRatio = Math.abs(item.score) / 10; // Normalize to 0-1
-                    const lineLength = maxRadius * scoreRatio;
+                    const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
                     
-                    // Derive circle radius from lineLength - proportional with upper cap
-                    // Circle is 40% of line length, capped at 32px
-                    // For zero/very low scores, marker will be tiny or invisible (accurate representation)
+                    // Clamp score to valid range and calculate line length
+                    const clampedScore = Math.max(-10, Math.min(10, item.score));
+                    const scoreRatio = clampedScore / 10; // -1 to +1
+                    const lineLength = baselineRadius + (scoreRatio * (maxRadius - baselineRadius));
+                    
+                    // Circle radius proportional to distance from baseline
                     const maxCircleRadius = 32;
-                    const circleRadius = Math.min(maxCircleRadius, lineLength * 0.4);
+                    const minCircleRadius = 16;
+                    const distanceFromBaseline = Math.abs(lineLength - baselineRadius);
+                    const maxDistance = maxRadius - baselineRadius;
+                    
+                    // Guard against division by zero
+                    const circleRadius = maxDistance > 0 
+                      ? minCircleRadius + (distanceFromBaseline / maxDistance) * (maxCircleRadius - minCircleRadius)
+                      : minCircleRadius;
                     
                     const endX = centerX + lineLength * Math.cos(angle);
                     const endY = centerY + lineLength * Math.sin(angle);
@@ -374,10 +384,10 @@ export default function HomePage() {
                       item.stakeholder === 'Government' ? Landmark :
                       Package;
                     
-                    // Icon size proportional to circle radius, slightly smaller to fit inside
+                    // Icon size proportional to circle radius
                     const iconSize = circleRadius * 1.2;
-                    // Only show icon if circle is large enough to contain it (> 10px radius)
-                    const showIcon = circleRadius > 10;
+                    // Always show icon since we have baseline positioning
+                    const showIcon = true;
                     
                     return (
                       <g key={item.stakeholder}>
