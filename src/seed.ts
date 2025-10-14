@@ -2,16 +2,9 @@
 // Run once to populate database with example scenarios
 
 import type { Scenario } from './types';
-
-let storage: any = null;
+import { storage } from '../server/storage.js';
 
 export function seedExamples() {
-  // Import storage dynamically to avoid circular dependencies
-  if (!storage) {
-    const { storage: s } = require('../server/storage');
-    storage = s;
-  }
-  
   // Check if already seeded
   const existing = storage.listScenarios();
   if (existing.some((s: any) => s.id === 'ex_001')) {
