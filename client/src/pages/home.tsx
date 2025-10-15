@@ -340,11 +340,12 @@ export default function HomePage() {
               </div>
 
               {/* Starburst chart with cards positioned around it */}
-              <div className="relative mb-6 flex justify-center items-center" style={{ minHeight: '800px' }}>
-                {/* SVG Chart - rotated 180 degrees */}
-                <div data-testid="starburst-chart">
-                  <svg width={chartSize} height={chartSize} className="overflow-visible" style={{ transform: 'rotate(180deg)' }}>
+              <div className="relative mb-6" style={{ minHeight: '800px' }}>
+                {/* SVG Chart - centered */}
+                <div className="flex justify-center items-center" data-testid="starburst-chart">
+                  <svg width={chartSize} height={chartSize} className="overflow-visible">
                     {chartData.map((item: any, index: number) => {
+                      // Patients is naturally at top (index 0, angle -90°)
                       const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
                       const centerX = chartSize / 2;
                       const centerY = chartSize / 2;
@@ -468,11 +469,11 @@ export default function HomePage() {
                   // Government: top right, Payer: top left, Provider: bottom left, 
                   // Suppliers: bottom right, Patients: bottom center
                   const positions: Record<string, { top?: string; bottom?: string; left?: string; right?: string; transform?: string }> = {
-                    'government': { top: '0', right: '0' },
-                    'payers': { top: '0', left: '0' },
-                    'providers': { bottom: '0', left: '0' },
-                    'suppliers': { bottom: '0', right: '0' },
-                    'patients': { bottom: '0', left: '50%', transform: 'translateX(-50%)' }
+                    'government': { top: '20px', right: '20px' },
+                    'payers': { top: '20px', left: '20px' },
+                    'providers': { bottom: '20px', left: '20px' },
+                    'suppliers': { bottom: '20px', right: '20px' },
+                    'patients': { bottom: '20px', left: '50%', transform: 'translateX(-50%)' }
                   };
                   
                   const position = positions[stakeholderId] || { top: '50%', left: '50%' };
