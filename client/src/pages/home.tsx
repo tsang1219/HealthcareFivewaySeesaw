@@ -465,14 +465,15 @@ export default function HomePage() {
                     ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
                     : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
                   
-                  // Fixed corner positions based on stakeholder
-                  // Government: top right, Payer: top left, Provider: bottom left, 
-                  // Suppliers: bottom right, Patients: bottom center
+                  // Fixed positions: columns on left/right with Patients centered at bottom
+                  // Left column: Payers (top), Providers (aligned below)
+                  // Right column: Government (top), Suppliers (aligned below)
+                  // Bottom center: Patients
                   const positions: Record<string, { top?: string; bottom?: string; left?: string; right?: string; transform?: string }> = {
-                    'government': { top: '20px', right: '20px' },
                     'payers': { top: '20px', left: '20px' },
-                    'providers': { bottom: '20px', left: '20px' },
-                    'suppliers': { bottom: '20px', right: '20px' },
+                    'government': { top: '20px', right: '20px' },
+                    'providers': { top: '280px', left: '20px' },
+                    'suppliers': { top: '280px', right: '20px' },
                     'patients': { bottom: '20px', left: '50%', transform: 'translateX(-50%)' }
                   };
                   
