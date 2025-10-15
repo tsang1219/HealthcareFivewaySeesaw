@@ -345,8 +345,8 @@ export default function HomePage() {
                 <div className="flex justify-center items-center" data-testid="starburst-chart">
                   <svg width={chartSize} height={chartSize} className="overflow-visible">
                     {chartData.map((item: any, index: number) => {
-                      // Patients is naturally at top (index 0, angle -90°)
-                      const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
+                      // Patients at bottom (index 0, angle +90°) - rotated 180° from default
+                      const angle = (Math.PI * 2 * index) / chartData.length + Math.PI / 2;
                       const centerX = chartSize / 2;
                       const centerY = chartSize / 2;
                       
