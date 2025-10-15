@@ -43,16 +43,17 @@ Preferred communication style: Simple, everyday language.
 - **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
 - **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
 
-**Chart Rotation and Card Layout**: The starburst visualization is rotated 180 degrees and stakeholder cards are positioned in fixed corners:
-- **Chart Rotation**: SVG rotated 180° using CSS transform (`transform: rotate(180deg)`) to position Patients at the top of the radar
-- **Container Structure**: Relative positioned container (800px min-height) with `flex justify-center items-center` to center the chart
-- **Fixed Corner Card Positioning**: Cards absolutely positioned in corners surrounding the chart
-  - Government: Top right (`top: 0, right: 0`)
-  - Payers: Top left (`top: 0, left: 0`)
-  - Providers: Bottom left (`bottom: 0, left: 0`)
-  - Suppliers: Bottom right (`bottom: 0, right: 0`)
-  - Patients: Bottom center (`bottom: 0, left: 50%, transform: translateX(-50%)`)
+**Chart Positioning and Card Layout**: Stakeholder cards are positioned in fixed corners around the centered starburst visualization:
+- **Chart Positioning**: Patients naturally appears at top (index 0, angle -90° = top position). No CSS rotation needed - text and icons remain readable
+- **Container Structure**: Relative positioned container (800px min-height) with centered chart wrapper (`flex justify-center items-center`)
+- **Fixed Corner Card Positioning**: Cards absolutely positioned in corners with 20px spacing from edges
+  - Government: Top right (`top: 20px, right: 20px`)
+  - Payers: Top left (`top: 20px, left: 20px`)
+  - Providers: Bottom left (`bottom: 20px, left: 20px`)
+  - Suppliers: Bottom right (`bottom: 20px, right: 20px`)
+  - Patients: Bottom center (`bottom: 20px, left: 50%, transform: translateX(-50%)`)
 - **Card Styling**: 300px fixed width with colored 4px left border matching impact scores, contains stakeholder name, score badge, justification text, and drill-down button
+- **Implementation Note**: Cards rendered as siblings to chart wrapper, absolutely positioned within outer container for proper corner placement
 - **Future Enhancement**: Current implementation optimized for desktop viewports; responsive breakpoints for tablet/mobile could include smaller card widths or stacked layout for narrow screens
 
 This baseline-centered design accurately represents changes from neutral impact, with negative scores showing contraction toward center and positive scores showing expansion outward.
