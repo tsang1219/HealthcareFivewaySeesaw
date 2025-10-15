@@ -339,120 +339,124 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="flex justify-center mb-6" data-testid="starburst-chart">
-                <svg width={chartSize} height={chartSize} className="overflow-visible">
-                  {chartData.map((item: any, index: number) => {
-                    const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
-                    const centerX = chartSize / 2;
-                    const centerY = chartSize / 2;
-                    
-                    // Calculate line length with baseline positioning
-                    // Score = 0 stays at baseline, negative moves toward center, positive moves away
-                    const maxRadius = chartSize / 2 - 90;
-                    const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
-                    
-                    // Clamp score to valid range and calculate line length
-                    const clampedScore = Math.max(-10, Math.min(10, item.score));
-                    const scoreRatio = clampedScore / 10; // -1 to +1
-                    const lineLength = baselineRadius + (scoreRatio * (maxRadius - baselineRadius));
-                    
-                    // Circle radius proportional to distance from baseline
-                    const maxCircleRadius = 32;
-                    const minCircleRadius = 16;
-                    const distanceFromBaseline = Math.abs(lineLength - baselineRadius);
-                    const maxDistance = maxRadius - baselineRadius;
-                    
-                    // Guard against division by zero
-                    const circleRadius = maxDistance > 0 
-                      ? minCircleRadius + (distanceFromBaseline / maxDistance) * (maxCircleRadius - minCircleRadius)
-                      : minCircleRadius;
-                    
-                    const endX = centerX + lineLength * Math.cos(angle);
-                    const endY = centerY + lineLength * Math.sin(angle);
-                    
-                    // Calculate label position (relative to actual endpoint + circle radius)
-                    const labelOffset = circleRadius + 15; // Distance from endpoint to label
-                    const labelX = centerX + (lineLength + labelOffset) * Math.cos(angle);
-                    const labelY = centerY + (lineLength + labelOffset) * Math.sin(angle);
-                    
-                    const color = getScoreGradientColor(item.score);
-                    
-                    const IconComponent = 
-                      item.stakeholder === 'Patients' ? Users :
-                      item.stakeholder === 'Providers' ? Building2 :
-                      item.stakeholder === 'Payers' ? CreditCard :
-                      item.stakeholder === 'Government' ? Landmark :
-                      Package;
-                    
-                    // Icon size proportional to circle radius
-                    const iconSize = circleRadius * 1.2;
-                    // Always show icon since we have baseline positioning
-                    const showIcon = true;
-                    
-                    return (
-                      <g key={item.stakeholder}>
-                        {/* Line from center to endpoint */}
-                        <line
-                          x1={centerX}
-                          y1={centerY}
-                          x2={endX}
-                          y2={endY}
-                          stroke={color}
-                          strokeWidth={3}
-                          strokeLinecap="round"
-                        />
-                        
-                        {/* Circle at endpoint */}
-                        <circle
-                          cx={endX}
-                          cy={endY}
-                          r={circleRadius}
-                          fill={color}
-                          opacity={0.9}
-                        />
-                        
-                        {/* Icon inside circle - only render if circle is large enough */}
-                        {showIcon && (
+              {/* Starburst chart with cards positioned around it */}
+              <div className="relative mb-6 flex justify-center items-center" style={{ minHeight: '800px' }}>
+                {/* SVG Chart */}
+                <div data-testid="starburst-chart">
+                  <svg width={chartSize} height={chartSize} className="overflow-visible">
+                    {chartData.map((item: any, index: number) => {
+                      const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
+                      const centerX = chartSize / 2;
+                      const centerY = chartSize / 2;
+                      
+                      // Calculate line length with baseline positioning
+                      // Score = 0 stays at baseline, negative moves toward center, positive moves away
+                      const maxRadius = chartSize / 2 - 90;
+                      const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
+                      
+                      // Clamp score to valid range and calculate line length
+                      const clampedScore = Math.max(-10, Math.min(10, item.score));
+                      const scoreRatio = clampedScore / 10; // -1 to +1
+                      const lineLength = baselineRadius + (scoreRatio * (maxRadius - baselineRadius));
+                      
+                      // Circle radius proportional to distance from baseline
+                      const maxCircleRadius = 32;
+                      const minCircleRadius = 16;
+                      const distanceFromBaseline = Math.abs(lineLength - baselineRadius);
+                      const maxDistance = maxRadius - baselineRadius;
+                      
+                      // Guard against division by zero
+                      const circleRadius = maxDistance > 0 
+                        ? minCircleRadius + (distanceFromBaseline / maxDistance) * (maxCircleRadius - minCircleRadius)
+                        : minCircleRadius;
+                      
+                      const endX = centerX + lineLength * Math.cos(angle);
+                      const endY = centerY + lineLength * Math.sin(angle);
+                      
+                      // Calculate label position (relative to actual endpoint + circle radius)
+                      const labelOffset = circleRadius + 15; // Distance from endpoint to label
+                      const labelX = centerX + (lineLength + labelOffset) * Math.cos(angle);
+                      const labelY = centerY + (lineLength + labelOffset) * Math.sin(angle);
+                      
+                      const color = getScoreGradientColor(item.score);
+                      
+                      const IconComponent = 
+                        item.stakeholder === 'Patients' ? Users :
+                        item.stakeholder === 'Providers' ? Building2 :
+                        item.stakeholder === 'Payers' ? CreditCard :
+                        item.stakeholder === 'Government' ? Landmark :
+                        Package;
+                      
+                      // Icon size proportional to circle radius
+                      const iconSize = circleRadius * 1.2;
+                      // Always show icon since we have baseline positioning
+                      const showIcon = true;
+                      
+                      return (
+                        <g key={item.stakeholder}>
+                          {/* Line from center to endpoint */}
+                          <line
+                            x1={centerX}
+                            y1={centerY}
+                            x2={endX}
+                            y2={endY}
+                            stroke={color}
+                            strokeWidth={3}
+                            strokeLinecap="round"
+                          />
+                          
+                          {/* Circle at endpoint */}
+                          <circle
+                            cx={endX}
+                            cy={endY}
+                            r={circleRadius}
+                            fill={color}
+                            opacity={0.9}
+                          />
+                          
+                          {/* Icon inside circle - only render if circle is large enough */}
+                          {showIcon && (
+                            <foreignObject
+                              x={endX - iconSize / 2}
+                              y={endY - iconSize / 2}
+                              width={iconSize}
+                              height={iconSize}
+                            >
+                              <div className="flex items-center justify-center w-full h-full">
+                                <IconComponent style={{ width: iconSize, height: iconSize, color: 'white' }} />
+                              </div>
+                            </foreignObject>
+                          )}
+                          
+                          {/* Label below circle */}
                           <foreignObject
-                            x={endX - iconSize / 2}
-                            y={endY - iconSize / 2}
-                            width={iconSize}
-                            height={iconSize}
+                            x={labelX - 50}
+                            y={labelY - 10}
+                            width={100}
+                            height={40}
                           >
-                            <div className="flex items-center justify-center w-full h-full">
-                              <IconComponent style={{ width: iconSize, height: iconSize, color: 'white' }} />
+                            <div className="flex flex-col items-center justify-center text-center">
+                              <span className="text-sm font-semibold text-card-foreground">{item.stakeholder}</span>
                             </div>
                           </foreignObject>
-                        )}
-                        
-                        {/* Label below circle */}
-                        <foreignObject
-                          x={labelX - 50}
-                          y={labelY - 10}
-                          width={100}
-                          height={40}
-                        >
-                          <div className="flex flex-col items-center justify-center text-center">
-                            <span className="text-sm font-semibold text-card-foreground">{item.stakeholder}</span>
-                          </div>
-                        </foreignObject>
-                      </g>
-                    );
-                  })}
+                        </g>
+                      );
+                    })}
                   
-                  {/* Center dot */}
-                  <circle
-                    cx={chartSize / 2}
-                    cy={chartSize / 2}
-                    r={6}
-                    fill="hsl(var(--muted-foreground))"
-                    opacity={0.5}
-                  />
-                </svg>
-              </div>
+                    {/* Center dot */}
+                    <circle
+                      cx={chartSize / 2}
+                      cy={chartSize / 2}
+                      r={6}
+                      fill="hsl(var(--muted-foreground))"
+                      opacity={0.5}
+                    />
+                  </svg>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {/* Cards positioned around the chart */}
                 {chartData.map((item: any, index: number) => {
+                  const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
                   const stakeholderId = viewMode === 'main' 
                     ? item.stakeholder.toLowerCase()
                     : SUB_STAKEHOLDER_CONFIG[viewMode].keys[index];
@@ -461,11 +465,26 @@ export default function HomePage() {
                     ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
                     : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
                   
+                  // Calculate card position based on stakeholder angle
+                  // Position cards at a radius beyond the chart (scales with chart size)
+                  const cardRadius = chartSize * 0.7; // 70% of chart size beyond center
+                  const cardX = Math.cos(angle) * cardRadius;
+                  const cardY = Math.sin(angle) * cardRadius;
+                  
+                  // Convert to positioning (container centered with flex, uses percentage for center)
+                  const leftPos = `calc(50% + ${cardX}px - 150px)`; // 150px = half card width  
+                  const topPos = `calc(50% + ${cardY}px - 100px)`; // 100px = approx half card height, 50% = container center
+                  
                   return (
                     <div 
-                      key={item.stakeholder} 
-                      className="border border-card-border rounded-lg p-4 hover-elevate transition-shadow"
-                      style={{ borderLeftWidth: '4px', borderLeftColor: getImpactColor(item.score) }}
+                      key={item.stakeholder}
+                      className="absolute w-[300px] border border-card-border rounded-lg p-4 hover-elevate transition-shadow bg-card"
+                      style={{ 
+                        left: leftPos,
+                        top: topPos,
+                        borderLeftWidth: '4px', 
+                        borderLeftColor: getImpactColor(item.score)
+                      }}
                       data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
                     >
                       <div className="font-semibold mb-2 text-card-foreground" data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{item.stakeholder}</div>
