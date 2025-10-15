@@ -339,10 +339,10 @@ export default function HomePage() {
                 ))}
               </div>
 
-              {/* Starburst chart with cards positioned around it */}
-              <div className="relative mb-6" style={{ minHeight: '800px' }}>
-                {/* SVG Chart - centered */}
-                <div className="flex justify-center items-center" data-testid="starburst-chart">
+              {/* Starburst chart with cards in grid layout */}
+              <div className="grid grid-cols-3 gap-4 mb-6 items-start">
+                {/* SVG Chart - centered in middle cell */}
+                <div className="col-start-2 row-start-2 flex justify-center items-center" data-testid="starburst-chart">
                   <svg width={chartSize} height={chartSize} className="overflow-visible">
                     {chartData.map((item: any, index: number) => {
                       // Patients at bottom (index 0, angle +90°) - rotated 180° from default
@@ -455,7 +455,7 @@ export default function HomePage() {
                   </svg>
                 </div>
 
-                {/* Cards positioned in corners around the chart */}
+                {/* Cards positioned in grid cells around the chart */}
                 {chartData.map((item: any, index: number) => {
                   const stakeholderId = viewMode === 'main' 
                     ? item.stakeholder.toLowerCase()
@@ -465,27 +465,27 @@ export default function HomePage() {
                     ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
                     : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
                   
-                  // Layout: Chart is 500px in 800px container, centered vertically (starts at 150px)
-                  // Top row: Payers (left), Government (right) - at chart top (~150px)
-                  // Bottom row: Providers (left), Suppliers (right) - at chart bottom area (~500px)  
-                  // Bottom center: Patients - below chart (~670px)
-                  const positions: Record<string, { top?: string; bottom?: string; left?: string; right?: string; transform?: string }> = {
-                    'payers': { top: '20px', left: '20px' },
-                    'government': { top: '20px', right: '20px' },
-                    'providers': { top: '370px', left: '20px' },
-                    'suppliers': { top: '370px', right: '20px' },
-                    'patients': { bottom: '20px', left: '50%', transform: 'translateX(-50%)' }
-                  };
+                  // Grid positioning by index (works for both main and sub-stakeholders)
+                  // Index 0 (Patients/Commercial/etc): bottom-center (col-2, row-3)
+                  // Index 1 (Providers/Hospitals/etc): middle-left (col-1, row-2)
+                  // Index 2 (Payers/Insurers/etc): top-left (col-1, row-1)
+                  // Index 3 (Government/ProgramAdmin/etc): top-right (col-3, row-1)
+                  // Index 4 (Suppliers/Pharma/etc): middle-right (col-3, row-2)
+                  const gridPositionsByIndex = [
+                    'col-start-2 row-start-3', // Index 0: bottom-center
+                    'col-start-1 row-start-2', // Index 1: middle-left
+                    'col-start-1 row-start-1', // Index 2: top-left
+                    'col-start-3 row-start-1', // Index 3: top-right
+                    'col-start-3 row-start-2'  // Index 4: middle-right
+                  ];
                   
-                  const position = positions[stakeholderId] || { top: '50%', left: '50%' };
-                  const style = { ...position };
+                  const gridPosition = gridPositionsByIndex[index] || 'col-start-2 row-start-2';
                   
                   return (
                     <div 
                       key={item.stakeholder}
-                      className="absolute w-[300px] border border-card-border rounded-lg p-4 hover-elevate transition-shadow bg-card"
+                      className={`${gridPosition} border border-card-border rounded-lg p-4 hover-elevate transition-shadow bg-card`}
                       style={{ 
-                        ...style,
                         borderLeftWidth: '4px', 
                         borderLeftColor: getImpactColor(item.score)
                       }}
