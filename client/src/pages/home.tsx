@@ -465,15 +465,15 @@ export default function HomePage() {
                     ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
                     : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
                   
-                  // Fixed positions: columns on left/right with Patients centered at bottom
-                  // Left column: Payers (top), Providers (aligned below)
-                  // Right column: Government (top), Suppliers (aligned below)
-                  // Bottom center: Patients
+                  // Layout: Chart is 500px in 800px container, centered vertically (starts at 150px)
+                  // Top row: Payers (left), Government (right) - at chart top (~150px)
+                  // Bottom row: Providers (left), Suppliers (right) - at chart bottom area (~500px)  
+                  // Bottom center: Patients - below chart (~670px)
                   const positions: Record<string, { top?: string; bottom?: string; left?: string; right?: string; transform?: string }> = {
                     'payers': { top: '20px', left: '20px' },
                     'government': { top: '20px', right: '20px' },
-                    'providers': { top: '280px', left: '20px' },
-                    'suppliers': { top: '280px', right: '20px' },
+                    'providers': { top: '370px', left: '20px' },
+                    'suppliers': { top: '370px', right: '20px' },
                     'patients': { bottom: '20px', left: '50%', transform: 'translateX(-50%)' }
                   };
                   
