@@ -341,9 +341,9 @@ export default function HomePage() {
 
               {/* Starburst chart with cards positioned around it */}
               <div className="relative mb-6 flex justify-center items-center" style={{ minHeight: '800px' }}>
-                {/* SVG Chart */}
+                {/* SVG Chart - rotated 180 degrees */}
                 <div data-testid="starburst-chart">
-                  <svg width={chartSize} height={chartSize} className="overflow-visible">
+                  <svg width={chartSize} height={chartSize} className="overflow-visible" style={{ transform: 'rotate(180deg)' }}>
                     {chartData.map((item: any, index: number) => {
                       const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
                       const centerX = chartSize / 2;
@@ -454,9 +454,8 @@ export default function HomePage() {
                   </svg>
                 </div>
 
-                {/* Cards positioned around the chart */}
+                {/* Cards positioned in corners around the chart */}
                 {chartData.map((item: any, index: number) => {
-                  const angle = (Math.PI * 2 * index) / chartData.length - Math.PI / 2;
                   const stakeholderId = viewMode === 'main' 
                     ? item.stakeholder.toLowerCase()
                     : SUB_STAKEHOLDER_CONFIG[viewMode].keys[index];
@@ -465,23 +464,26 @@ export default function HomePage() {
                     ? currentScenario.justifications[timeframe][stakeholderId as keyof typeof currentScenario.justifications.immediate]
                     : currentScenario.subStakeholders[viewMode as keyof typeof currentScenario.subStakeholders].justifications[timeframe][stakeholderId];
                   
-                  // Calculate card position based on stakeholder angle
-                  // Position cards at a radius beyond the chart (scales with chart size)
-                  const cardRadius = chartSize * 0.7; // 70% of chart size beyond center
-                  const cardX = Math.cos(angle) * cardRadius;
-                  const cardY = Math.sin(angle) * cardRadius;
+                  // Fixed corner positions based on stakeholder
+                  // Government: top right, Payer: top left, Provider: bottom left, 
+                  // Suppliers: bottom right, Patients: bottom center
+                  const positions: Record<string, { top?: string; bottom?: string; left?: string; right?: string; transform?: string }> = {
+                    'government': { top: '0', right: '0' },
+                    'payers': { top: '0', left: '0' },
+                    'providers': { bottom: '0', left: '0' },
+                    'suppliers': { bottom: '0', right: '0' },
+                    'patients': { bottom: '0', left: '50%', transform: 'translateX(-50%)' }
+                  };
                   
-                  // Convert to positioning (container centered with flex, uses percentage for center)
-                  const leftPos = `calc(50% + ${cardX}px - 150px)`; // 150px = half card width  
-                  const topPos = `calc(50% + ${cardY}px - 100px)`; // 100px = approx half card height, 50% = container center
+                  const position = positions[stakeholderId] || { top: '50%', left: '50%' };
+                  const style = { ...position };
                   
                   return (
                     <div 
                       key={item.stakeholder}
                       className="absolute w-[300px] border border-card-border rounded-lg p-4 hover-elevate transition-shadow bg-card"
                       style={{ 
-                        left: leftPos,
-                        top: topPos,
+                        ...style,
                         borderLeftWidth: '4px', 
                         borderLeftColor: getImpactColor(item.score)
                       }}
