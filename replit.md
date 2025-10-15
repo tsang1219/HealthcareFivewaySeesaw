@@ -43,6 +43,16 @@ Preferred communication style: Simple, everyday language.
 - **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
 - **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
 
+**Spatial Card Layout**: Stakeholder cards are positioned around the starburst chart based on their angular positions:
+- **Container Structure**: Relative positioned container (800px min-height) with `flex justify-center items-center` to center the chart
+- **Card Positioning**: Cards absolutely positioned at calculated positions around chart center
+  - Angle: `(2π * index / 5) - π/2` (ensures Patients at bottom, -90°)
+  - Card radius from center: `chartSize * 0.7` (scales with visualization size)
+  - X position: `calc(50% + cos(angle) * cardRadius - 150px)` (150px = half of 300px card width)
+  - Y position: `calc(50% + sin(angle) * cardRadius - 100px)` (50% = vertical center, 100px ≈ half card height)
+- **Card Styling**: 300px fixed width with colored left border matching impact scores
+- **Future Enhancement**: Current implementation optimized for desktop viewports; responsive breakpoints for tablet/mobile could include smaller card widths, adjusted radius calculations, or stacked layout for narrow screens
+
 This baseline-centered design accurately represents changes from neutral impact, with negative scores showing contraction toward center and positive scores showing expansion outward.
 
 ### Backend Architecture
