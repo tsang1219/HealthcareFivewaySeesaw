@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Users, Building2, CreditCard, Landmark, Package, Loader2, Home, Trash2, AlertCircle, ChevronDown } from 'lucide-react';
-import { formatChartData, getImpactLabel, getImpactColor, getScoreGradientColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG } from '../../../src/utils';
+import { formatChartData, getImpactLabel, getImpactColor, getScoreGradientColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG, getDotSize, getPowerLabel } from '../../../src/utils';
 import type { Scenario } from '../../../src/types';
 import { apiRequest } from '@/lib/queryClient';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -361,6 +361,25 @@ export default function HomePage() {
                   ))}
                 </div>
 
+                {/* Power Legend */}
+                <div className="mb-6 p-4 bg-muted/50 rounded-lg border border-border">
+                  <div className="flex items-start gap-3">
+                    <div className="text-muted-foreground">
+                      <svg width="40" height="40" className="opacity-60">
+                        <circle cx="20" cy="20" r="6" fill="currentColor" />
+                        <circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.4" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-sm mb-1">Dot Size = Stakeholder Power</h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying (e.g., Hospital systems with power 9-10). 
+                        Smaller dots represent stakeholders with weak advocacy who cannot protect their interests (e.g., Individual patients with power 1-2).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Starburst chart with cards in grid layout */}
                 <div className="grid grid-cols-3 gap-4 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
@@ -382,16 +401,9 @@ export default function HomePage() {
                       const scoreRatio = clampedScore / 10; // -1 to +1
                       const lineLength = baselineRadius + (scoreRatio * (maxRadius - baselineRadius));
                       
-                      // Circle radius proportional to distance from baseline
-                      const maxCircleRadius = 32;
-                      const minCircleRadius = 16;
-                      const distanceFromBaseline = Math.abs(lineLength - baselineRadius);
-                      const maxDistance = maxRadius - baselineRadius;
-                      
-                      // Guard against division by zero
-                      const circleRadius = maxDistance > 0 
-                        ? minCircleRadius + (distanceFromBaseline / maxDistance) * (maxCircleRadius - minCircleRadius)
-                        : minCircleRadius;
+                      // Circle radius based on stakeholder power (1-10)
+                      const powerScore = item.power || 5; // Default to medium power if missing
+                      const circleRadius = getDotSize(powerScore);
                       
                       const endX = centerX + lineLength * Math.cos(angle);
                       const endY = centerY + lineLength * Math.sin(angle);
@@ -514,6 +526,22 @@ export default function HomePage() {
                       data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
                     >
                       <div className="font-semibold mb-2 text-card-foreground" data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{item.stakeholder}</div>
+                      
+                      {/* Power Display */}
+                      <div className="mb-3">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                          <span>Power: {getPowerLabel(item.power || 5)}</span>
+                          <span className="font-medium">{item.power || 5}/10</span>
+                        </div>
+                        <div className="w-full bg-secondary rounded-full h-2">
+                          <div 
+                            className="bg-primary h-2 rounded-full transition-all"
+                            style={{ width: `${((item.power || 5) / 10) * 100}%` }}
+                            data-testid={`power-bar-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
+                          />
+                        </div>
+                      </div>
+                      
                       <div className="mb-2">
                         <span 
                           className="inline-block px-2 py-1 rounded-md text-sm font-medium"
