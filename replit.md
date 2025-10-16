@@ -12,6 +12,23 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (October 2025)
 
+### Power-Weighted Stakeholder Analysis (October 16, 2025)
+- **Methodology Shift**: Moved from theoretical "what should happen" to realistic "what will actually happen" based on political economy and stakeholder power
+- **Database Schema**: Added `power` INTEGER field (1-10 scale) to both `main_impacts` and `sub_impacts` tables
+- **AI Prompt Enhancement**: Updated to request power-weighted analysis with explicit power scores for all stakeholders, emphasizing lobbying capacity and political influence
+- **Visualization Update**: 
+  - Dot size now represents stakeholder power (12-30px based on power 1-10) using `getDotSize()` utility
+  - Replaced distance-based sizing with power-based sizing to show realistic political dynamics
+  - Added power legend above chart explaining "Bigger dots = More powerful stakeholder"
+- **UI Enhancements**: 
+  - Added power bars to stakeholder cards with progress indicator and numeric display (X/10)
+  - Added power labels: Very Weak (1-2), Weak (3-4), Moderate (5-6), Strong (7-8), Dominant (9-10)
+  - Power indicators use `getPowerLabel()` utility for consistent labeling
+- **Seed Data**: Updated example scenarios with realistic power scores and power-aware justifications referencing specific lobbying dynamics
+- **Default Power Values**:
+  - Main: patients(2), providers(9), payers(7), government(6), suppliers(5)
+  - Sub-stakeholders: hospitals(10), PBMs(9), physicians(7), insurers(7), regulatory(7), medicare(3), medicaid(1), etc.
+
 ### Form Simplification & UX Enhancement
 - **Removed** Financial Scale field (was causing confusion and redundancy)
 - **Replaced** vertical Change Drivers checkboxes with horizontal toggleable pill buttons for multi-select (more compact, modern UX)
@@ -44,7 +61,7 @@ Preferred communication style: Simple, everyday language.
 
 **Color System**: Semantic color palette with separate light/dark mode themes. Impact scores use a 7-level gradient system (major loss to major win) with distinct HSL values for each level.
 
-**Starburst Visualization**: Custom SVG implementation with baseline positioning system:
+**Starburst Visualization**: Custom SVG implementation with baseline positioning system and power-based sizing:
 - **Baseline Positioning**: All stakeholders have a fixed baseline position for zero impact (60% of max radius)
   - Score = 0: Stays at baseline position
   - Negative scores (-10 to 0): Move toward center (20% to 60% of max radius)
@@ -52,14 +69,17 @@ Preferred communication style: Simple, everyday language.
 - **Line Length**: `lineLength = baselineRadius + (clampedScore/10) × (maxRadius - baselineRadius)`
   - Scores clamped to [-10, +10] range to ensure valid positioning
   - Baseline radius = 60% of max radius
-- **Circle Radius**: Scales from 16px (at baseline) to 32px (at extremes) based on distance from baseline
-  - Formula: `circleRadius = 16 + (distanceFromBaseline / maxDistance) × 16`
-  - Guard against division by zero for small viewports
+- **Circle Radius (Power-Based)**: Dot size represents stakeholder political power, not impact magnitude
+  - Formula: `circleRadius = getDotSize(power)` where power is 1-10 scale
+  - Mapping: 1→12px, 2→14px, 3→16px, 4→18px, 5→20px, 6→22px, 7→24px, 8→26px, 9→28px, 10→30px
+  - Larger dots = more powerful stakeholders (e.g., hospital lobby, PBMs)
+  - Smaller dots = weaker stakeholders (e.g., individual patients, uninsured)
 - **Icon Sizing**: Proportional to circle radius - `iconSize = circleRadius × 1.2`
   - Always visible since baseline ensures minimum distance from center
 - **Label Positioning**: Dynamically offset from endpoint by `circleRadius + 15px` to maintain alignment
 - **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
 - **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
+- **Power Legend**: Displayed above chart with explanation "Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying"
 
 **Chart Positioning and Card Layout**: Stakeholder cards are positioned in fixed corners around the centered starburst visualization:
 - **Chart Positioning**: Patients naturally appears at top (index 0, angle -90° = top position). No CSS rotation needed - text and icons remain readable
@@ -90,10 +110,12 @@ This baseline-centered design accurately represents changes from neutral impact,
 
 **Schema Design**: Normalized structure with separate tables for:
 - `scenarios` - Core scenario metadata
-- `main_impacts` - Stakeholder impact scores by timeframe
+- `main_impacts` - Stakeholder impact scores by timeframe (includes `score` and `power` fields)
 - `main_justifications` - Textual reasoning for main impacts
-- `sub_impacts` - Sub-stakeholder impact scores
+- `sub_impacts` - Sub-stakeholder impact scores (includes `score` and `power` fields)
 - `sub_justifications` - Textual reasoning for sub-impacts
+
+**Power Field**: Each impact record includes a `power` INTEGER field (1-10 scale) representing stakeholder political influence and lobbying capacity
 
 **Rationale**: SQLite was chosen over a shared database to provide isolated user environments without requiring authentication. This simplifies deployment on Replit while maintaining data persistence. The normalized schema allows efficient querying and avoids JSON blob storage for structured impact data.
 
@@ -106,7 +128,9 @@ This baseline-centered design accurately represents changes from neutral impact,
 **Prompt Engineering**: Structured prompts that specify:
 - Stakeholder framework ("Health as Other People")
 - Impact scoring scale (-10 to +10) with detailed definitions
-- Required response format (JSON with main/sub stakeholders, justifications, insights)
+- Power-weighted analysis methodology emphasizing realistic outcomes based on lobbying capacity and political influence
+- Power scores (1-10) for all stakeholders reflecting ability to resist changes or capture benefits
+- Required response format (JSON with main/sub stakeholders, justifications, insights, power scores)
 - Three timeframe analysis (immediate, 5-year, 10-year)
 
 **Response Handling**: Validation and sanitization utilities to ensure AI responses match expected schema before database storage.
