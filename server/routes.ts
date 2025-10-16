@@ -347,6 +347,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate sub-stakeholders for a specific main stakeholder
+  app.post('/api/scenarios/:id/substakeholders/:stakeholder', async (req, res) => {
+    try {
+      const { id, stakeholder } = req.params;
+      
+      // Validate stakeholder
+      if (!['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
+        res.status(400).json({ error: `Invalid stakeholder: ${stakeholder}` });
+        return;
+      }
+
+      // Load the scenario
+      const scenario = storage.loadScenario(id);
+      
+      // Check if sub-stakeholders already exist for this stakeholder
+      const existingSubImpacts = scenario.subStakeholders[stakeholder]?.impacts?.immediate || {};
+      if (Object.keys(existingSubImpacts).length > 0) {
+        // Already generated, return existing data
+        res.json(scenario.subStakeholders[stakeholder]);
+        return;
+      }
+
+      // Validate API key
+      const apiKey = process.env.ANTHROPIC_API_KEY;
+      if (!apiKey) {
+        res.status(500).json({ 
+          error: 'API key not configured. Please add ANTHROPIC_API_KEY to your environment secrets.' 
+        });
+        return;
+      }
+
+      // Build sub-stakeholder prompt
+      const prompt = buildSubStakeholderPrompt(scenario, stakeholder);
+      
+      console.log(`Generating sub-stakeholders for ${stakeholder} in scenario ${id}...`);
+      
+      const response = await fetch(CLAUDE_API_URL, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01"
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: MAX_TOKENS,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Anthropic API Error:', errorText);
+        
+        if (response.status === 401) {
+          res.status(500).json({ 
+            error: 'Invalid API key. Please check your ANTHROPIC_API_KEY in environment secrets.' 
+          });
+          return;
+        }
+        
+        if (response.status === 400) {
+          try {
+            const errorData = JSON.parse(errorText);
+            if (errorData.error?.message?.includes('credit balance')) {
+              res.status(503).json({ 
+                error: 'AI service temporarily unavailable. Please try again later or contact support.' 
+              });
+              return;
+            }
+          } catch (e) {
+            // Fall through
+          }
+        }
+        
+        res.status(503).json({ 
+          error: `AI service error (${response.status}). Please try again later.` 
+        });
+        return;
+      }
+      
+      const data = await response.json();
+      let responseText = data.content[0].text;
+      
+      console.log('Sub-stakeholder response length:', responseText.length);
+      console.log('Stop reason:', data.stop_reason);
+      
+      // Strip markdown code blocks
+      responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      
+      let parsedData;
+      try {
+        parsedData = JSON.parse(responseText);
+      } catch (parseError: any) {
+        console.error('JSON Parse Error:', parseError.message);
+        
+        if (data.stop_reason === 'max_tokens') {
+          res.status(500).json({ 
+            error: 'Response too long - sub-stakeholder analysis was cut off. Please try again.' 
+          });
+          return;
+        }
+        
+        res.status(500).json({ 
+          error: 'Failed to parse AI response. Please try again.' 
+        });
+        return;
+      }
+      
+      // Update scenario with sub-stakeholder data
+      scenario.subStakeholders[stakeholder] = parsedData;
+      storage.saveScenario(scenario);
+      
+      console.log(`Successfully generated ${stakeholder} sub-stakeholders`);
+      res.json(parsedData);
+    } catch (error) {
+      console.error('Sub-stakeholder generation error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
