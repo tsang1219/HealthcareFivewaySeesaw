@@ -10,6 +10,24 @@ The application uses Claude AI (Anthropic) for scenario generation and provides 
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (October 2025)
+
+### Form Simplification & UX Enhancement
+- **Removed** Financial Scale field (was causing confusion and redundancy)
+- **Replaced** vertical Change Drivers checkboxes with horizontal toggleable pill buttons for multi-select (more compact, modern UX)
+- **Added** Geographic Scope dropdown (National/Regional/State-Local/Not sure) for better scenario context
+- **Created** collapsible "Generate New Analysis" section at page top (collapsed by default to maximize chart visibility)
+- **Reorganized** layout from 2-column grid to vertical full-width stack with scenarios list moved to top area
+
+### Backend Updates
+- **Updated** database schema: `financial_scale` column → `scope` column in scenarios table
+- **Enhanced** AI prompt to use `changeDrivers` (array) and `scope` inputs for more nuanced analysis
+- **Fixed** API mutation bug: corrected argument order from (url, method) to (method, url, data)
+- **Improved** error handling: Anthropic API failures now return 503 with user-friendly messages instead of exposing raw error details
+  - Credit/billing errors: "AI service temporarily unavailable. Please try again later or contact support."
+  - Generic errors: "AI service is currently unavailable. Please try again later."
+- **Added** proper authentication headers for Anthropic API (x-api-key, anthropic-version)
+
 ## System Architecture
 
 ### Frontend Architecture
