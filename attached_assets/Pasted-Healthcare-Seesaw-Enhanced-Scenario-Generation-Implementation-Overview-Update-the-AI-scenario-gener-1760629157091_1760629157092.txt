@@ -1,0 +1,641 @@
+Healthcare Seesaw: Enhanced Scenario Generation Implementation
+Overview
+Update the AI scenario generation system to incorporate:
+
+Five-dimensional scoring rubric
+Power-weighted realism (ideal vs actual outcomes)
+Compressed prompts for performance
+Mathematical validation for consistency
+
+Current State
+
+Basic scenario generation with simple impact scores
+Single radar chart showing composite stakeholders
+Sub-stakeholder drill-down capability
+Generation time: ~10 seconds, cost: ~$0.10/scenario
+
+Target State
+
+Dimensional scoring (5 dimensions per stakeholder)
+Power-adjusted outcomes (dual state: ideal vs actual)
+Generation time: ~10 seconds, cost: ~$0.10/scenario (maintain)
+95%+ consistency on regeneration
+
+
+Part 1: Update Data Structures
+File: types.ts or inline types
+Add these interfaces:
+typescriptinterface DimensionScores {
+  healthOutcomes: number;      // -10 to +10
+  economic: number;            // -10 to +10
+  equityAccess: number;        // -10 to +10
+  implementationEase: number;  // -10 to +10
+  politicalViability: number;  // -10 to +10
+}
+
+interface PowerByDimension {
+  healthOutcomes: number;      // 1-10
+  economic: number;            // 1-10
+  equityAccess: number;        // 1-10
+  implementationEase: number;  // 1-10
+  politicalViability: number;  // 1-10
+}
+
+interface StakeholderImpact {
+  // Pure dimensional assessment (what SHOULD happen)
+  dimensions: DimensionScores;
+  
+  // Power level by dimension (varies by context)
+  powerByDimension: PowerByDimension;
+  
+  // Power-adjusted dimensions (what WILL happen)
+  powerAdjustedDimensions: DimensionScores;
+  
+  // Aggregate scores
+  idealComposite: number;           // Weighted avg of dimensions
+  powerAdjustedComposite: number;   // Weighted avg of power-adjusted
+  powerEffectiveness: number;        // % change from power (0-100)
+  
+  // Explanations
+  overallJustification: string;     // 2-3 sentences
+  dimensionJustifications: {
+    healthOutcomes: string;
+    economic: string;
+    equityAccess: string;
+    implementationEase: string;
+    politicalViability: string;
+  };
+  powerAnalysis: string;            // How power modified outcomes
+  compositeCalculation: string;     // Show math
+}
+
+interface Scenario {
+  id: string;
+  name: string;
+  description: string;
+  changeType: 'policy' | 'technology' | 'business' | 'market';
+  
+  impacts: {
+    immediate: {
+      patients: StakeholderImpact;
+      providers: StakeholderImpact;
+      payers: StakeholderImpact;
+      government: StakeholderImpact;
+      suppliers: StakeholderImpact;
+    };
+    fiveYear: { /* same structure */ };
+    tenYear: { /* same structure */ };
+  };
+  
+  subStakeholders: {
+    patients: {
+      impacts: {
+        immediate: {
+          commercial: StakeholderImpact;
+          medicare: StakeholderImpact;
+          medicaid: StakeholderImpact;
+          uninsured: StakeholderImpact;
+          advocacy: StakeholderImpact;
+        };
+        fiveYear: { /* same */ };
+        tenYear: { /* same */ };
+      };
+    };
+    // ... same for providers, payers, government, suppliers
+  };
+  
+  powerDynamics: {
+    dominantStakeholders: string[];
+    weakestStakeholders: string[];
+    keyConflicts: string[];
+    implementationRealism: 'high' | 'medium' | 'low';
+    expectedOutcome: string;
+  };
+  
+  insights: Array<{
+    type: 'power_asymmetry' | 'variance' | 'second_order' | 'counter_intuitive';
+    description: string;
+    significance: 'high' | 'medium' | 'low';
+  }>;
+}
+
+Part 2: Create Constants File
+File: constants.ts or rubric.ts
+typescriptexport const DIMENSION_WEIGHTS = {
+  patients: {
+    healthOutcomes: 0.40,
+    economic: 0.25,
+    equityAccess: 0.20,
+    implementationEase: 0.05,
+    politicalViability: 0.10
+  },
+  providers: {
+    healthOutcomes: 0.15,
+    economic: 0.35,
+    equityAccess: 0.05,
+    implementationEase: 0.30,
+    politicalViability: 0.15
+  },
+  payers: {
+    healthOutcomes: 0.10,
+    economic: 0.50,
+    equityAccess: 0.05,
+    implementationEase: 0.25,
+    politicalViability: 0.10
+  },
+  government: {
+    healthOutcomes: 0.25,
+    economic: 0.15,
+    equityAccess: 0.25,
+    implementationEase: 0.10,
+    politicalViability: 0.25
+  },
+  suppliers: {
+    healthOutcomes: 0.10,
+    economic: 0.55,
+    equityAccess: 0.05,
+    implementationEase: 0.20,
+    politicalViability: 0.10
+  }
+} as const;
+
+export const SCORING_BANDS = {
+  transformative: { min: 8, max: 10, label: "Transformative" },
+  significant: { min: 4, max: 7, label: "Significant" },
+  modest: { min: 1, max: 3, label: "Modest" },
+  neutral: { min: -0.5, max: 0.5, label: "Neutral" },
+  modestHarm: { min: -3, max: -1, label: "Modest Harm" },
+  significantHarm: { min: -7, max: -4, label: "Significant Harm" },
+  severe: { min: -10, max: -8, label: "Severe" }
+} as const;
+
+export const POWER_GUIDELINES = `
+POWER LEVELS (1-10, varies by dimension):
+1-2: No organized influence (individuals, uninsured)
+3-4: Weak advocacy (patient groups, small providers)
+5-6: Moderate influence (agencies, regional players)
+7-8: Strong lobby (large insurers, pharma)
+9-10: Dominant, regulatory capture (hospital systems, PBM oligopolies)
+
+POWER BY DIMENSION EXAMPLES:
+- Hospitals: Economic 9, Implementation 10, Political 9, Health 5, Equity 3
+- Patients: All dimensions 2-3 (weak across board)
+- Pharma: Economic 9, Political 8, Implementation 5, Health 4, Equity 2
+- Government: Political 6, Implementation 6, Health 5, Economic 4, Equity 7
+`;
+
+Part 3: Enhanced AI Prompt Generation
+File: Update generateAIScenario function
+typescriptfunction buildEnhancedPrompt(
+  scenario: string,
+  changeDrivers: string[],
+  scope: string
+): string {
+  return `ROLE: Healthcare policy analyst applying Five Dimensions Framework with power-weighted realism.
+
+SCORING BANDS (-10 to +10, all dimensions):
+[+8 to +10] Transformative benefit
+[+4 to +7]  Significant benefit
+[+1 to +3]  Modest benefit
+[0]         Neutral
+[-1 to -3]  Modest harm
+[-4 to -7]  Significant harm
+[-8 to -10] Severe harm
+
+DIMENSIONS:
+1. Health Outcomes: Clinical outcomes + care access
+2. Economic: Revenue/costs/margins (cite % when possible)
+3. Equity & Access: Effect on disparities + vulnerable populations
+4. Implementation Ease: Complexity + disruption + resources needed
+5. Political Viability: Support/opposition levels
+
+COMPOSITE WEIGHTS (Health/Econ/Equity/Impl/Pol):
+Patients: 0.40/0.25/0.20/0.05/0.10
+Providers: 0.15/0.35/0.05/0.30/0.15
+Payers: 0.10/0.50/0.05/0.25/0.10
+Government: 0.25/0.15/0.25/0.10/0.25
+Suppliers: 0.10/0.55/0.05/0.20/0.10
+
+POWER DYNAMICS:
+Power varies BY DIMENSION (1-10 scale):
+- Economic power ≠ Political power ≠ Implementation power
+- Example: Hospitals have Economic 9, Implementation 10, but Health 5
+- Power dampens negative impacts for powerful, erodes positive for weak
+
+POWER DAMPENING FORMULA:
+If dimension score is negative: adjusted = score × (1 - powerLevel/20)
+If dimension score is positive: adjusted = score × (1 - (10-powerLevel)/20)
+Example: -7 economic with 9/10 power = -7 × (1-0.45) = -3.85
+
+SCENARIO: "${scenario}"
+${changeDrivers.length > 0 ? `DRIVERS: ${changeDrivers.join(', ')}` : ''}
+${scope !== 'unknown' ? `SCOPE: ${scope}` : ''}
+
+GENERATE for 5 main stakeholders across 3 timeframes (immediate, fiveYear, tenYear).
+
+FOR EACH STAKEHOLDER at EACH TIMEFRAME:
+1. Score 5 dimensions using bands above
+2. Assign power level (1-10) for EACH dimension separately
+3. Calculate power-adjusted scores using formula
+4. Calculate ideal composite: (dim1×weight1) + (dim2×weight2) + ...
+5. Calculate power-adjusted composite from adjusted dimensions
+6. Show both calculations
+
+CRITICAL REQUIREMENTS:
+- Power levels must vary by dimension (don't make all 5 the same)
+- Justifications must cite specific scoring bands
+- Economic scores should reference % changes when possible
+- Power-adjusted composite must reflect realistic outcomes
+- Include powerDynamics analysis showing dominant vs weak stakeholders
+
+RETURN ONLY VALID JSON:
+{
+  "name": "Brief name (max 40 chars)",
+  "description": "One sentence",
+  "changeType": "policy|technology|business|market",
+  "impacts": {
+    "immediate": {
+      "patients": {
+        "dimensions": {
+          "healthOutcomes": 2,
+          "economic": 3,
+          "equityAccess": 5,
+          "implementationEase": 0,
+          "politicalViability": 1
+        },
+        "powerByDimension": {
+          "healthOutcomes": 2,
+          "economic": 2,
+          "equityAccess": 3,
+          "implementationEase": 1,
+          "politicalViability": 2
+        },
+        "powerAdjustedDimensions": {
+          "healthOutcomes": 1.6,
+          "economic": 2.4,
+          "equityAccess": 3.5,
+          "implementationEase": 0,
+          "politicalViability": 1.6
+        },
+        "idealComposite": 2.3,
+        "powerAdjustedComposite": 1.6,
+        "powerEffectiveness": 30,
+        "overallJustification": "Brief 2-3 sentence explanation",
+        "dimensionJustifications": {
+          "healthOutcomes": "Band: [+1 to +3]. Reasoning: Specific explanation.",
+          "economic": "Band: [+1 to +3]. Reasoning: Specific explanation.",
+          "equityAccess": "Band: [+4 to +7]. Reasoning: Specific explanation.",
+          "implementationEase": "Band: [0]. Reasoning: Specific explanation.",
+          "politicalViability": "Band: [+1 to +3]. Reasoning: Specific explanation."
+        },
+        "powerAnalysis": "How power (2/10 avg) erodes positive impacts during implementation",
+        "compositeCalculation": "Ideal: (2×0.40)+(3×0.25)+(5×0.20)+(0×0.05)+(1×0.10)=2.3. Adjusted: (1.6×0.40)+(2.4×0.25)+(3.5×0.20)+(0×0.05)+(1.6×0.10)=1.6"
+      }
+      // ... repeat for providers, payers, government, suppliers
+    },
+    "fiveYear": { /* same structure */ },
+    "tenYear": { /* same structure */ }
+  },
+  "subStakeholders": {
+    "patients": {
+      "impacts": {
+        "immediate": {
+          "commercial": { /* full StakeholderImpact structure */ },
+          "medicare": { /* ... */ },
+          "medicaid": { /* ... */ },
+          "uninsured": { /* ... */ },
+          "advocacy": { /* ... */ }
+        },
+        "fiveYear": { /* ... */ },
+        "tenYear": { /* ... */ }
+      }
+    }
+    // ... same for providers, payers, government, suppliers
+  },
+  "powerDynamics": {
+    "dominantStakeholders": ["providers", "payers"],
+    "weakestStakeholders": ["patients"],
+    "keyConflicts": [
+      "Hospitals (9/10 power) will extract compliance delays despite -7 economic threat",
+      "Uninsured (+7 economic ideal) lack power (1/10) to protect gains"
+    ],
+    "implementationRealism": "medium",
+    "expectedOutcome": "Policy intent diluted 30-40% through lobbying and implementation complexity"
+  },
+  "insights": [
+    {
+      "type": "power_asymmetry",
+      "description": "Specific finding about power gap",
+      "significance": "high|medium|low"
+    }
+  ]
+}
+
+NO MARKDOWN. ONLY JSON.`;
+}
+
+Part 4: Validation Functions
+File: validation.ts or add to existing file
+typescriptexport function validateScenario(scenario: Scenario): {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+} {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  
+  // Validate structure exists
+  if (!scenario.impacts?.immediate) {
+    errors.push('Missing impacts.immediate');
+    return { valid: false, errors, warnings };
+  }
+  
+  const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+  const timeframes = ['immediate', 'fiveYear', 'tenYear'];
+  
+  timeframes.forEach(timeframe => {
+    stakeholders.forEach(stakeholder => {
+      const impact = scenario.impacts[timeframe]?.[stakeholder];
+      
+      if (!impact) {
+        errors.push(`Missing ${stakeholder} impact for ${timeframe}`);
+        return;
+      }
+      
+      // Validate all dimension scores in range
+      Object.entries(impact.dimensions).forEach(([dim, score]) => {
+        if (typeof score !== 'number' || score < -10 || score > 10) {
+          errors.push(`${stakeholder}.${dim} (${timeframe}): Invalid score ${score}`);
+        }
+      });
+      
+      // Validate power levels in range
+      Object.entries(impact.powerByDimension).forEach(([dim, power]) => {
+        if (typeof power !== 'number' || power < 1 || power > 10) {
+          errors.push(`${stakeholder}.${dim} (${timeframe}): Invalid power ${power}`);
+        }
+      });
+      
+      // Validate ideal composite calculation
+      const weights = DIMENSION_WEIGHTS[stakeholder];
+      const calculatedIdeal = Object.entries(impact.dimensions).reduce(
+        (sum, [dim, score]) => sum + (score * weights[dim]),
+        0
+      );
+      
+      if (Math.abs(calculatedIdeal - impact.idealComposite) > 0.2) {
+        errors.push(
+          `${stakeholder} (${timeframe}): Ideal composite mismatch. ` +
+          `Expected ${calculatedIdeal.toFixed(2)}, got ${impact.idealComposite}`
+        );
+      }
+      
+      // Validate power-adjusted composite calculation
+      const calculatedAdjusted = Object.entries(impact.powerAdjustedDimensions).reduce(
+        (sum, [dim, score]) => sum + (score * weights[dim]),
+        0
+      );
+      
+      if (Math.abs(calculatedAdjusted - impact.powerAdjustedComposite) > 0.2) {
+        errors.push(
+          `${stakeholder} (${timeframe}): Power-adjusted composite mismatch. ` +
+          `Expected ${calculatedAdjusted.toFixed(2)}, got ${impact.powerAdjustedComposite}`
+        );
+      }
+      
+      // Validate power dampening formula was applied
+      Object.keys(impact.dimensions).forEach(dim => {
+        const ideal = impact.dimensions[dim];
+        const adjusted = impact.powerAdjustedDimensions[dim];
+        const power = impact.powerByDimension[dim];
+        
+        if (ideal === 0 && adjusted !== 0) {
+          warnings.push(`${stakeholder}.${dim}: Neutral score shouldn't be power-adjusted`);
+        }
+        
+        if (ideal !== 0) {
+          const expectedAdjusted = applyPowerDampening(ideal, power);
+          if (Math.abs(expectedAdjusted - adjusted) > 0.3) {
+            warnings.push(
+              `${stakeholder}.${dim}: Power adjustment doesn't match formula. ` +
+              `Expected ${expectedAdjusted.toFixed(2)}, got ${adjusted}`
+            );
+          }
+        }
+      });
+      
+      // Validate justifications exist
+      if (!impact.dimensionJustifications?.healthOutcomes) {
+        errors.push(`${stakeholder} (${timeframe}): Missing dimension justifications`);
+      }
+      
+      // Validate band citations in justifications
+      Object.entries(impact.dimensionJustifications || {}).forEach(([dim, just]) => {
+        if (!just.includes('Band:') && !just.includes('[')) {
+          warnings.push(`${stakeholder}.${dim}: Justification missing band citation`);
+        }
+      });
+    });
+  });
+  
+  // Validate powerDynamics section exists
+  if (!scenario.powerDynamics) {
+    errors.push('Missing powerDynamics section');
+  }
+  
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings
+  };
+}
+
+function applyPowerDampening(dimensionScore: number, powerLevel: number): number {
+  if (dimensionScore === 0) return 0;
+  
+  if (dimensionScore < 0) {
+    // High power dampens negative impacts
+    const dampeningRate = powerLevel / 20;
+    return dimensionScore * (1 - dampeningRate);
+  } else {
+    // Low power erodes positive impacts
+    const erosionRate = (10 - powerLevel) / 20;
+    return dimensionScore * (1 - erosionRate);
+  }
+}
+
+Part 5: Update Generation Function
+File: Update existing generateAIScenario function
+typescriptasync function generateAIScenario() {
+  // ... existing validation ...
+  
+  setIsGenerating(true);
+  setLoadingQuote(getRandomQuote());
+  
+  try {
+    const prompt = buildEnhancedPrompt(
+      aiInput,
+      changeDrivers,
+      scope
+    );
+    
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 8000,  // Increased for dimensional data
+        messages: [{
+          role: "user",
+          content: prompt
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    let responseText = data.content[0].text;
+    
+    // Strip markdown
+    responseText = responseText
+      .replace(/```json\n?/g, "")
+      .replace(/```\n?/g, "")
+      .trim();
+    
+    const scenarioData = JSON.parse(responseText);
+    
+    // Validate
+    const validation = validateScenario(scenarioData);
+    
+    if (!validation.valid) {
+      console.error('Validation errors:', validation.errors);
+      throw new Error('Generated scenario failed validation: ' + validation.errors[0]);
+    }
+    
+    if (validation.warnings.length > 0) {
+      console.warn('Validation warnings:', validation.warnings);
+    }
+    
+    // Save scenario
+    const scenarioId = `custom_${Date.now()}`;
+    const newScenario = {
+      id: scenarioId,
+      ...scenarioData
+    };
+    
+    setCustomScenarios(prev => [...prev, newScenario]);
+    setCurrentScenario(scenarioId);
+    setAiInput('');
+    setChangeDrivers([]);
+    setScope('unknown');
+    
+  } catch (error) {
+    console.error('Generation error:', error);
+    setErrors([
+      'Failed to generate scenario.',
+      error.message || 'Unknown error occurred',
+      'Please try rephrasing or try again.'
+    ]);
+  } finally {
+    setIsGenerating(false);
+  }
+}
+
+Part 6: Update Visualization
+Display both ideal and power-adjusted radars
+typescript// In your visualization component:
+
+// Main radar should show POWER-ADJUSTED composite scores
+const mainRadarData = [
+  { stakeholder: 'Patients', score: currentScenario.impacts[timeframe].patients.powerAdjustedComposite },
+  { stakeholder: 'Providers', score: currentScenario.impacts[timeframe].providers.powerAdjustedComposite },
+  // ... etc
+];
+
+// Stakeholder detail cards show both
+function StakeholderCard({ stakeholder, impact }) {
+  return (
+    <div className="card">
+      <h3>{stakeholder}</h3>
+      
+      <div className="score-comparison">
+        <div className="ideal">
+          <span className="label">Ideal State:</span>
+          <span className="value">{impact.idealComposite.toFixed(1)}</span>
+        </div>
+        <div className="arrow">→</div>
+        <div className="actual">
+          <span className="label">Actual Outcome:</span>
+          <span className="value">{impact.powerAdjustedComposite.toFixed(1)}</span>
+        </div>
+      </div>
+      
+      <div className="power-effect">
+        Power reduced impact by {impact.powerEffectiveness}%
+      </div>
+      
+      <div className="dimensions">
+        {Object.entries(impact.dimensions).map(([dim, idealScore]) => {
+          const adjustedScore = impact.powerAdjustedDimensions[dim];
+          const power = impact.powerByDimension[dim];
+          
+          return (
+            <div key={dim} className="dimension-row">
+              <span className="dim-name">{formatDimensionName(dim)}</span>
+              <span className="ideal-score">{idealScore}</span>
+              <span className="arrow">→</span>
+              <span className="adjusted-score">{adjustedScore.toFixed(1)}</span>
+              <span className="power">⚡{power}/10</span>
+            </div>
+          );
+        })}
+      </div>
+      
+      <button onClick={() => showDetailModal(stakeholder)}>
+        View detailed analysis →
+      </button>
+    </div>
+  );
+}
+
+Testing Checklist
+After implementation, test:
+
+ Scenario generation completes in 8-12 seconds
+ All 5 dimensions present for each stakeholder
+ Power levels vary by dimension (not all the same)
+ Power-adjusted scores differ from ideal scores
+ Composite calculations match formula
+ Validation catches missing fields
+ Validation catches math errors
+ Sub-stakeholder scores average near main stakeholder
+ powerDynamics section populated
+ Insights include power_asymmetry type
+ UI displays both ideal and power-adjusted scores
+ Regenerating same scenario produces ±1 point variance
+
+
+Performance Targets
+
+Generation time: 8-12 seconds (acceptable)
+Token usage: ~1600 input, ~7000 output
+Cost per scenario: ~$0.10
+Validation overhead: <0.1 seconds
+Consistency: 95%+ on regeneration
+
+
+Notes for Replit Agent
+
+Keep existing visualization and drill-down features intact
+Don't break prebuilt scenarios (they can stay in old format initially)
+Add migration function if old scenarios exist in localStorage
+Use TypeScript for type safety
+Add loading states for dimensional calculations
+Consider adding "Show ideal vs actual comparison" toggle in UI
+
+END OF INSTRUCTIONS
