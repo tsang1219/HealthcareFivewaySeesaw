@@ -40,6 +40,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate a new scenario using AI
   app.post('/api/scenarios/generate', async (req, res) => {
     try {
+      // Validate API key exists
+      const apiKey = process.env.ANTHROPIC_API_KEY;
+      if (!apiKey) {
+        console.error('ANTHROPIC_API_KEY is not set in environment variables');
+        res.status(500).json({ 
+          error: 'API key not configured. Please add ANTHROPIC_API_KEY to your environment secrets.' 
+        });
+        return;
+      }
+      
+      console.log('API key present:', apiKey.substring(0, 10) + '...');
+      
       const formData = req.body;
       
       const prompt = `You are an expert healthcare policy analyst using power-weighted stakeholder analysis to predict REALISTIC outcomes, not theoretical ideals.
@@ -141,11 +153,13 @@ FORMATTING RULES:
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this exact structure with BOTH score AND power fields:
 {"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"fiveYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"tenYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"subStakeholders":{"patients":{"impacts":{"immediate":{"commercial":{"score":0,"power":2},"medicare":{"score":0,"power":3},"medicaid":{"score":0,"power":1},"uninsured":{"score":0,"power":1},"advocacy":{"score":0,"power":2}},"fiveYear":{"commercial":{"score":0,"power":2},"medicare":{"score":0,"power":3},"medicaid":{"score":0,"power":1},"uninsured":{"score":0,"power":1},"advocacy":{"score":0,"power":2}},"tenYear":{"commercial":{"score":0,"power":2},"medicare":{"score":0,"power":3},"medicaid":{"score":0,"power":1},"uninsured":{"score":0,"power":1},"advocacy":{"score":0,"power":2}}},"justifications":{"immediate":{"commercial":"...","medicare":"...","medicaid":"...","uninsured":"...","advocacy":"..."},"fiveYear":{"commercial":"...","medicare":"...","medicaid":"...","uninsured":"...","advocacy":"..."},"tenYear":{"commercial":"...","medicare":"...","medicaid":"...","uninsured":"...","advocacy":"..."}}},"providers":{"impacts":{"immediate":{"hospitals":{"score":0,"power":10},"physicians":{"score":0,"power":7},"behavioral":{"score":0,"power":4},"postAcute":{"score":0,"power":5},"ambulatory":{"score":0,"power":6}},"fiveYear":{"hospitals":{"score":0,"power":10},"physicians":{"score":0,"power":7},"behavioral":{"score":0,"power":4},"postAcute":{"score":0,"power":5},"ambulatory":{"score":0,"power":6}},"tenYear":{"hospitals":{"score":0,"power":10},"physicians":{"score":0,"power":7},"behavioral":{"score":0,"power":4},"postAcute":{"score":0,"power":5},"ambulatory":{"score":0,"power":6}}},"justifications":{"immediate":{"hospitals":"...","physicians":"...","behavioral":"...","postAcute":"...","ambulatory":"..."},"fiveYear":{"hospitals":"...","physicians":"...","behavioral":"...","postAcute":"...","ambulatory":"..."},"tenYear":{"hospitals":"...","physicians":"...","behavioral":"...","postAcute":"...","ambulatory":"..."}}},"payers":{"impacts":{"immediate":{"insurers":{"score":0,"power":7},"employers":{"score":0,"power":6},"pbms":{"score":0,"power":9},"govPrograms":{"score":0,"power":6},"brokers":{"score":0,"power":4}},"fiveYear":{"insurers":{"score":0,"power":7},"employers":{"score":0,"power":6},"pbms":{"score":0,"power":9},"govPrograms":{"score":0,"power":6},"brokers":{"score":0,"power":4}},"tenYear":{"insurers":{"score":0,"power":7},"employers":{"score":0,"power":6},"pbms":{"score":0,"power":9},"govPrograms":{"score":0,"power":6},"brokers":{"score":0,"power":4}}},"justifications":{"immediate":{"insurers":"...","employers":"...","pbms":"...","govPrograms":"...","brokers":"..."},"fiveYear":{"insurers":"...","employers":"...","pbms":"...","govPrograms":"...","brokers":"..."},"tenYear":{"insurers":"...","employers":"...","pbms":"...","govPrograms":"...","brokers":"..."}}},"government":{"impacts":{"immediate":{"programAdmin":{"score":0,"power":6},"regulatory":{"score":0,"power":7},"publicHealth":{"score":0,"power":5},"policy":{"score":0,"power":6},"stateLocal":{"score":0,"power":5}},"fiveYear":{"programAdmin":{"score":0,"power":6},"regulatory":{"score":0,"power":7},"publicHealth":{"score":0,"power":5},"policy":{"score":0,"power":6},"stateLocal":{"score":0,"power":5}},"tenYear":{"programAdmin":{"score":0,"power":6},"regulatory":{"score":0,"power":7},"publicHealth":{"score":0,"power":5},"policy":{"score":0,"power":6},"stateLocal":{"score":0,"power":5}}},"justifications":{"immediate":{"programAdmin":"...","regulatory":"...","publicHealth":"...","policy":"...","stateLocal":"..."},"fiveYear":{"programAdmin":"...","regulatory":"...","publicHealth":"...","policy":"...","stateLocal":"..."},"tenYear":{"programAdmin":"...","regulatory":"...","publicHealth":"...","policy":"...","stateLocal":"..."}}},"suppliers":{"impacts":{"immediate":{"pharma":{"score":0,"power":8},"devices":{"score":0,"power":7},"healthIT":{"score":0,"power":6},"digital":{"score":0,"power":4},"services":{"score":0,"power":5}},"fiveYear":{"pharma":{"score":0,"power":8},"devices":{"score":0,"power":7},"healthIT":{"score":0,"power":6},"digital":{"score":0,"power":4},"services":{"score":0,"power":5}},"tenYear":{"pharma":{"score":0,"power":8},"devices":{"score":0,"power":7},"healthIT":{"score":0,"power":6},"digital":{"score":0,"power":4},"services":{"score":0,"power":5}}},"justifications":{"immediate":{"pharma":"...","devices":"...","healthIT":"...","digital":"...","services":"..."},"fiveYear":{"pharma":"...","devices":"...","healthIT":"...","digital":"...","services":"..."},"tenYear":{"pharma":"...","devices":"...","healthIT":"...","digital":"...","services":"..."}}}},"insights":[{"type":"pattern","description":"Clear insight about winners/losers shaped by power","significance":"high"},{"type":"second_order","description":"Cascading effect driven by power dynamics","significance":"high"},{"type":"variance","description":"Power differences within groups","significance":"medium"}]}`;
       
+      console.log('Making request to Anthropic API...');
+      
       const response = await fetch(CLAUDE_API_URL, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          "x-api-key": process.env.ANTHROPIC_API_KEY || "",
+          "x-api-key": apiKey,
           "anthropic-version": "2023-06-01"
         },
         body: JSON.stringify({
@@ -155,21 +169,39 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this e
         })
       });
       
+      console.log('API response status:', response.status);
+      
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Anthropic API Error:', errorText);
+        console.error('Anthropic API Error Response:', errorText);
         
-        // Handle specific error cases with user-friendly messages
+        // Handle authentication errors
+        if (response.status === 401) {
+          res.status(500).json({ 
+            error: 'Invalid API key. Please check your ANTHROPIC_API_KEY in environment secrets.' 
+          });
+          return;
+        }
+        
+        // Handle credit/billing errors
         if (response.status === 400) {
-          const errorData = JSON.parse(errorText);
-          if (errorData.error?.message?.includes('credit balance')) {
-            res.status(503).json({ error: 'AI service temporarily unavailable. Please try again later or contact support.' });
-            return;
+          try {
+            const errorData = JSON.parse(errorText);
+            if (errorData.error?.message?.includes('credit balance')) {
+              res.status(503).json({ 
+                error: 'AI service temporarily unavailable. Please try again later or contact support.' 
+              });
+              return;
+            }
+          } catch (e) {
+            // Fall through to generic error
           }
         }
         
         // Generic error for other cases
-        res.status(503).json({ error: 'AI service is currently unavailable. Please try again later.' });
+        res.status(503).json({ 
+          error: `AI service error (${response.status}). Please try again later.` 
+        });
         return;
       }
       
