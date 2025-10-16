@@ -141,146 +141,7 @@ export default function HomePage() {
         </div>
 
         <div className="space-y-6">
-          <Collapsible open={isFormOpen} onOpenChange={setIsFormOpen} className="bg-card rounded-lg border border-card-border">
-            <CollapsibleTrigger className="w-full p-6 flex items-center justify-between hover-elevate active-elevate-2" data-testid="button-toggle-form">
-              <h2 className="text-xl font-semibold text-card-foreground">Generate New Analysis</h2>
-              <ChevronDown className={`w-5 h-5 text-card-foreground transition-transform ${isFormOpen ? 'rotate-180' : ''}`} />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="px-6 pb-6 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
-                    <select
-                      value={formData.changeType}
-                      onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
-                      className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                      disabled={generateMutation.isPending}
-                      data-testid="select-change-type"
-                    >
-                      <option value="policy">Policy/Regulatory</option>
-                      <option value="technology">Technology</option>
-                      <option value="business">Business Model</option>
-                      <option value="market">Market Structure</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">Geographic Scope</label>
-                    <select
-                      value={formData.scope}
-                      onChange={(e) => setFormData({...formData, scope: e.target.value})}
-                      className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                      disabled={generateMutation.isPending}
-                      data-testid="select-scope"
-                    >
-                      <option value="unknown">Not sure</option>
-                      <option value="national">National</option>
-                      <option value="regional">Regional</option>
-                      <option value="state">State/Local</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-card-foreground">
-                    Description (50-500 characters)
-                    <button 
-                      onClick={() => setShowExamples(!showExamples)}
-                      className="ml-2 text-xs text-primary hover:underline"
-                      data-testid="button-toggle-examples"
-                    >
-                      {showExamples ? 'Hide' : 'Show'} examples
-                    </button>
-                  </label>
-                  {showExamples && (
-                    <div className="mb-2 p-3 bg-muted rounded-md text-xs">
-                      <div className="font-medium mb-1 text-muted-foreground">Example scenarios:</div>
-                      {exampleScenarios.map((ex, i) => (
-                        <div key={i} className="mb-1 text-muted-foreground">• {ex}</div>
-                      ))}
-                    </div>
-                  )}
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({...formData, description: e.target.value})}
-                    placeholder="Describe the policy change, technology innovation, or market shift..."
-                    className="w-full px-3 py-2 bg-background border border-input rounded-md h-24 text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-                    disabled={generateMutation.isPending}
-                    data-testid="textarea-description"
-                  />
-                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-char-count">{formData.description.length}/500</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
-                  <div className="flex flex-wrap gap-2">
-                    {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
-                      <button
-                        key={driver}
-                        onClick={() => {
-                          if (formData.changeDrivers.includes(driver)) {
-                            setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
-                          } else {
-                            setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
-                          }
-                        }}
-                        disabled={generateMutation.isPending}
-                        className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                          formData.changeDrivers.includes(driver) 
-                            ? 'bg-primary text-primary-foreground' 
-                            : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
-                        }`}
-                        data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
-                      >
-                        {driver}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {(errors.length > 0 || generateMutation.error) && (
-                  <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md flex items-start gap-2" data-testid="error-container">
-                    <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <div>
-                      {errors.map((err, i) => <p key={i} className="text-sm text-destructive" data-testid={`error-message-${i}`}>{err}</p>)}
-                      {generateMutation.error && <p className="text-sm text-destructive">{(generateMutation.error as Error).message}</p>}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  onClick={handleGenerate}
-                  disabled={generateMutation.isPending}
-                  className="w-full bg-primary text-primary-foreground py-3 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                  data-testid="button-generate"
-                >
-                  {generateMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      Analyzing... {Math.round(loadingProgress)}%
-                    </>
-                  ) : (
-                    'Generate Analysis'
-                  )}
-                </button>
-
-                {generateMutation.isPending && (
-                  <div className="p-4 bg-muted rounded-md text-center" data-testid="loading-state">
-                    <p className="text-sm text-muted-foreground italic" data-testid="loading-quote">"{loadingQuote}"</p>
-                    <div className="mt-3 w-full bg-secondary rounded-full h-2">
-                      <div 
-                        className="bg-primary h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${loadingProgress}%` }}
-                        data-testid="progress-bar"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-
+          {/* Saved Scenarios - Always at top */}
           {scenarios.length > 0 && (
             <div className="bg-card rounded-lg border border-card-border p-4">
               <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
@@ -309,51 +170,201 @@ export default function HomePage() {
             </div>
           )}
 
-          {currentScenario && (
-            <div className="bg-card rounded-lg border border-card-border p-6">
-              <div className="mb-6">
-                <h2 className="text-2xl font-semibold mb-2 text-card-foreground" data-testid="scenario-name">{currentScenario.name}</h2>
-                <p className="text-muted-foreground" data-testid="scenario-description">{currentScenario.description}</p>
-                {currentScenario.confidenceLevel && (
-                  <div className="mt-2 inline-block px-2 py-1 bg-muted rounded text-xs">
-                    <span className="font-medium">Confidence:</span> {currentScenario.confidenceLevel}
+          {/* Generate New Analysis - Restructured */}
+          <div className="bg-card rounded-lg border border-card-border p-6">
+            <h2 className="text-xl font-semibold mb-4 text-card-foreground">Generate New Analysis</h2>
+            
+            <div className="space-y-4">
+              {/* Always visible: Change Type */}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
+                <select
+                  value={formData.changeType}
+                  onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
+                  className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  disabled={generateMutation.isPending}
+                  data-testid="select-change-type"
+                >
+                  <option value="policy">Policy/Regulatory</option>
+                  <option value="technology">Technology</option>
+                  <option value="business">Business Model</option>
+                  <option value="market">Market Structure</option>
+                </select>
+              </div>
+
+              {/* Always visible: Description */}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-card-foreground">
+                  Description (50-500 characters)
+                  <button 
+                    onClick={() => setShowExamples(!showExamples)}
+                    className="ml-2 text-xs text-primary hover:underline"
+                    data-testid="button-toggle-examples"
+                  >
+                    {showExamples ? 'Hide' : 'Show'} examples
+                  </button>
+                </label>
+                {showExamples && (
+                  <div className="mb-2 p-3 bg-muted rounded-md text-xs">
+                    <div className="font-medium mb-1 text-muted-foreground">Example scenarios:</div>
+                    {exampleScenarios.map((ex, i) => (
+                      <div key={i} className="mb-1 text-muted-foreground">• {ex}</div>
+                    ))}
                   </div>
                 )}
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  placeholder="Describe the policy change, technology innovation, or market shift..."
+                  className="w-full px-3 py-2 bg-background border border-input rounded-md h-24 text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                  disabled={generateMutation.isPending}
+                  data-testid="textarea-description"
+                />
+                <p className="text-xs text-muted-foreground mt-1" data-testid="text-char-count">{formData.description.length}/500</p>
               </div>
 
-              {viewMode !== 'main' && (
-                <button
-                  onClick={() => setViewMode('main')}
-                  className="mb-4 px-4 py-2 bg-primary text-primary-foreground rounded-md flex items-center gap-2 hover-elevate active-elevate-2"
-                  data-testid="button-back-to-main"
-                >
-                  <Home className="w-4 h-4" /> Back to Main View
-                </button>
-              )}
+              {/* Collapsible: Geographic Scope, Change Drivers, Submit */}
+              <Collapsible open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <CollapsibleTrigger className="w-full flex items-center justify-between p-3 bg-muted rounded-md hover-elevate active-elevate-2" data-testid="button-toggle-form">
+                  <span className="text-sm font-medium text-foreground">Additional Options</span>
+                  <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isFormOpen ? 'rotate-180' : ''}`} />
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className="mt-4 space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2 text-card-foreground">Geographic Scope</label>
+                      <select
+                        value={formData.scope}
+                        onChange={(e) => setFormData({...formData, scope: e.target.value})}
+                        className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        disabled={generateMutation.isPending}
+                        data-testid="select-scope"
+                      >
+                        <option value="unknown">Not sure</option>
+                        <option value="national">National</option>
+                        <option value="regional">Regional</option>
+                        <option value="state">State/Local</option>
+                      </select>
+                    </div>
 
-              <div className="flex gap-2 mb-6">
-                {[
-                  { value: 'immediate', label: 'Immediate' },
-                  { value: 'fiveYear', label: '5 Years' },
-                  { value: 'tenYear', label: '10 Years' }
-                ].map(({ value, label }) => (
+                    <div>
+                      <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
+                      <div className="flex flex-wrap gap-2">
+                        {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
+                          <button
+                            key={driver}
+                            onClick={() => {
+                              if (formData.changeDrivers.includes(driver)) {
+                                setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
+                              } else {
+                                setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
+                              }
+                            }}
+                            disabled={generateMutation.isPending}
+                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                              formData.changeDrivers.includes(driver) 
+                                ? 'bg-primary text-primary-foreground' 
+                                : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                            }`}
+                            data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
+                          >
+                            {driver}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {(errors.length > 0 || generateMutation.error) && (
+                      <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md flex items-start gap-2" data-testid="error-container">
+                        <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                        <div>
+                          {errors.map((err, i) => <p key={i} className="text-sm text-destructive" data-testid={`error-message-${i}`}>{err}</p>)}
+                          {generateMutation.error && <p className="text-sm text-destructive">{(generateMutation.error as Error).message}</p>}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      onClick={handleGenerate}
+                      disabled={generateMutation.isPending}
+                      className="w-full bg-primary text-primary-foreground py-3 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      data-testid="button-generate"
+                    >
+                      {generateMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Analyzing... {Math.round(loadingProgress)}%
+                        </>
+                      ) : (
+                        'Generate Analysis'
+                      )}
+                    </button>
+
+                    {generateMutation.isPending && (
+                      <div className="p-4 bg-muted rounded-md text-center" data-testid="loading-state">
+                        <p className="text-sm text-muted-foreground italic" data-testid="loading-quote">"{loadingQuote}"</p>
+                        <div className="mt-3 w-full bg-secondary rounded-full h-2">
+                          <div 
+                            className="bg-primary h-2 rounded-full transition-all duration-500"
+                            style={{ width: `${loadingProgress}%` }}
+                            data-testid="progress-bar"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          </div>
+
+          {/* Chart section - Always visible */}
+          <div className="bg-card rounded-lg border border-card-border p-6">
+            {currentScenario ? (
+              <>
+                <div className="mb-6">
+                  <h2 className="text-2xl font-semibold mb-2 text-card-foreground" data-testid="scenario-name">{currentScenario.name}</h2>
+                  <p className="text-muted-foreground" data-testid="scenario-description">{currentScenario.description}</p>
+                  {currentScenario.confidenceLevel && (
+                    <div className="mt-2 inline-block px-2 py-1 bg-muted rounded text-xs">
+                      <span className="font-medium">Confidence:</span> {currentScenario.confidenceLevel}
+                    </div>
+                  )}
+                </div>
+
+                {viewMode !== 'main' && (
                   <button
-                    key={value}
-                    onClick={() => setTimeframe(value as any)}
-                    className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
-                      timeframe === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
-                    }`}
-                    data-testid={`button-timeframe-${value}`}
+                    onClick={() => setViewMode('main')}
+                    className="mb-4 px-4 py-2 bg-primary text-primary-foreground rounded-md flex items-center gap-2 hover-elevate active-elevate-2"
+                    data-testid="button-back-to-main"
                   >
-                    {label}
+                    <Home className="w-4 h-4" /> Back to Main View
                   </button>
-                ))}
-              </div>
+                )}
 
-              {/* Starburst chart with cards in grid layout */}
-              <div className="grid grid-cols-3 gap-4 mb-6 items-start">
-                {/* SVG Chart - centered in middle cell */}
-                <div className="col-start-2 row-start-2 flex justify-center items-center" data-testid="starburst-chart">
+                <div className="flex gap-2 mb-6">
+                  {[
+                    { value: 'immediate', label: 'Immediate' },
+                    { value: 'fiveYear', label: '5 Years' },
+                    { value: 'tenYear', label: '10 Years' }
+                  ].map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => setTimeframe(value as any)}
+                      className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
+                        timeframe === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                      }`}
+                      data-testid={`button-timeframe-${value}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Starburst chart with cards in grid layout */}
+                <div className="grid grid-cols-3 gap-4 mb-6 items-start">
+                  {/* SVG Chart - centered in middle cell */}
+                  <div className="col-start-2 row-start-2 flex justify-center items-center" data-testid="starburst-chart">
                   <svg width={chartSize} height={chartSize} className="overflow-visible">
                     {chartData.map((item: any, index: number) => {
                       // Patients at bottom (index 0, angle +90°) - rotated 180° from default
@@ -530,27 +541,32 @@ export default function HomePage() {
                 })}
               </div>
 
-              {currentScenario.insights && currentScenario.insights.length > 0 && (
-                <div className="mt-8 border-t border-card-border pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-card-foreground">Key Insights</h3>
-                  <div className="space-y-3">
-                    {currentScenario.insights.map((insight: any, i: number) => (
-                      <div key={i} className="p-4 bg-muted rounded-lg" data-testid={`insight-${i}`}>
-                        <div className="flex items-start gap-3">
-                          <span className="text-xs font-semibold uppercase text-muted-foreground mt-1">
-                            {insight.type.replace('_', ' ')}
-                          </span>
-                          <div className="flex-1">
-                            <p className="text-sm text-foreground">{insight.description}</p>
+                {currentScenario.insights && currentScenario.insights.length > 0 && (
+                  <div className="mt-8 border-t border-card-border pt-6">
+                    <h3 className="text-lg font-semibold mb-4 text-card-foreground">Key Insights</h3>
+                    <div className="space-y-3">
+                      {currentScenario.insights.map((insight: any, i: number) => (
+                        <div key={i} className="p-4 bg-muted rounded-lg" data-testid={`insight-${i}`}>
+                          <div className="flex items-start gap-3">
+                            <span className="text-xs font-semibold uppercase text-muted-foreground mt-1">
+                              {insight.type.replace('_', ' ')}
+                            </span>
+                            <div className="flex-1">
+                              <p className="text-sm text-foreground">{insight.description}</p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </>
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">
+                <p>Select a scenario from above or generate a new analysis to view the starburst chart.</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
