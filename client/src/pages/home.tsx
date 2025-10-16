@@ -28,6 +28,7 @@ export default function HomePage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [showExamples, setShowExamples] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [loadingSubStakeholder, setLoadingSubStakeholder] = useState<string | null>(null);
 
   const { data: scenarios = [] } = useQuery({
     queryKey: ['/api/scenarios'],
@@ -62,6 +63,23 @@ export default function HomePage() {
       } else {
         setCurrentScenarioId('');
       }
+    },
+  });
+
+  const generateSubStakeholdersMutation = useMutation({
+    mutationFn: async ({ scenarioId, stakeholder }: { scenarioId: string; stakeholder: string }) => {
+      const response = await apiRequest('POST', `/api/scenarios/${scenarioId}/substakeholders/${stakeholder}`);
+      return response.json();
+    },
+    onSuccess: (data, variables) => {
+      // Invalidate the scenario query to get fresh data with sub-stakeholders
+      queryClient.invalidateQueries({ queryKey: ['/api/scenarios', variables.scenarioId] });
+      setLoadingSubStakeholder(null);
+      // Switch to the sub-stakeholder view
+      setViewMode(variables.stakeholder);
+    },
+    onError: () => {
+      setLoadingSubStakeholder(null);
     },
   });
 
@@ -120,6 +138,25 @@ export default function HomePage() {
   const handleDelete = (scenarioId: string) => {
     if (confirm('Delete this scenario?')) {
       deleteMutation.mutate(scenarioId);
+    }
+  };
+
+  const handleDrillDown = (stakeholder: string) => {
+    if (!currentScenario) return;
+    
+    // Check if sub-stakeholders already exist for this stakeholder
+    const existingSubImpacts = currentScenario.subStakeholders?.[stakeholder]?.impacts?.immediate || {};
+    
+    if (Object.keys(existingSubImpacts).length > 0) {
+      // Sub-stakeholders already exist, just switch view
+      setViewMode(stakeholder);
+    } else {
+      // Need to generate sub-stakeholders
+      setLoadingSubStakeholder(stakeholder);
+      generateSubStakeholdersMutation.mutate({ 
+        scenarioId: currentScenario.id, 
+        stakeholder 
+      });
     }
   };
 
@@ -557,11 +594,19 @@ export default function HomePage() {
                       <p className="text-sm text-muted-foreground leading-relaxed" data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{justification}</p>
                       {viewMode === 'main' && (
                         <button
-                          onClick={() => setViewMode(stakeholderId)}
-                          className="mt-3 text-sm text-primary hover:underline font-medium"
+                          onClick={() => handleDrillDown(stakeholderId)}
+                          disabled={loadingSubStakeholder === stakeholderId}
+                          className="mt-3 text-sm text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                           data-testid={`button-drill-down-${stakeholderId}`}
                         >
-                          View sub-categories →
+                          {loadingSubStakeholder === stakeholderId ? (
+                            <>
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                              <span>Analyzing {item.stakeholder.toLowerCase()} sub-groups...</span>
+                            </>
+                          ) : (
+                            'View sub-categories →'
+                          )}
                         </button>
                       )}
                     </div>
