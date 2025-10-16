@@ -19,7 +19,7 @@ export function seedExamples() {
       description: 'Hospitals must publish standardized pricing for all procedures and services',
       changeType: 'policy',
       changeDrivers: ['Federal government', 'Market forces'],
-      financialScale: '$10-100B',
+      scope: 'national',
       confidenceLevel: 'high',
       confidenceReasoning: 'Policy implemented in 2021, real-world data available',
       impacts: {
@@ -244,7 +244,7 @@ export function seedExamples() {
       description: 'Mandatory AI-powered prior authorization for all medical procedures over $10,000',
       changeType: 'technology',
       changeDrivers: ['Federal government', 'Technology disruption'],
-      financialScale: '$10-100B',
+      scope: 'national',
       confidenceLevel: 'medium',
       confidenceReasoning: 'Technology exists but regulatory and implementation challenges significant',
       impacts: {
