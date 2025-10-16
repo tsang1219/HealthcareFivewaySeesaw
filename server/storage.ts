@@ -21,6 +21,7 @@ db.exec(`
     stakeholder TEXT NOT NULL,
     timeframe TEXT NOT NULL,
     score INTEGER NOT NULL CHECK(score BETWEEN -10 AND 10),
+    power INTEGER NOT NULL CHECK(power BETWEEN 1 AND 10),
     PRIMARY KEY (scenario_id, stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
@@ -40,6 +41,7 @@ db.exec(`
     sub_stakeholder TEXT NOT NULL,
     timeframe TEXT NOT NULL,
     score INTEGER NOT NULL CHECK(score BETWEEN -10 AND 10),
+    power INTEGER NOT NULL CHECK(power BETWEEN 1 AND 10),
     PRIMARY KEY (scenario_id, parent_stakeholder, sub_stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
@@ -88,7 +90,7 @@ export class MemStorage implements IStorage {
     if (!scenario) throw new Error(`Scenario ${scenarioId} not found`);
     
     const mainImpacts = db.prepare(
-      'SELECT stakeholder, timeframe, score FROM main_impacts WHERE scenario_id = ?'
+      'SELECT stakeholder, timeframe, score, power FROM main_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
     
     const mainJusts = db.prepare(
@@ -96,7 +98,7 @@ export class MemStorage implements IStorage {
     ).all(scenarioId) as any[];
     
     const subImpacts = db.prepare(
-      'SELECT parent_stakeholder, sub_stakeholder, timeframe, score FROM sub_impacts WHERE scenario_id = ?'
+      'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power FROM sub_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
     
     const subJusts = db.prepare(
@@ -111,7 +113,7 @@ export class MemStorage implements IStorage {
     const justifications: any = { immediate: {}, fiveYear: {}, tenYear: {} };
     
     mainImpacts.forEach(row => {
-      impacts[row.timeframe][row.stakeholder] = { score: row.score };
+      impacts[row.timeframe][row.stakeholder] = { score: row.score, power: row.power };
     });
     
     mainJusts.forEach(row => {
@@ -127,7 +129,7 @@ export class MemStorage implements IStorage {
     };
     
     subImpacts.forEach(row => {
-      subStakeholders[row.parent_stakeholder].impacts[row.timeframe][row.sub_stakeholder] = { score: row.score };
+      subStakeholders[row.parent_stakeholder].impacts[row.timeframe][row.sub_stakeholder] = { score: row.score, power: row.power };
     });
     
     subJusts.forEach(row => {
@@ -177,15 +179,16 @@ export class MemStorage implements IStorage {
       db.prepare('DELETE FROM sub_justifications WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM insights WHERE scenario_id = ?').run(scenario.id);
       
-      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?)');
+      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?)');
       const justStmt = db.prepare('INSERT INTO main_justifications VALUES (?, ?, ?, ?)');
-      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?)');
+      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?)');
       const subJustStmt = db.prepare('INSERT INTO sub_justifications VALUES (?, ?, ?, ?, ?)');
       const insightStmt = db.prepare('INSERT INTO insights (scenario_id, insight_type, description, significance, timeframe) VALUES (?, ?, ?, ?, ?)');
       
       ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
         Object.entries(scenario.impacts[timeframe]).forEach(([stakeholder, data]: [string, any]) => {
-          impactStmt.run(scenario.id, stakeholder, timeframe, data.score);
+          const power = data.power || 5; // Default to medium power if missing
+          impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power);
         });
         Object.entries(scenario.justifications[timeframe]).forEach(([stakeholder, text]: [string, any]) => {
           justStmt.run(scenario.id, stakeholder, timeframe, text);
@@ -195,7 +198,8 @@ export class MemStorage implements IStorage {
       Object.entries(scenario.subStakeholders).forEach(([parent, data]: [string, any]) => {
         ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
           Object.entries(data.impacts[timeframe]).forEach(([sub, subData]: [string, any]) => {
-            subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score);
+            const power = subData.power || 5; // Default to medium power if missing
+            subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score, power);
           });
           Object.entries(data.justifications[timeframe]).forEach(([sub, text]: [string, any]) => {
             subJustStmt.run(scenario.id, parent, sub, timeframe, text);
