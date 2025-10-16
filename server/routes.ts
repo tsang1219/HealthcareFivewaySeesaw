@@ -4,7 +4,7 @@ import { storage } from "./storage";
 
 const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-sonnet-4-20250514";
-const MAX_TOKENS = 4000;
+const MAX_TOKENS = 8000;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // List all scenarios
@@ -208,8 +208,40 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this e
       const data = await response.json();
       let responseText = data.content[0].text;
       
+      console.log('Response length:', responseText.length);
+      console.log('Stop reason:', data.stop_reason);
+      
+      // Strip markdown code blocks
       responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      const parsedData = JSON.parse(responseText);
+      
+      // Log snippet for debugging
+      console.log('Response preview:', responseText.substring(0, 200) + '...');
+      console.log('Response ending:', '...' + responseText.substring(responseText.length - 200));
+      
+      let parsedData;
+      try {
+        parsedData = JSON.parse(responseText);
+      } catch (parseError: any) {
+        console.error('JSON Parse Error:', parseError.message);
+        console.error('Error position:', parseError.message.match(/position (\d+)/)?.[1]);
+        console.error('Context around error:', responseText.substring(
+          Math.max(0, parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') - 100),
+          parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') + 100
+        ));
+        
+        // Check if response was cut off
+        if (data.stop_reason === 'max_tokens') {
+          res.status(500).json({ 
+            error: 'Response too long - analysis was cut off. Please try a simpler scenario or contact support.' 
+          });
+          return;
+        }
+        
+        res.status(500).json({ 
+          error: 'Failed to parse AI response. The AI returned malformed data. Please try again.' 
+        });
+        return;
+      }
       
       const scenario = {
         id: `gen_${Date.now()}`,
