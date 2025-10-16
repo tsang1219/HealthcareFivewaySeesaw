@@ -10,7 +10,7 @@ db.exec(`
     description TEXT NOT NULL,
     change_type TEXT NOT NULL,
     change_drivers TEXT NOT NULL,
-    financial_scale TEXT NOT NULL,
+    scope TEXT NOT NULL,
     confidence_level TEXT,
     confidence_reasoning TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -140,7 +140,7 @@ export class MemStorage implements IStorage {
       description: scenario.description,
       changeType: scenario.change_type,
       changeDrivers: scenario.change_drivers.split(';'),
-      financialScale: scenario.financial_scale,
+      scope: scenario.scope,
       confidenceLevel: scenario.confidence_level,
       confidenceReasoning: scenario.confidence_reasoning,
       impacts,
@@ -158,7 +158,7 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, financial_scale, confidence_level, confidence_reasoning)
+        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
@@ -166,7 +166,7 @@ export class MemStorage implements IStorage {
         scenario.description,
         scenario.changeType,
         scenario.changeDrivers.join(';'),
-        scenario.financialScale,
+        scenario.scope,
         scenario.confidenceLevel || null,
         scenario.confidenceReasoning || null
       );

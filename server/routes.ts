@@ -47,8 +47,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 SCENARIO TO ANALYZE:
 Change Type: ${formData.changeType}
 Description: ${formData.description}
-Change Drivers: ${formData.changeDrivers.join(', ')}
-Financial Scale: ${formData.financialScale}
+Change Drivers: ${formData.changeDrivers.join(', ') || 'Not specified'}
+Geographic Scope: ${formData.scope === 'unknown' ? 'Not specified' : formData.scope}
 
 ANALYSIS REQUIREMENTS:
 
@@ -102,7 +102,11 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this e
       
       const response = await fetch(CLAUDE_API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "x-api-key": process.env.ANTHROPIC_API_KEY || "",
+          "anthropic-version": "2023-06-01"
+        },
         body: JSON.stringify({
           model: MODEL,
           max_tokens: MAX_TOKENS,
@@ -111,7 +115,21 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this e
       });
       
       if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        const errorText = await response.text();
+        console.error('Anthropic API Error:', errorText);
+        
+        // Handle specific error cases with user-friendly messages
+        if (response.status === 400) {
+          const errorData = JSON.parse(errorText);
+          if (errorData.error?.message?.includes('credit balance')) {
+            res.status(503).json({ error: 'AI service temporarily unavailable. Please try again later or contact support.' });
+            return;
+          }
+        }
+        
+        // Generic error for other cases
+        res.status(503).json({ error: 'AI service is currently unavailable. Please try again later.' });
+        return;
       }
       
       const data = await response.json();
@@ -126,7 +144,7 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Use this e
         description: parsedData.scenarioDescription,
         changeType: formData.changeType,
         changeDrivers: formData.changeDrivers,
-        financialScale: formData.financialScale,
+        scope: formData.scope,
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
         impacts: parsedData.impacts,

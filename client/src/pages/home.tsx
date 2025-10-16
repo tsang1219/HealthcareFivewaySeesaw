@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Building2, CreditCard, Landmark, Package, Loader2, Home, Trash2, AlertCircle } from 'lucide-react';
+import { Users, Building2, CreditCard, Landmark, Package, Loader2, Home, Trash2, AlertCircle, ChevronDown } from 'lucide-react';
 import { formatChartData, getImpactLabel, getImpactColor, getScoreGradientColor, getRandomQuote, SUB_STAKEHOLDER_CONFIG } from '../../../src/utils';
 import type { Scenario } from '../../../src/types';
 import { apiRequest } from '@/lib/queryClient';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const getChartSize = () => {
   if (typeof window === 'undefined') return 600;
@@ -22,10 +23,11 @@ export default function HomePage() {
     changeType: 'policy' as const,
     description: '',
     changeDrivers: [] as string[],
-    financialScale: 'unknown'
+    scope: 'unknown'
   });
   const [errors, setErrors] = useState<string[]>([]);
   const [showExamples, setShowExamples] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { data: scenarios = [] } = useQuery({
     queryKey: ['/api/scenarios'],
@@ -38,7 +40,8 @@ export default function HomePage() {
 
   const generateMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest('/api/scenarios/generate', 'POST', data);
+      const response = await apiRequest('POST', '/api/scenarios/generate', data);
+      return response.json();
     },
     onSuccess: (scenario) => {
       queryClient.invalidateQueries({ queryKey: ['/api/scenarios'] });
@@ -49,7 +52,8 @@ export default function HomePage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/scenarios/${id}`, 'DELETE');
+      const response = await apiRequest('DELETE', `/api/scenarios/${id}`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/scenarios'] });
@@ -136,26 +140,46 @@ export default function HomePage() {
           <p className="text-muted-foreground">Analyze policy changes across the healthcare ecosystem using AI-powered stakeholder impact assessment</p>
         </div>
 
-        <div className="grid md:grid-cols-[380px_1fr] gap-6">
-          <div className="space-y-6">
-            <div className="bg-card rounded-lg border border-card-border p-6">
-              <h2 className="text-xl font-semibold mb-4 text-card-foreground">Generate Analysis</h2>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
-                  <select
-                    value={formData.changeType}
-                    onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    disabled={generateMutation.isPending}
-                    data-testid="select-change-type"
-                  >
-                    <option value="policy">Policy/Regulatory</option>
-                    <option value="technology">Technology</option>
-                    <option value="business">Business Model</option>
-                    <option value="market">Market Structure</option>
-                  </select>
+        <div className="space-y-6">
+          <Collapsible open={isFormOpen} onOpenChange={setIsFormOpen} className="bg-card rounded-lg border border-card-border">
+            <CollapsibleTrigger className="w-full p-6 flex items-center justify-between hover-elevate active-elevate-2" data-testid="button-toggle-form">
+              <h2 className="text-xl font-semibold text-card-foreground">Generate New Analysis</h2>
+              <ChevronDown className={`w-5 h-5 text-card-foreground transition-transform ${isFormOpen ? 'rotate-180' : ''}`} />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="px-6 pb-6 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
+                    <select
+                      value={formData.changeType}
+                      onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
+                      className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      disabled={generateMutation.isPending}
+                      data-testid="select-change-type"
+                    >
+                      <option value="policy">Policy/Regulatory</option>
+                      <option value="technology">Technology</option>
+                      <option value="business">Business Model</option>
+                      <option value="market">Market Structure</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-card-foreground">Geographic Scope</label>
+                    <select
+                      value={formData.scope}
+                      onChange={(e) => setFormData({...formData, scope: e.target.value})}
+                      className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      disabled={generateMutation.isPending}
+                      data-testid="select-scope"
+                    >
+                      <option value="unknown">Not sure</option>
+                      <option value="national">National</option>
+                      <option value="regional">Regional</option>
+                      <option value="state">State/Local</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div>
@@ -190,39 +214,26 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
-                  {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
-                    <label key={driver} className="flex items-center mb-2 cursor-pointer hover-elevate active-elevate-2 p-1 rounded">
-                      <input
-                        type="checkbox"
-                        checked={formData.changeDrivers.includes(driver)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
-                          } else {
+                  <div className="flex flex-wrap gap-2">
+                    {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
+                      <button
+                        key={driver}
+                        onClick={() => {
+                          if (formData.changeDrivers.includes(driver)) {
                             setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
+                          } else {
+                            setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
                           }
                         }}
-                        className="mr-2"
                         disabled={generateMutation.isPending}
-                        data-testid={`checkbox-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
-                      />
-                      <span className="text-sm text-card-foreground">{driver}</span>
-                    </label>
-                  ))}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-card-foreground">Financial Scale</label>
-                  <div className="flex flex-wrap gap-2">
-                    {['<$1B', '$1-10B', '$10-100B', '>$100B', 'unknown'].map(scale => (
-                      <button
-                        key={scale}
-                        onClick={() => setFormData({...formData, financialScale: scale})}
-                        disabled={generateMutation.isPending}
-                        className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${formData.financialScale === scale ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'}`}
-                        data-testid={`button-scale-${scale}`}
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                          formData.changeDrivers.includes(driver) 
+                            ? 'bg-primary text-primary-foreground' 
+                            : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                        }`}
+                        data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
                       >
-                        {scale}
+                        {driver}
                       </button>
                     ))}
                   </div>
@@ -267,36 +278,36 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
-            </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-            {scenarios.length > 0 && (
-              <div className="bg-card rounded-lg border border-card-border p-4">
-                <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
-                <div className="flex gap-2">
-                  <select
-                    value={currentScenarioId}
-                    onChange={(e) => setCurrentScenarioId(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    data-testid="select-scenario"
+          {scenarios.length > 0 && (
+            <div className="bg-card rounded-lg border border-card-border p-4">
+              <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
+              <div className="flex gap-2">
+                <select
+                  value={currentScenarioId}
+                  onChange={(e) => setCurrentScenarioId(e.target.value)}
+                  className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  data-testid="select-scenario"
+                >
+                  {scenarios.map((s: any) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+                {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
+                  <button
+                    onClick={() => handleDelete(currentScenarioId)}
+                    className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
+                    title="Delete scenario"
+                    data-testid="button-delete"
                   >
-                    {scenarios.map((s: any) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
-                  </select>
-                  {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
-                    <button
-                      onClick={() => handleDelete(currentScenarioId)}
-                      className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
-                      title="Delete scenario"
-                      data-testid="button-delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {currentScenario && (
             <div className="bg-card rounded-lg border border-card-border p-6">
