@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { SUB_STAKEHOLDER_CONFIG } from "../src/utils";
 
 const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-sonnet-4-20250514";
@@ -90,6 +91,98 @@ FORMATTING RULES:
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Structure with BOTH score AND power fields for 5 main stakeholders:
 {"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"fiveYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"tenYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"insights":[{"type":"pattern","description":"...","significance":"high|medium|low"},{"type":"second_order","description":"...","significance":"high|medium|low"}]}`;
+}
+
+function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): string {
+  const subConfig = SUB_STAKEHOLDER_CONFIG[mainStakeholder];
+  if (!subConfig) {
+    throw new Error(`Unknown main stakeholder: ${mainStakeholder}`);
+  }
+
+  const subKeys = subConfig.keys;
+  const subNames = subConfig.names;
+  
+  // Create the JSON template with the specific sub-stakeholder keys
+  const impactTemplate: Record<string, any> = {};
+  const justificationTemplate: Record<string, string> = {};
+  
+  subKeys.forEach((key) => {
+    impactTemplate[key] = { score: 0, power: 5 };
+    justificationTemplate[key] = "...";
+  });
+
+  const exampleOutput = {
+    impacts: {
+      immediate: impactTemplate,
+      fiveYear: impactTemplate,
+      tenYear: impactTemplate
+    },
+    justifications: {
+      immediate: justificationTemplate,
+      fiveYear: justificationTemplate,
+      tenYear: justificationTemplate
+    }
+  };
+
+  return `You are an expert healthcare policy analyst performing power-weighted sub-stakeholder analysis for the ${mainStakeholder.toUpperCase()} group.
+
+PARENT SCENARIO CONTEXT:
+Scenario: ${scenario.name}
+Description: ${scenario.description}
+Change Type: ${scenario.changeType}
+Change Drivers: ${scenario.changeDrivers?.join(', ') || 'Not specified'}
+Scope: ${scenario.scope || 'Not specified'}
+
+MAIN STAKEHOLDER (${mainStakeholder.toUpperCase()}) OVERALL IMPACT:
+- Immediate: Score ${scenario.impacts?.immediate?.[mainStakeholder]?.score || 0}, Power ${scenario.impacts?.immediate?.[mainStakeholder]?.power || 5}
+- Five Year: Score ${scenario.impacts?.fiveYear?.[mainStakeholder]?.score || 0}, Power ${scenario.impacts?.fiveYear?.[mainStakeholder]?.power || 5}
+- Ten Year: Score ${scenario.impacts?.tenYear?.[mainStakeholder]?.score || 0}, Power ${scenario.impacts?.tenYear?.[mainStakeholder]?.power || 5}
+
+YOUR TASK: Analyze how this policy affects the following SUB-STAKEHOLDERS within ${mainStakeholder}:
+${subNames.map((name, i) => `- ${name} (key: ${subKeys[i]})`).join('\n')}
+
+ANALYSIS REQUIREMENTS:
+
+1. IMPACT SCORING SCALE (-10 to +10):
+   -10 to -7: Existential threat
+   -6 to -4: Major harm
+   -3 to -1: Minor negative impact
+   0: Neutral or offsetting effects
+   +1 to +3: Minor positive impact
+   +4 to +6: Significant win
+   +7 to +10: Transformational opportunity
+
+2. POWER SCALE (1-10):
+   1-2: Very Weak - No organization, no lobbying capacity
+   3-4: Weak - Limited influence
+   5-6: Moderate - Some organization
+   7-8: Strong - Well-organized, significant lobbying
+   9-10: Dominant - Concentrated interests, massive resources
+
+3. SUB-STAKEHOLDER POWER DYNAMICS:
+   MUST reflect differential power within the ${mainStakeholder} group:
+   - Which sub-groups are highly concentrated/organized? (Higher power: 7-10)
+   - Which sub-groups are diffuse/fragmented? (Lower power: 1-4)
+   - How does this power differential shape outcomes?
+
+4. CONSISTENCY WITH PARENT:
+   - Sub-stakeholder impacts should generally align with the main ${mainStakeholder} score direction
+   - BUT allow for significant variance based on sub-group power and positioning
+   - If main stakeholder shows +5, some subs might be +8 (powerful, capture benefits) while others +2 (weak, miss out)
+   - Explain HOW power creates these differential outcomes
+
+5. TIMEFRAMES:
+   - Immediate (0-12 months): Direct implementation effects
+   - Five Year: Market adaptation shaped by sub-group power
+   - Ten Year: Long-term equilibrium reflecting power structures
+
+6. JUSTIFICATION QUALITY:
+   - 2-3 sentences per sub-stakeholder per timeframe
+   - Explicitly reference power mechanisms (lobbying, market position, organization)
+   - Explain WHY this sub-group wins/loses based on their specific power level
+
+OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
+${JSON.stringify(exampleOutput, null, 2)}`;
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
