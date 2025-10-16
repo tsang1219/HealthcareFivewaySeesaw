@@ -1,0 +1,56 @@
+I need to enhance the AI scenario generation form in my Healthcare Seesaw app. 
+
+CURRENT STATE:
+- I have a working React app with AI generation via Claude API
+- Users type a scenario description and click "Generate"
+- It generates impacts for 5 main stakeholders across 3 timeframes
+
+CHANGES NEEDED:
+
+1. UPDATE FORM UI (add two optional fields):
+   - Add "Change Drivers" section with checkboxes for:
+     * Federal government
+     * State government  
+     * Private sector
+     * Technology disruption
+     * Market forces
+   - Add "Geographic Scope" dropdown with options:
+     * Not sure (default)
+     * National
+     * Regional
+     * State/Local
+   - Both should be optional and clearly labeled as such
+   - Keep the existing text input for scenario description
+
+2. UPDATE STATE MANAGEMENT:
+   - Add state for: changeDrivers (string array), scope (string)
+   - Initialize changeDrivers as empty array, scope as 'unknown'
+   - Reset these when clearing the form after successful generation
+
+3. ENHANCE AI PROMPT:
+   - Pass changeDrivers and scope into the API call prompt
+   - Update prompt to request these additional fields in JSON response:
+     * confidenceLevel: "high" | "medium" | "low"
+     * confidenceReasoning: string (brief explanation)
+     * changeType: "policy" | "technology" | "business" | "market"
+   - Emphasize in prompt: "Show realistic variance within stakeholder groups"
+   - Add instruction: "Make evidence-based assumptions and note them"
+   - Keep max_tokens at current value or increase to 4000 if needed
+
+4. IMPROVE ERROR HANDLING:
+   - Add validation: description must be 20-500 characters
+   - Show helpful error messages if API fails
+   - Handle JSON parsing errors gracefully
+
+5. DISPLAY CONFIDENCE INFO:
+   - When showing a scenario, display the confidence level and reasoning
+   - Add it near the top of the scenario display, in a gray box
+
+REQUIREMENTS:
+- Don't break existing functionality
+- Keep current visualization and drill-down features intact
+- Maintain existing prebuilt scenarios unchanged
+- Test that the form validates before API call
+- Make sure generated scenarios still save to database correctly
+
+Please implement these changes while preserving all existing features.
