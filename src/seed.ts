@@ -24,31 +24,31 @@ export function seedExamples() {
       confidenceReasoning: 'Policy implemented in 2021, real-world data available',
       impacts: {
         immediate: {
-          patients: { score: 5 },
-          providers: { score: -6 },
-          payers: { score: 0 },
-          government: { score: 7 },
-          suppliers: { score: 0 }
+          patients: { score: 5, power: 2 },
+          providers: { score: -6, power: 9 },
+          payers: { score: 0, power: 7 },
+          government: { score: 7, power: 6 },
+          suppliers: { score: 0, power: 5 }
         },
         fiveYear: {
-          patients: { score: 7 },
-          providers: { score: -3 },
-          payers: { score: 3 },
-          government: { score: 5 },
-          suppliers: { score: 3 }
+          patients: { score: 7, power: 2 },
+          providers: { score: -3, power: 9 },
+          payers: { score: 3, power: 7 },
+          government: { score: 5, power: 6 },
+          suppliers: { score: 3, power: 5 }
         },
         tenYear: {
-          patients: { score: 8 },
-          providers: { score: 0 },
-          payers: { score: 5 },
-          government: { score: 3 },
-          suppliers: { score: 5 }
+          patients: { score: 8, power: 2 },
+          providers: { score: 0, power: 9 },
+          payers: { score: 5, power: 7 },
+          government: { score: 3, power: 6 },
+          suppliers: { score: 5, power: 5 }
         }
       },
       justifications: {
         immediate: {
-          patients: 'Can comparison shop and avoid surprise billing, though price information can be complex to interpret.',
-          providers: 'Administrative burden of publishing prices and competitive pressure on margins from newly transparent pricing.',
+          patients: 'Can comparison shop and avoid surprise billing, though price information can be complex to interpret. Patients lack organization (power 2/10) to ensure meaningful enforcement.',
+          providers: 'Administrative burden of publishing prices and competitive pressure on margins; however, strong hospital lobby (power 9/10) actively works to minimize enforcement and secure implementation delays.',
           payers: 'No immediate operational changes required; insurers wait to see market impact.',
           government: 'Achieves policy goal of market transparency with minimal direct cost; political win.',
           suppliers: 'Neutral impact on medical device and pharma pricing as transparency focused on facility services.'
@@ -71,15 +71,15 @@ export function seedExamples() {
       subStakeholders: {
         patients: {
           impacts: {
-            immediate: { commercial: { score: 5 }, medicare: { score: 0 }, medicaid: { score: -3 }, uninsured: { score: 8 }, advocacy: { score: 7 } },
-            fiveYear: { commercial: { score: 7 }, medicare: { score: 3 }, medicaid: { score: 2 }, uninsured: { score: 8 }, advocacy: { score: 7 } },
-            tenYear: { commercial: { score: 8 }, medicare: { score: 7 }, medicaid: { score: 7 }, uninsured: { score: 7 }, advocacy: { score: 5 } }
+            immediate: { commercial: { score: 5, power: 2 }, medicare: { score: 0, power: 3 }, medicaid: { score: -3, power: 1 }, uninsured: { score: 8, power: 1 }, advocacy: { score: 7, power: 2 } },
+            fiveYear: { commercial: { score: 7, power: 2 }, medicare: { score: 3, power: 3 }, medicaid: { score: 2, power: 1 }, uninsured: { score: 8, power: 1 }, advocacy: { score: 7, power: 2 } },
+            tenYear: { commercial: { score: 8, power: 2 }, medicare: { score: 7, power: 3 }, medicaid: { score: 7, power: 1 }, uninsured: { score: 7, power: 1 }, advocacy: { score: 5, power: 2 } }
           },
           justifications: {
             immediate: {
               commercial: 'High-deductible plan enrollees benefit most from price shopping ability.',
               medicare: 'Traditional Medicare has limited price variation; minimal immediate impact.',
-              medicaid: 'Limited ability to price shop due to restricted provider networks.',
+              medicaid: 'Limited ability to price shop due to restricted provider networks. Medicaid patients have minimal political voice (power 1/10) to protect benefits.',
               uninsured: 'Biggest immediate winners - can finally compare prices and negotiate directly.',
               advocacy: 'Major policy victory for consumer protection advocates after decades of campaigning.'
             },
@@ -101,13 +101,13 @@ export function seedExamples() {
         },
         providers: {
           impacts: {
-            immediate: { hospitals: { score: -7 }, physicians: { score: -3 }, behavioral: { score: -5 }, postAcute: { score: -4 }, ambulatory: { score: -2 } },
-            fiveYear: { hospitals: { score: -2 }, physicians: { score: 0 }, behavioral: { score: -1 }, postAcute: { score: -1 }, ambulatory: { score: 2 } },
-            tenYear: { hospitals: { score: 1 }, physicians: { score: 2 }, behavioral: { score: 1 }, postAcute: { score: 1 }, ambulatory: { score: 3 } }
+            immediate: { hospitals: { score: -7, power: 10 }, physicians: { score: -3, power: 7 }, behavioral: { score: -5, power: 4 }, postAcute: { score: -4, power: 5 }, ambulatory: { score: -2, power: 6 } },
+            fiveYear: { hospitals: { score: -2, power: 10 }, physicians: { score: 0, power: 7 }, behavioral: { score: -1, power: 4 }, postAcute: { score: -1, power: 5 }, ambulatory: { score: 2, power: 6 } },
+            tenYear: { hospitals: { score: 1, power: 10 }, physicians: { score: 2, power: 7 }, behavioral: { score: 1, power: 4 }, postAcute: { score: 1, power: 5 }, ambulatory: { score: 3, power: 6 } }
           },
           justifications: {
             immediate: {
-              hospitals: 'Acute care hospitals face most severe pressure; high-cost academic centers and specialty hospitals lose market share.',
+              hospitals: 'Acute care hospitals face most severe pressure; high-cost academic centers and specialty hospitals lose market share. Hospital lobby (power 10/10) secures exemptions and delays enforcement.',
               physicians: 'Professional services see less immediate impact due to established patient relationships and referral patterns.',
               behavioral: 'Mental health pricing opacity suddenly revealed creates competitive pressure and margin compression.',
               postAcute: 'Skilled nursing facilities face margin pressure but less consumer price sensitivity than acute care.',
@@ -131,9 +131,9 @@ export function seedExamples() {
         },
         payers: {
           impacts: {
-            immediate: { insurers: { score: 0 }, employers: { score: -2 }, pbms: { score: 0 }, govPrograms: { score: 2 }, brokers: { score: 1 } },
-            fiveYear: { insurers: { score: 4 }, employers: { score: 2 }, pbms: { score: 1 }, govPrograms: { score: 5 }, brokers: { score: 3 } },
-            tenYear: { insurers: { score: 6 }, employers: { score: 4 }, pbms: { score: 3 }, govPrograms: { score: 3 }, brokers: { score: 5 } }
+            immediate: { insurers: { score: 0, power: 7 }, employers: { score: -2, power: 6 }, pbms: { score: 0, power: 9 }, govPrograms: { score: 2, power: 6 }, brokers: { score: 1, power: 4 } },
+            fiveYear: { insurers: { score: 4, power: 7 }, employers: { score: 2, power: 6 }, pbms: { score: 1, power: 9 }, govPrograms: { score: 5, power: 6 }, brokers: { score: 3, power: 4 } },
+            tenYear: { insurers: { score: 6, power: 7 }, employers: { score: 4, power: 6 }, pbms: { score: 3, power: 9 }, govPrograms: { score: 3, power: 6 }, brokers: { score: 5, power: 4 } }
           },
           justifications: {
             immediate: {
@@ -161,9 +161,9 @@ export function seedExamples() {
         },
         government: {
           impacts: {
-            immediate: { programAdmin: { score: 5 }, regulatory: { score: 3 }, publicHealth: { score: 2 }, policy: { score: 9 }, stateLocal: { score: 1 } },
-            fiveYear: { programAdmin: { score: 6 }, regulatory: { score: 4 }, publicHealth: { score: 3 }, policy: { score: 5 }, stateLocal: { score: 3 } },
-            tenYear: { programAdmin: { score: 4 }, regulatory: { score: 2 }, publicHealth: { score: 2 }, policy: { score: 2 }, stateLocal: { score: 3 } }
+            immediate: { programAdmin: { score: 5, power: 6 }, regulatory: { score: 3, power: 7 }, publicHealth: { score: 2, power: 5 }, policy: { score: 9, power: 6 }, stateLocal: { score: 1, power: 5 } },
+            fiveYear: { programAdmin: { score: 6, power: 6 }, regulatory: { score: 4, power: 7 }, publicHealth: { score: 3, power: 5 }, policy: { score: 5, power: 6 }, stateLocal: { score: 3, power: 5 } },
+            tenYear: { programAdmin: { score: 4, power: 6 }, regulatory: { score: 2, power: 7 }, publicHealth: { score: 2, power: 5 }, policy: { score: 2, power: 6 }, stateLocal: { score: 3, power: 5 } }
           },
           justifications: {
             immediate: {
@@ -191,9 +191,9 @@ export function seedExamples() {
         },
         suppliers: {
           impacts: {
-            immediate: { pharma: { score: 0 }, devices: { score: 0 }, healthIT: { score: 5 }, digital: { score: 7 }, services: { score: 3 } },
-            fiveYear: { pharma: { score: 1 }, devices: { score: 1 }, healthIT: { score: 4 }, digital: { score: 5 }, services: { score: 4 } },
-            tenYear: { pharma: { score: 2 }, devices: { score: 2 }, healthIT: { score: 3 }, digital: { score: 3 }, services: { score: 6 } }
+            immediate: { pharma: { score: 0, power: 8 }, devices: { score: 0, power: 7 }, healthIT: { score: 5, power: 6 }, digital: { score: 7, power: 4 }, services: { score: 3, power: 5 } },
+            fiveYear: { pharma: { score: 1, power: 8 }, devices: { score: 1, power: 7 }, healthIT: { score: 4, power: 6 }, digital: { score: 5, power: 4 }, services: { score: 4, power: 5 } },
+            tenYear: { pharma: { score: 2, power: 8 }, devices: { score: 2, power: 7 }, healthIT: { score: 3, power: 6 }, digital: { score: 3, power: 4 }, services: { score: 6, power: 5 } }
           },
           justifications: {
             immediate: {
@@ -249,31 +249,31 @@ export function seedExamples() {
       confidenceReasoning: 'Technology exists but regulatory and implementation challenges significant',
       impacts: {
         immediate: {
-          patients: { score: -2 },
-          providers: { score: -5 },
-          payers: { score: 6 },
-          government: { score: 3 },
-          suppliers: { score: 8 }
+          patients: { score: -2, power: 2 },
+          providers: { score: -5, power: 9 },
+          payers: { score: 6, power: 7 },
+          government: { score: 3, power: 6 },
+          suppliers: { score: 8, power: 5 }
         },
         fiveYear: {
-          patients: { score: 2 },
-          providers: { score: 0 },
-          payers: { score: 7 },
-          government: { score: 4 },
-          suppliers: { score: 5 }
+          patients: { score: 2, power: 2 },
+          providers: { score: 0, power: 9 },
+          payers: { score: 7, power: 7 },
+          government: { score: 4, power: 6 },
+          suppliers: { score: 5, power: 5 }
         },
         tenYear: {
-          patients: { score: 4 },
-          providers: { score: 2 },
-          payers: { score: 6 },
-          government: { score: 5 },
-          suppliers: { score: 3 }
+          patients: { score: 4, power: 2 },
+          providers: { score: 2, power: 9 },
+          payers: { score: 6, power: 7 },
+          government: { score: 5, power: 6 },
+          suppliers: { score: 3, power: 5 }
         }
       },
       justifications: {
         immediate: {
           patients: 'Faster prior auth decisions but risk of inappropriate denials from immature AI systems.',
-          providers: 'Massive workflow disruption; physicians must learn to work with AI systems and handle escalations.',
+          providers: 'Massive workflow disruption; physicians must learn to work with AI systems and handle escalations. Provider organizations (power 9/10) lobby heavily for implementation delays and carve-outs.',
           payers: 'Dramatic reduction in prior auth administrative costs; faster processing and consistent decision-making.',
           government: 'Policy goal of reducing unnecessary procedures but significant implementation and oversight burden.',
           suppliers: 'AI healthcare companies see explosive demand; major new revenue opportunity for health tech sector.'
@@ -296,9 +296,9 @@ export function seedExamples() {
       subStakeholders: {
         patients: {
           impacts: {
-            immediate: { commercial: { score: -3 }, medicare: { score: -1 }, medicaid: { score: -4 }, uninsured: { score: 0 }, advocacy: { score: -5 } },
-            fiveYear: { commercial: { score: 3 }, medicare: { score: 2 }, medicaid: { score: 1 }, uninsured: { score: 0 }, advocacy: { score: 2 } },
-            tenYear: { commercial: { score: 5 }, medicare: { score: 4 }, medicaid: { score: 3 }, uninsured: { score: 0 }, advocacy: { score: 4 } }
+            immediate: { commercial: { score: -3, power: 2 }, medicare: { score: -1, power: 3 }, medicaid: { score: -4, power: 1 }, uninsured: { score: 0, power: 1 }, advocacy: { score: -5, power: 2 } },
+            fiveYear: { commercial: { score: 3, power: 2 }, medicare: { score: 2, power: 3 }, medicaid: { score: 1, power: 1 }, uninsured: { score: 0, power: 1 }, advocacy: { score: 2, power: 2 } },
+            tenYear: { commercial: { score: 5, power: 2 }, medicare: { score: 4, power: 3 }, medicaid: { score: 3, power: 1 }, uninsured: { score: 0, power: 1 }, advocacy: { score: 4, power: 2 } }
           },
           justifications: {
             immediate: {
@@ -326,9 +326,9 @@ export function seedExamples() {
         },
         providers: {
           impacts: {
-            immediate: { hospitals: { score: -6 }, physicians: { score: -4 }, behavioral: { score: -7 }, postAcute: { score: -3 }, ambulatory: { score: -5 } },
-            fiveYear: { hospitals: { score: 1 }, physicians: { score: 0 }, behavioral: { score: -2 }, postAcute: { score: 1 }, ambulatory: { score: 2 } },
-            tenYear: { hospitals: { score: 3 }, physicians: { score: 2 }, behavioral: { score: 0 }, postAcute: { score: 2 }, ambulatory: { score: 4 } }
+            immediate: { hospitals: { score: -6, power: 10 }, physicians: { score: -4, power: 7 }, behavioral: { score: -7, power: 4 }, postAcute: { score: -3, power: 5 }, ambulatory: { score: -5, power: 6 } },
+            fiveYear: { hospitals: { score: 1, power: 10 }, physicians: { score: 0, power: 7 }, behavioral: { score: -2, power: 4 }, postAcute: { score: 1, power: 5 }, ambulatory: { score: 2, power: 6 } },
+            tenYear: { hospitals: { score: 3, power: 10 }, physicians: { score: 2, power: 7 }, behavioral: { score: 0, power: 4 }, postAcute: { score: 2, power: 5 }, ambulatory: { score: 4, power: 6 } }
           },
           justifications: {
             immediate: {
@@ -356,9 +356,9 @@ export function seedExamples() {
         },
         payers: {
           impacts: {
-            immediate: { insurers: { score: 7 }, employers: { score: 5 }, pbms: { score: 4 }, govPrograms: { score: 6 }, brokers: { score: 3 } },
-            fiveYear: { insurers: { score: 8 }, employers: { score: 7 }, pbms: { score: 5 }, govPrograms: { score: 7 }, brokers: { score: 6 } },
-            tenYear: { insurers: { score: 7 }, employers: { score: 6 }, pbms: { score: 5 }, govPrograms: { score: 6 }, brokers: { score: 5 } }
+            immediate: { insurers: { score: 7, power: 7 }, employers: { score: 5, power: 6 }, pbms: { score: 4, power: 9 }, govPrograms: { score: 6, power: 6 }, brokers: { score: 3, power: 4 } },
+            fiveYear: { insurers: { score: 8, power: 7 }, employers: { score: 7, power: 6 }, pbms: { score: 5, power: 9 }, govPrograms: { score: 7, power: 6 }, brokers: { score: 6, power: 4 } },
+            tenYear: { insurers: { score: 7, power: 7 }, employers: { score: 6, power: 6 }, pbms: { score: 5, power: 9 }, govPrograms: { score: 6, power: 6 }, brokers: { score: 5, power: 4 } }
           },
           justifications: {
             immediate: {
@@ -386,9 +386,9 @@ export function seedExamples() {
         },
         government: {
           impacts: {
-            immediate: { programAdmin: { score: 2 }, regulatory: { score: 1 }, publicHealth: { score: 1 }, policy: { score: 6 }, stateLocal: { score: 2 } },
-            fiveYear: { programAdmin: { score: 5 }, regulatory: { score: 4 }, publicHealth: { score: 3 }, policy: { score: 5 }, stateLocal: { score: 3 } },
-            tenYear: { programAdmin: { score: 6 }, regulatory: { score: 5 }, publicHealth: { score: 4 }, policy: { score: 4 }, stateLocal: { score: 4 } }
+            immediate: { programAdmin: { score: 2, power: 6 }, regulatory: { score: 1, power: 7 }, publicHealth: { score: 1, power: 5 }, policy: { score: 6, power: 6 }, stateLocal: { score: 2, power: 5 } },
+            fiveYear: { programAdmin: { score: 5, power: 6 }, regulatory: { score: 4, power: 7 }, publicHealth: { score: 3, power: 5 }, policy: { score: 5, power: 6 }, stateLocal: { score: 3, power: 5 } },
+            tenYear: { programAdmin: { score: 6, power: 6 }, regulatory: { score: 5, power: 7 }, publicHealth: { score: 4, power: 5 }, policy: { score: 4, power: 6 }, stateLocal: { score: 4, power: 5 } }
           },
           justifications: {
             immediate: {
@@ -416,9 +416,9 @@ export function seedExamples() {
         },
         suppliers: {
           impacts: {
-            immediate: { pharma: { score: 2 }, devices: { score: 1 }, healthIT: { score: 9 }, digital: { score: 10 }, services: { score: 7 } },
-            fiveYear: { pharma: { score: 3 }, devices: { score: 2 }, healthIT: { score: 6 }, digital: { score: 7 }, services: { score: 5 } },
-            tenYear: { pharma: { score: 2 }, devices: { score: 2 }, healthIT: { score: 4 }, digital: { score: 4 }, services: { score: 4 } }
+            immediate: { pharma: { score: 2, power: 8 }, devices: { score: 1, power: 7 }, healthIT: { score: 9, power: 6 }, digital: { score: 10, power: 4 }, services: { score: 7, power: 5 } },
+            fiveYear: { pharma: { score: 3, power: 8 }, devices: { score: 2, power: 7 }, healthIT: { score: 6, power: 6 }, digital: { score: 7, power: 4 }, services: { score: 5, power: 5 } },
+            tenYear: { pharma: { score: 2, power: 8 }, devices: { score: 2, power: 7 }, healthIT: { score: 4, power: 6 }, digital: { score: 4, power: 4 }, services: { score: 4, power: 5 } }
           },
           justifications: {
             immediate: {
