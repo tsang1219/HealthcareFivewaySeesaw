@@ -42,14 +42,115 @@ export function getImpactLabel(score: number): string {
   return 'Major Loss';
 }
 
+// Power score sanitization and utility functions
+
+export function sanitizePowerScore(score: any): number {
+  const num = Number(score);
+  if (isNaN(num)) return 5; // Default to medium power
+  return Math.max(1, Math.min(10, Math.round(num)));
+}
+
+export function getDotSize(powerScore: number): number {
+  const sizeMap: { [key: number]: number } = {
+    1: 12,   // Tiny - very weak stakeholders
+    2: 14,
+    3: 16,
+    4: 18,
+    5: 20,   // Medium (default/baseline)
+    6: 22,
+    7: 24,
+    8: 26,
+    9: 28,
+    10: 30   // Huge - dominant stakeholders
+  };
+  const roundedScore = Math.round(powerScore);
+  return sizeMap[roundedScore] || 20;
+}
+
+// Default power scores for main stakeholders
+export const DEFAULT_MAIN_POWER = {
+  patients: 2,      // Weak: diffuse, unorganized
+  providers: 9,     // Dominant: hospital lobby, AHA
+  payers: 7,        // Strong: AHIP, major insurers
+  government: 6,    // Moderate: can regulate but captured
+  suppliers: 5      // Moderate: varies by sector
+};
+
+// Default power scores for sub-stakeholders
+export const DEFAULT_SUB_POWER = {
+  patients: {
+    commercial: 2,
+    medicare: 3,      // Slightly higher due to AARP
+    medicaid: 1,      // Weakest
+    uninsured: 1,     // No organization
+    advocacy: 2       // Limited resources
+  },
+  providers: {
+    hospitals: 10,    // Strongest: AHA, consolidation
+    physicians: 7,    // Strong: AMA, specialty societies
+    behavioral: 4,    // Weak: fragmented
+    postAcute: 5,     // Moderate: AHCA
+    ambulatory: 6     // Moderate: ASC associations
+  },
+  payers: {
+    insurers: 7,      // Strong: AHIP
+    employers: 6,     // Moderate: ERISA advantages
+    pbms: 9,          // Dominant: oligopoly
+    govPrograms: 6,   // Moderate: CMS
+    brokers: 4        // Weak: fragmented
+  },
+  government: {
+    programAdmin: 6,  // Moderate: CMS
+    regulatory: 7,    // Strong: FDA
+    publicHealth: 5,  // Moderate: CDC/NIH
+    policy: 6,        // Moderate: Congress
+    stateLocal: 5     // Moderate: varies by state
+  },
+  suppliers: {
+    pharma: 8,        // Strong: PhRMA
+    devices: 7,       // Strong: AdvaMed
+    healthIT: 6,      // Moderate: HIMSS
+    digital: 4,       // Weak: new entrants
+    services: 5       // Moderate: varies
+  }
+};
+
+export function getPowerLabel(power: number): string {
+  if (power >= 9) return 'Dominant';
+  if (power >= 7) return 'Strong';
+  if (power >= 5) return 'Moderate';
+  if (power >= 3) return 'Weak';
+  return 'Very Weak';
+}
+
 export function formatChartData(scenario: any, timeframe: string, viewMode: string) {
   if (viewMode === 'main') {
     return [
-      { stakeholder: 'Patients', score: scenario.impacts[timeframe].patients.score },
-      { stakeholder: 'Providers', score: scenario.impacts[timeframe].providers.score },
-      { stakeholder: 'Payers', score: scenario.impacts[timeframe].payers.score },
-      { stakeholder: 'Government', score: scenario.impacts[timeframe].government.score },
-      { stakeholder: 'Suppliers', score: scenario.impacts[timeframe].suppliers.score }
+      { 
+        stakeholder: 'Patients', 
+        score: scenario.impacts[timeframe].patients.score,
+        power: scenario.impacts[timeframe].patients.power || DEFAULT_MAIN_POWER.patients
+      },
+      { 
+        stakeholder: 'Providers', 
+        score: scenario.impacts[timeframe].providers.score,
+        power: scenario.impacts[timeframe].providers.power || DEFAULT_MAIN_POWER.providers
+      },
+      { 
+        stakeholder: 'Payers', 
+        score: scenario.impacts[timeframe].payers.score,
+        power: scenario.impacts[timeframe].payers.power || DEFAULT_MAIN_POWER.payers
+      },
+      { 
+        stakeholder: 'Government', 
+        score: scenario.impacts[timeframe].government.score,
+        power: scenario.impacts[timeframe].government.power || DEFAULT_MAIN_POWER.government
+      },
+      { 
+        stakeholder: 'Suppliers', 
+        score: scenario.impacts[timeframe].suppliers.score,
+        power: scenario.impacts[timeframe].suppliers.power || DEFAULT_MAIN_POWER.suppliers
+      }
     ];
   }
   
@@ -65,7 +166,8 @@ export function formatChartData(scenario: any, timeframe: string, viewMode: stri
   const keys = Object.keys(subData.impacts[timeframe]);
   return keys.map((key, i) => ({
     stakeholder: subNames[viewMode][i],
-    score: subData.impacts[timeframe][key].score
+    score: subData.impacts[timeframe][key].score,
+    power: subData.impacts[timeframe][key].power || (DEFAULT_SUB_POWER as any)[viewMode][key] || 5
   }));
 }
 
