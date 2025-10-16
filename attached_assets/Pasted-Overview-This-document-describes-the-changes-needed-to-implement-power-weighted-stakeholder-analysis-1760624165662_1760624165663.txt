@@ -1,0 +1,194 @@
+Overview
+This document describes the changes needed to implement power-weighted stakeholder analysis. The system currently shows theoretical policy impacts; it needs to show power-adjusted realistic outcomes.
+Core Concept Change
+FROM: Theoretical impact analysis ("what should happen")
+TO: Power-weighted reality analysis ("what will actually happen given stakeholder power")
+Data Structure Changes
+1. Add Power Scores to Impact Objects
+Current structure:
+typescriptinterface Impact {
+  score: number;  // -10 to +10
+}
+New structure:
+typescriptinterface Impact {
+  score: number;  // -10 to +10 (now power-adjusted)
+  power: number;  // 1 to 10 (stakeholder power level)
+}
+This applies to:
+
+Main stakeholder impacts (patients, providers, payers, government, suppliers)
+Sub-stakeholder impacts (all sub-categories)
+All timeframes (immediate, fiveYear, tenYear)
+
+2. Update TypeScript Interfaces
+Wherever you have:
+typescriptpatients: { score: number }
+Change to:
+typescriptpatients: { score: number; power: number }
+This includes:
+
+Scenario interface
+StakeholderImpacts interface
+SubStakeholderData interface
+All impact-related types
+
+3. Database Schema Changes
+Add power column to wherever impact scores are stored:
+
+Scenarios table should store power scores
+If using JSON columns, ensure power is included in JSON structure
+Migration: Set default power values for existing scenarios (see defaults below)
+
+Default Power Scores
+For existing data or fallback values, use these defaults:
+Main Stakeholders
+typescriptconst defaultPower = {
+  patients: 2,      // Weak: diffuse, unorganized
+  providers: 9,     // Dominant: hospital lobby, AHA
+  payers: 7,        // Strong: AHIP, major insurers
+  government: 6,    // Moderate: can regulate but captured
+  suppliers: 5      // Moderate: varies by sector
+}
+Sub-Stakeholders
+typescriptconst subStakeholderDefaultPower = {
+  patients: {
+    commercial: 2,
+    medicare: 3,      // Slightly higher due to AARP
+    medicaid: 1,      // Weakest
+    uninsured: 1,     // No organization
+    advocacy: 2       // Limited resources
+  },
+  providers: {
+    hospitals: 10,    // Strongest: AHA, consolidation
+    physicians: 7,    // Strong: AMA, specialty societies
+    behavioral: 4,    // Weak: fragmented
+    postAcute: 5,     // Moderate: AHCA
+    ambulatory: 6     // Moderate: ASC associations
+  },
+  payers: {
+    insurers: 7,      // Strong: AHIP
+    employers: 6,     // Moderate: ERISA advantages
+    pbms: 9,          // Dominant: oligopoly
+    govPrograms: 6,   // Moderate: CMS
+    brokers: 4        // Weak: fragmented
+  },
+  government: {
+    programAdmin: 6,  // Moderate: CMS
+    regulatory: 7,    // Strong: FDA
+    publicHealth: 5,  // Moderate: CDC/NIH
+    policy: 6,        // Moderate: Congress
+    stateLocal: 5     // Moderate: varies by state
+  },
+  suppliers: {
+    pharma: 8,        // Strong: PhRMA
+    devices: 7,       // Strong: AdvaMed
+    healthIT: 6,      // Moderate: HIMSS
+    digital: 4,       // Weak: new entrants
+    services: 5       // Moderate: varies
+  }
+}
+Visual Changes
+1. Dot Size Based on Power
+Current: All dots are the same size
+New: Dot size varies based on power score
+Implement size mapping:
+typescriptfunction getDotSize(powerScore: number): number {
+  const sizeMap = {
+    1: 12,   // Tiny
+    2: 14,
+    3: 16,
+    4: 18,
+    5: 20,   // Medium (default/baseline)
+    6: 22,
+    7: 24,
+    8: 26,
+    9: 28,
+    10: 30   // Huge
+  };
+  return sizeMap[Math.round(powerScore)] || 20;
+}
+```
+
+### 2. Apply Size to Visualization
+
+Wherever dots/circles are rendered:
+- Read the `power` score from the data
+- Apply size based on power using the function above
+- Ensure size changes are visible but don't crowd the chart
+
+For radar chart: Adjust circle radius based on power
+For cards/UI elements: Consider showing power as visual weight (bold, larger text, etc.)
+
+### 3. Power Display in UI
+
+Add power score display to stakeholder cards:
+
+**Current card format:**
+```
+HOSPITALS
+Impact: -1 (Minimal Loss)
+Justification: [text]
+```
+
+**New card format:**
+```
+HOSPITALS
+Power: ████████░░ 9/10
+Impact: -1 (Minimal Loss)
+Justification: [text]
+```
+
+Show power as:
+- Numeric: "9/10"
+- Visual bar: Progress bar showing power level
+- Size cue: Larger/bolder text for high-power stakeholders
+
+### 4. Hover/Tooltip Enhancement
+
+When hovering over any stakeholder:
+
+**Show:**
+- Stakeholder name
+- Power score (X/10)
+- Impact score
+- Brief power explanation
+
+**Example tooltip:**
+```
+HOSPITALS
+Power: 9/10 (Dominant)
+Impact: -1 (Minimal Loss)
+
+Strong lobbying capacity and market
+concentration enable resistance to
+policy changes.
+AI Prompt Changes
+1. Update Generation Prompt
+Replace current AI prompt with power-weighted version (see AI_PROMPT_POWER_WEIGHTED.md)
+Key changes:
+
+Request power scores alongside impact scores
+Emphasize realistic outcomes, not theoretical ideals
+Include power assessment guidelines
+Request power-aware justifications
+
+2. Prompt Location
+Find where the AI scenario generation prompt is defined and replace with new version. This is likely in:
+
+API integration file
+Scenario generation function
+AI service module
+
+3. Response Parsing
+Update JSON parsing to handle new power field:
+Current parsing expects:
+json{ "patients": { "score": 2 } }
+New parsing should expect:
+json{ "patients": { "score": 2, "power": 2 } }
+Validate that power field exists and is 1-10 range.
+4. Fallback Handling
+If AI fails to provide power score:
+
+Use default power scores (see above)
+Log warning
+Don't fail the entire generation

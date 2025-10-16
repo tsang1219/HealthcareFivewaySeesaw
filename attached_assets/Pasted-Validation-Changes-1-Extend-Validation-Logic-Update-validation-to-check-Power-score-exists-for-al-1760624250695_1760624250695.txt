@@ -1,0 +1,202 @@
+Validation Changes
+1. Extend Validation Logic
+Update validation to check:
+
+Power score exists for all stakeholders
+Power score is integer 1-10
+Power score is present for all timeframes
+Power score is present for all sub-stakeholders
+
+2. Sanitization
+Add power score sanitization:
+typescriptfunction sanitizePowerScore(score: any): number {
+  const num = Number(score);
+  if (isNaN(num)) return 5; // Default to medium
+  return Math.max(1, Math.min(10, Math.round(num)));
+}
+```
+
+## User Interface Changes
+
+### 1. Add Power Legend/Explanation
+
+Add a help icon or section explaining:
+```
+Dot Size = Stakeholder Power
+
+Large dots = High power stakeholders
+- Strong lobbying capacity
+- Can resist policy changes
+- Example: Hospital systems
+
+Small dots = Low power stakeholders  
+- Weak advocacy resources
+- Cannot protect benefits
+- Example: Individual patients
+```
+
+### 2. Optional: Power Filter/Sort
+
+Consider adding ability to:
+- Sort stakeholders by power level
+- Filter to show only high-power or low-power stakeholders
+- Highlight power imbalances
+
+### 3. Power Insights Section
+
+Add insights highlighting power dynamics:
+```
+Key Power Dynamics:
+- Hospitals (9/10) successfully reduced -8 
+  theoretical impact to -1 through lobbying
+  
+- Patients (2/10) could not protect +10 
+  theoretical benefit, actual benefit only +2
+  
+- This policy will face strong resistance 
+  from dominant stakeholders
+Seed Data/Example Updates
+1. Update Example Scenarios
+For all prebuilt example scenarios:
+
+Add power scores to all impacts
+Update justifications to reference power
+Ensure realistic power-adjusted outcomes
+
+2. Example Migration
+If you have scenarios like "Price Transparency":
+Before:
+json{
+  "impacts": {
+    "immediate": {
+      "patients": { "score": 0.5 }
+    }
+  }
+}
+After:
+json{
+  "impacts": {
+    "immediate": {
+      "patients": { "score": 2, "power": 2 }
+    }
+  },
+  "justifications": {
+    "immediate": {
+      "patients": "Limited benefit (2/10) despite policy intent - weak patient power (2/10) means benefits erode during implementation as hospital lobby secures exemptions"
+    }
+  }
+}
+Testing Requirements
+1. Data Structure Tests
+Verify:
+
+All scenarios have power scores
+Power scores are valid (1-10)
+Power scores exist for all stakeholders and timeframes
+Database correctly stores/retrieves power data
+
+2. Visual Tests
+Verify:
+
+Dot sizes vary correctly based on power
+Size differences are noticeable
+High-power stakeholders have visibly larger dots
+Layout doesn't break with varying sizes
+
+3. AI Generation Tests
+Verify:
+
+AI returns power scores in response
+Power scores are realistic (hospitals > patients)
+Justifications reference power dynamics
+Validation catches missing power scores
+
+4. User Experience Tests
+Verify:
+
+Power concept is intuitive
+Size differences tell a story
+Tooltips explain power adequately
+No confusion about what size means
+
+Implementation Checklist
+
+ Update TypeScript interfaces to include power: number
+ Update database schema to store power scores
+ Migrate existing scenarios to include default power scores
+ Implement getDotSize() function and apply to visualization
+ Update AI prompt to request power scores (use AI_PROMPT_POWER_WEIGHTED.md)
+ Update response parsing to handle power field
+ Add power display to stakeholder cards
+ Add power bar/indicator to UI
+ Update tooltips to show power information
+ Add power legend/explanation
+ Update validation to check power scores
+ Add sanitization for power scores
+ Update all example scenarios with power scores
+ Test visual differences in dot sizes
+ Test AI generation with power-weighted prompt
+ Verify database operations with power field
+ Add power insights section (optional)
+ Add power filter/sort features (optional)
+
+Migration Strategy
+Phase 1: Data Structure
+
+Add power field to types
+Update database schema
+Migrate existing data with defaults
+
+Phase 2: AI Integration
+
+Update AI prompt
+Update response parsing
+Test generation
+
+Phase 3: Visualization
+
+Implement size-based rendering
+Add power indicators to UI
+Update tooltips
+
+Phase 4: Polish
+
+Add explanations/legend
+Add power insights
+Refine visual hierarchy
+
+Rollback Plan
+If issues arise:
+
+Power scores are optional in data structure
+Can fall back to uniform dot sizes
+Default power values prevent breaking changes
+AI prompt can be reverted to old version
+
+Keep old prompt version commented out for easy rollback.
+Success Criteria
+Implementation is successful when:
+
+All scenarios have realistic power scores
+Dot sizes clearly communicate power differences
+Users intuitively understand larger = more powerful
+AI generates power-aware predictions
+Visual hierarchy reveals power dynamics at a glance
+No breaking changes to existing functionality
+
+Questions for Clarification
+If anything is unclear during implementation:
+
+Where are impact scores currently defined? (TypeScript interfaces)
+Where is the AI prompt currently stored? (API integration file)
+How are dots currently sized? (Look for radius/size calculations)
+Where are example scenarios defined? (Seed file or constants)
+How is the database structured? (Check schema/migration files)
+
+Notes
+
+Power scores represent structural power, not moral value
+High power doesn't mean "winning" - just ability to resist change
+Low power doesn't mean "losing" - just vulnerability to implementation erosion
+This methodology shows what WILL happen, not what SHOULD happen
+Be honest about power imbalances - that's the insight
