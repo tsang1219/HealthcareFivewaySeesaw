@@ -445,8 +445,8 @@ export default function HomePage() {
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
             <div className="bg-card rounded-lg border border-card-border p-4 pt-[6px] pb-[6px]">
-              <div className="flex gap-6">
-                <div className="flex-1">
+              <div className="flex flex-wrap gap-6">
+                <div className="flex-1 min-w-0">
                   <label className="block text-sm font-medium mb-2 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -546,15 +546,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with cards in grid layout */}
-                <div className="grid grid-cols-1 md:grid-cols-[1fr_0.5fr_2fr_0.5fr_1fr] gap-6 mb-6 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.25fr_2.5fr_0.25fr_1fr] gap-6 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
                   <div
-                    className="col-start-1 md:col-start-3 row-start-1 flex justify-center items-start"
+                    className="col-start-1 lg:col-start-3 row-start-1 flex justify-center items-start"
                     data-testid="starburst-chart"
                   >
                     <svg
                       width={chartSize}
-                      height={400}
+                      height={200}
                       className="overflow-visible"
                     >
                       {chartData.map((item: any, index: number) => {
@@ -702,18 +702,18 @@ export default function HomePage() {
 
                     // Grid positioning by index (works for both main and sub-stakeholders)
                     // 5-column layout: col-1 (left cards), col-2 (spacer), col-3 (SVG center), col-4 (spacer), col-5 (right cards)
-                    // Mobile: single column, all cards stack below SVG
-                    // Index 0 (Patients/Commercial/etc): bottom-center (col-3, row-3) on desktop, row-2 on mobile
+                    // Mobile/Tablet: single column, all cards stack below SVG
+                    // Index 0 (Patients/Commercial/etc): bottom-center (col-3, row-3) on desktop, row-2 on mobile/tablet
                     // Index 1 (Providers/Hospitals/etc): middle-left (col-1, row-2)
                     // Index 2 (Payers/Insurers/etc): top-left (col-1, row-1)
                     // Index 3 (Government/ProgramAdmin/etc): top-right (col-5, row-1)
                     // Index 4 (Suppliers/Pharma/etc): middle-right (col-5, row-2)
                     const gridPositionsByIndex = [
-                      "col-start-1 row-start-2 md:col-start-3 md:row-start-3", // Index 0: bottom-center (mobile row-2)
-                      "col-start-1 row-start-3 md:row-start-2", // Index 1: left column middle
-                      "col-start-1 row-start-4 md:row-start-1", // Index 2: left column top
-                      "col-start-1 row-start-5 md:col-start-5 md:row-start-1", // Index 3: right column top
-                      "col-start-1 row-start-6 md:col-start-5 md:row-start-2", // Index 4: right column middle
+                      "col-start-1 row-start-2 lg:col-start-3 lg:row-start-3", // Index 0: bottom-center (mobile/tablet row-2)
+                      "col-start-1 row-start-3 lg:row-start-2", // Index 1: left column middle
+                      "col-start-1 row-start-4 lg:row-start-1", // Index 2: left column top
+                      "col-start-1 row-start-5 lg:col-start-5 lg:row-start-1", // Index 3: right column top
+                      "col-start-1 row-start-6 lg:col-start-5 lg:row-start-2", // Index 4: right column middle
                     ];
 
                     const gridPosition =
@@ -722,7 +722,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`${gridPosition} border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 max-w-[280px]`}
+                        className={`${gridPosition} border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 max-w-[420px]`}
                         style={{
                           borderLeftWidth: "3px",
                           borderLeftColor: getImpactColor(item.score),
