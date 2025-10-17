@@ -5,6 +5,8 @@ Healthcare Radar is an AI-powered policy analysis tool designed to evaluate the 
 
 The form uses progressive disclosure - showing only the description field initially, then revealing advanced fields (Change Type, Change Drivers) when the user focuses on the input. A collapse button allows condensing the form back to minimal view. Change Type and Change Drivers are displayed side-by-side to save vertical space.
 
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by Saved Scenarios for selecting previously created analyses, then the visualization chart section.
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 

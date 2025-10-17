@@ -178,35 +178,6 @@ export default function HomePage() {
         </div>
 
         <div className="space-y-6">
-          {/* Saved Scenarios - Always at top */}
-          {scenarios.length > 0 && (
-            <div className="bg-card rounded-lg border border-card-border p-4">
-              <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
-              <div className="flex gap-2">
-                <select
-                  value={currentScenarioId}
-                  onChange={(e) => setCurrentScenarioId(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                  data-testid="select-scenario"
-                >
-                  {scenarios.map((s: any) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-                {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
-                  <button
-                    onClick={() => handleDelete(currentScenarioId)}
-                    className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
-                    title="Delete scenario"
-                    data-testid="button-delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
           {/* Generate New Analysis - Updated Layout */}
           <div className="bg-card rounded-lg border border-card-border p-6">
             <div className="flex items-center justify-between mb-4">
@@ -346,6 +317,35 @@ export default function HomePage() {
               )}
             </div>
           </div>
+
+          {/* Saved Scenarios */}
+          {scenarios.length > 0 && (
+            <div className="bg-card rounded-lg border border-card-border p-4">
+              <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
+              <div className="flex gap-2">
+                <select
+                  value={currentScenarioId}
+                  onChange={(e) => setCurrentScenarioId(e.target.value)}
+                  className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  data-testid="select-scenario"
+                >
+                  {scenarios.map((s: any) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+                {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
+                  <button
+                    onClick={() => handleDelete(currentScenarioId)}
+                    className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
+                    title="Delete scenario"
+                    data-testid="button-delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Chart section - Always visible */}
           <div className="bg-card rounded-lg border border-card-border p-6">
