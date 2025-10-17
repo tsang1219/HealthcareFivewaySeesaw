@@ -554,7 +554,7 @@ export default function HomePage() {
                   >
                     <svg
                       width={chartSize}
-                      height={400}
+                      height={200}
                       className="overflow-visible"
                     >
                       {chartData.map((item: any, index: number) => {
