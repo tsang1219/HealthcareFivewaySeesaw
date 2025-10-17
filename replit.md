@@ -5,7 +5,7 @@ Healthcare Radar is an AI-powered policy analysis tool designed to evaluate the 
 
 The form uses progressive disclosure with a compact single-line input (80% width) and inline Generate button (20% width). Advanced fields (Change Type at 33% width, Change Drivers at 67% width) appear on the same line when the user focuses on the input. A collapse button allows condensing the form back to minimal view.
 
-The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector on the same line, then the visualization chart section. The starburst chart is positioned near the top of its container with stakeholder cards arranged in a non-overlapping grid around it.
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector on the same line, then the visualization chart section. The visualization uses a 5-column grid layout (1fr | 0.5fr | 2fr | 0.5fr | 1fr) that gives the starburst chart prominence in the wide center column (2fr) with spacer columns on either side. Stakeholder cards (max-width 280px) are positioned in outer columns with ~123px spacing from the starburst. On mobile (<768px), the layout collapses to a single column with the SVG appearing first and cards stacking vertically below.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
