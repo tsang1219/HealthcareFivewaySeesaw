@@ -14,7 +14,6 @@ SCENARIO TO ANALYZE:
 Change Type: ${formData.changeType}
 Description: ${formData.description}
 Change Drivers: ${formData.changeDrivers.join(', ') || 'Not specified'}
-Geographic Scope: ${formData.scope === 'unknown' ? 'Not specified' : formData.scope}
 
 ANALYSIS REQUIREMENTS:
 
@@ -131,7 +130,6 @@ Scenario: ${scenario.name}
 Description: ${scenario.description}
 Change Type: ${scenario.changeType}
 Change Drivers: ${scenario.changeDrivers?.join(', ') || 'Not specified'}
-Scope: ${scenario.scope || 'Not specified'}
 
 MAIN STAKEHOLDER (${mainStakeholder.toUpperCase()}) OVERALL IMPACT:
 - Immediate: Score ${scenario.impacts?.immediate?.[mainStakeholder]?.score || 0}, Power ${scenario.impacts?.immediate?.[mainStakeholder]?.power || 5}
@@ -330,7 +328,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: parsedData.scenarioDescription,
         changeType: formData.changeType,
         changeDrivers: formData.changeDrivers,
-        scope: formData.scope,
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
         impacts: parsedData.impacts,
