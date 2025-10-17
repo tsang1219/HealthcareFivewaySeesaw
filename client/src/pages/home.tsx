@@ -232,7 +232,7 @@ export default function HomePage() {
 
         <div className="space-y-4">
           {/* Generate New Analysis - Updated Layout */}
-          <div className="bg-card rounded-lg border border-card-border p-6">
+          <div className="bg-card rounded-lg border border-card-border p-6 pt-[0px] pb-[0px]">
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
