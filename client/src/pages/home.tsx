@@ -194,7 +194,7 @@ export default function HomePage() {
               )}
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-2">
               {/* Always visible: Description */}
               <div>
                 <label className="block text-sm font-medium mb-2 text-card-foreground">
@@ -215,16 +215,38 @@ export default function HomePage() {
                     ))}
                   </div>
                 )}
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  onFocus={() => setShowAdvancedFields(true)}
-                  placeholder="Describe the policy change, technology innovation, or market shift..."
-                  className="w-full px-3 py-2 bg-background border border-input rounded-md h-24 text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-                  disabled={generateMutation.isPending}
-                  data-testid="textarea-description"
-                />
-                <p className="text-xs text-muted-foreground mt-1" data-testid="text-char-count">{formData.description.length}/500</p>
+                <div>
+                  <div className="flex gap-2 items-start">
+                    <input
+                      type="text"
+                      value={formData.description}
+                      onChange={(e) => setFormData({...formData, description: e.target.value})}
+                      onFocus={() => setShowAdvancedFields(true)}
+                      placeholder="Describe the policy change, technology innovation, or market shift..."
+                      className="px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      style={{ width: '80%' }}
+                      disabled={generateMutation.isPending}
+                      data-testid="textarea-description"
+                    />
+                    <button
+                      onClick={handleGenerate}
+                      disabled={generateMutation.isPending}
+                      className="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
+                      style={{ width: '20%' }}
+                      data-testid="button-generate"
+                    >
+                      {generateMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span className="hidden sm:inline">{Math.round(loadingProgress)}%</span>
+                        </>
+                      ) : (
+                        <span className="hidden sm:inline">Generate</span>
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-char-count" style={{ width: '80%' }}>{formData.description.length}/500</p>
+                </div>
               </div>
 
               {/* Show after focus on description */}
@@ -284,22 +306,6 @@ export default function HomePage() {
                       </div>
                     </div>
                   )}
-
-                  <button
-                    onClick={handleGenerate}
-                    disabled={generateMutation.isPending}
-                    className="w-full bg-primary text-primary-foreground py-3 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    data-testid="button-generate"
-                  >
-                    {generateMutation.isPending ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Analyzing... {Math.round(loadingProgress)}%
-                      </>
-                    ) : (
-                      'Generate Analysis'
-                    )}
-                  </button>
 
                   {generateMutation.isPending && (
                     <div className="p-4 bg-muted rounded-md text-center" data-testid="loading-state">
