@@ -444,7 +444,7 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="bg-card rounded-lg border border-card-border p-4 pt-[0px] pb-[0px]">
+            <div className="bg-card rounded-lg border border-card-border p-4 pt-[6px] pb-[6px]">
               <div className="flex gap-6">
                 <div className="flex-1">
                   <label className="block text-sm font-medium mb-2 text-card-foreground">
