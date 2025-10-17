@@ -338,13 +338,15 @@ export default function HomePage() {
             {currentScenario ? (
               <>
                 <div className="mb-6">
-                  <h2 className="text-2xl font-semibold mb-2 text-card-foreground" data-testid="scenario-name">{currentScenario.name}</h2>
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <h2 className="text-2xl font-semibold text-card-foreground" data-testid="scenario-name">{currentScenario.name}</h2>
+                    {currentScenario.confidenceLevel && (
+                      <div className="inline-block px-2 py-1 bg-muted rounded text-xs flex-shrink-0">
+                        <span className="font-medium">Confidence:</span> {currentScenario.confidenceLevel}
+                      </div>
+                    )}
+                  </div>
                   <p className="text-muted-foreground" data-testid="scenario-description">{currentScenario.description}</p>
-                  {currentScenario.confidenceLevel && (
-                    <div className="mt-2 inline-block px-2 py-1 bg-muted rounded text-xs">
-                      <span className="font-medium">Confidence:</span> {currentScenario.confidenceLevel}
-                    </div>
-                  )}
                 </div>
 
                 {viewMode !== 'main' && (
