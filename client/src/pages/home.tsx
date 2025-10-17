@@ -408,7 +408,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with cards in grid layout */}
-                <div className="grid grid-cols-3 gap-4 mb-6 items-start">
+                <div className="grid grid-cols-3 gap-6 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
                   <div className="col-start-2 row-start-2 flex justify-center items-start pt-4" data-testid="starburst-chart">
                   <svg width={chartSize} height={chartSize} className="overflow-visible">
@@ -545,33 +545,33 @@ export default function HomePage() {
                   return (
                     <div 
                       key={item.stakeholder}
-                      className={`${gridPosition} border border-card-border rounded-lg p-4 hover-elevate transition-shadow bg-card`}
+                      className={`${gridPosition} border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 max-w-xs`}
                       style={{ 
-                        borderLeftWidth: '4px', 
+                        borderLeftWidth: '3px', 
                         borderLeftColor: getImpactColor(item.score)
                       }}
                       data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
                     >
-                      <div className="font-semibold mb-2 text-card-foreground" data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{item.stakeholder}</div>
+                      <div className="font-semibold mb-1.5 text-sm text-card-foreground" data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{item.stakeholder}</div>
                       
                       {/* Power Display */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                           <span>Power: {getPowerLabel(item.power || 5)}</span>
                           <span className="font-medium">{item.power || 5}/10</span>
                         </div>
-                        <div className="w-full bg-secondary rounded-full h-2">
+                        <div className="w-full bg-secondary/50 rounded-full h-1.5">
                           <div 
-                            className="bg-primary h-2 rounded-full transition-all"
+                            className="bg-primary h-1.5 rounded-full transition-all"
                             style={{ width: `${((item.power || 5) / 10) * 100}%` }}
                             data-testid={`power-bar-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}
                           />
                         </div>
                       </div>
                       
-                      <div className="mb-2">
+                      <div className="mb-1.5">
                         <span 
-                          className="inline-block px-2 py-1 rounded-md text-sm font-medium"
+                          className="inline-block px-1.5 py-0.5 rounded text-xs font-medium"
                           style={{ 
                             backgroundColor: getImpactColor(item.score) + '20',
                             color: getImpactColor(item.score)
@@ -581,12 +581,12 @@ export default function HomePage() {
                           {item.score > 0 ? '+' : ''}{item.score} - {getImpactLabel(item.score)}
                         </span>
                       </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed" data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{justification}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed" data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, '-')}`}>{justification}</p>
                       {viewMode === 'main' && (
                         <button
                           onClick={() => handleDrillDown(stakeholderId)}
                           disabled={loadingSubStakeholder === stakeholderId}
-                          className="mt-3 text-sm text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                          className="mt-2 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                           data-testid={`button-drill-down-${stakeholderId}`}
                         >
                           {loadingSubStakeholder === stakeholderId ? (
