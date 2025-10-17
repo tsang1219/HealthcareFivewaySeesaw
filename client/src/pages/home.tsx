@@ -209,7 +209,19 @@ export default function HomePage() {
 
           {/* Generate New Analysis - Updated Layout */}
           <div className="bg-card rounded-lg border border-card-border p-6">
-            <h2 className="text-xl font-semibold mb-4 text-card-foreground">Generate New Analysis</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-card-foreground">Generate New Analysis</h2>
+              {showAdvancedFields && (
+                <button
+                  onClick={() => setShowAdvancedFields(false)}
+                  className="p-1 hover-elevate active-elevate-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                  title="Collapse form"
+                  data-testid="button-collapse-form"
+                >
+                  <ChevronDown className="w-5 h-5" />
+                </button>
+              )}
+            </div>
             
             <div className="space-y-4">
               {/* Always visible: Description */}
@@ -247,46 +259,48 @@ export default function HomePage() {
               {/* Show after focus on description */}
               {showAdvancedFields && (
                 <>
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
-                    <select
-                      value={formData.changeType}
-                      onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
-                      className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                      disabled={generateMutation.isPending}
-                      data-testid="select-change-type"
-                    >
-                      <option value="policy">Policy/Regulatory</option>
-                      <option value="technology">Technology</option>
-                      <option value="business">Business Model</option>
-                      <option value="market">Market Structure</option>
-                    </select>
-                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
+                      <select
+                        value={formData.changeType}
+                        onChange={(e) => setFormData({...formData, changeType: e.target.value as any})}
+                        className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        disabled={generateMutation.isPending}
+                        data-testid="select-change-type"
+                      >
+                        <option value="policy">Policy/Regulatory</option>
+                        <option value="technology">Technology</option>
+                        <option value="business">Business Model</option>
+                        <option value="market">Market Structure</option>
+                      </select>
+                    </div>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
-                    <div className="flex flex-wrap gap-2">
-                      {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
-                        <button
-                          key={driver}
-                          onClick={() => {
-                            if (formData.changeDrivers.includes(driver)) {
-                              setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
-                            } else {
-                              setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
-                            }
-                          }}
-                          disabled={generateMutation.isPending}
-                          className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                            formData.changeDrivers.includes(driver) 
-                              ? 'bg-primary text-primary-foreground' 
-                              : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
-                          }`}
-                          data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
-                        >
-                          {driver}
-                        </button>
-                      ))}
+                    <div>
+                      <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
+                      <div className="flex flex-wrap gap-2">
+                        {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
+                          <button
+                            key={driver}
+                            onClick={() => {
+                              if (formData.changeDrivers.includes(driver)) {
+                                setFormData({...formData, changeDrivers: formData.changeDrivers.filter(d => d !== driver)});
+                              } else {
+                                setFormData({...formData, changeDrivers: [...formData.changeDrivers, driver]});
+                              }
+                            }}
+                            disabled={generateMutation.isPending}
+                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                              formData.changeDrivers.includes(driver) 
+                                ? 'bg-primary text-primary-foreground' 
+                                : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                            }`}
+                            data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, '-')}`}
+                          >
+                            {driver}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
