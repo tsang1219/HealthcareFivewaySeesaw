@@ -3,9 +3,9 @@
 ## Overview
 Healthcare Radar is an AI-powered policy analysis tool designed to evaluate the multi-timeframe impact of healthcare changes on various stakeholders (patients, providers, payers, government, suppliers) using the "Health as Other People" framework. It allows users to input policy scenarios and visualize their impact through a custom SVG starburst chart, where spoke length represents impact magnitude and color indicates positive/negative impact. The application leverages Claude AI for scenario generation and includes pre-seeded example scenarios.
 
-The form uses progressive disclosure - showing only the description field initially, then revealing advanced fields (Change Type, Change Drivers) when the user focuses on the input. A collapse button allows condensing the form back to minimal view. Change Type and Change Drivers are displayed side-by-side to save vertical space.
+The form uses progressive disclosure with a compact single-line input (80% width) and inline Generate button (20% width). Advanced fields (Change Type at 33% width, Change Drivers at 67% width) appear on the same line when the user focuses on the input. A collapse button allows condensing the form back to minimal view.
 
-The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by Saved Scenarios for selecting previously created analyses, then the visualization chart section.
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector on the same line, then the visualization chart section. The starburst chart is positioned near the top of its container with stakeholder cards arranged in a non-overlapping grid around it.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

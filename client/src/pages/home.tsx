@@ -252,8 +252,8 @@ export default function HomePage() {
               {/* Show after focus on description */}
               {showAdvancedFields && (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
+                  <div className="flex gap-4">
+                    <div style={{ width: '33%' }}>
                       <label className="block text-sm font-medium mb-2 text-card-foreground">Change Type</label>
                       <select
                         value={formData.changeType}
@@ -269,7 +269,7 @@ export default function HomePage() {
                       </select>
                     </div>
 
-                    <div>
+                    <div className="flex-1">
                       <label className="block text-sm font-medium mb-2 text-card-foreground">Change Drivers</label>
                       <div className="flex flex-wrap gap-2">
                         {['Federal government', 'State government', 'Private sector', 'Technology disruption', 'Market forces'].map(driver => (
@@ -324,30 +324,58 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Saved Scenarios */}
+          {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
             <div className="bg-card rounded-lg border border-card-border p-4">
-              <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
-              <div className="flex gap-2">
-                <select
-                  value={currentScenarioId}
-                  onChange={(e) => setCurrentScenarioId(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                  data-testid="select-scenario"
-                >
-                  {scenarios.map((s: any) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-                {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
-                  <button
-                    onClick={() => handleDelete(currentScenarioId)}
-                    className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
-                    title="Delete scenario"
-                    data-testid="button-delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+              <div className="flex gap-6">
+                <div className="flex-1">
+                  <label className="block text-sm font-medium mb-2 text-card-foreground">Saved Scenarios</label>
+                  <div className="flex gap-2">
+                    <select
+                      value={currentScenarioId}
+                      onChange={(e) => setCurrentScenarioId(e.target.value)}
+                      className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      data-testid="select-scenario"
+                    >
+                      {scenarios.map((s: any) => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                    {currentScenarioId && !currentScenarioId.startsWith('ex_') && (
+                      <button
+                        onClick={() => handleDelete(currentScenarioId)}
+                        className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
+                        title="Delete scenario"
+                        data-testid="button-delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                
+                {currentScenario && (
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-card-foreground">Time Horizon</label>
+                    <div className="flex gap-2">
+                      {[
+                        { value: 'immediate', label: 'Immediate' },
+                        { value: 'fiveYear', label: '5 Years' },
+                        { value: 'tenYear', label: '10 Years' }
+                      ].map(({ value, label }) => (
+                        <button
+                          key={value}
+                          onClick={() => setTimeframe(value as any)}
+                          className={`py-2 px-4 rounded-md font-medium transition-colors whitespace-nowrap ${
+                            timeframe === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
+                          }`}
+                          data-testid={`button-timeframe-${value}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -379,29 +407,10 @@ export default function HomePage() {
                   </button>
                 )}
 
-                <div className="flex gap-2 mb-6">
-                  {[
-                    { value: 'immediate', label: 'Immediate' },
-                    { value: 'fiveYear', label: '5 Years' },
-                    { value: 'tenYear', label: '10 Years' }
-                  ].map(({ value, label }) => (
-                    <button
-                      key={value}
-                      onClick={() => setTimeframe(value as any)}
-                      className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
-                        timeframe === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover-elevate active-elevate-2'
-                      }`}
-                      data-testid={`button-timeframe-${value}`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
                 {/* Starburst chart with cards in grid layout */}
                 <div className="grid grid-cols-3 gap-4 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
-                  <div className="col-start-2 row-start-2 flex justify-center items-center" data-testid="starburst-chart">
+                  <div className="col-start-2 row-start-2 flex justify-center items-start pt-4" data-testid="starburst-chart">
                   <svg width={chartSize} height={chartSize} className="overflow-visible">
                     {chartData.map((item: any, index: number) => {
                       // Patients at bottom (index 0, angle +90°) - rotated 180° from default
