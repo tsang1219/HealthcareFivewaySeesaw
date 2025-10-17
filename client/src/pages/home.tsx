@@ -549,12 +549,12 @@ export default function HomePage() {
                 <div className="grid grid-cols-3 gap-6 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
                   <div
-                    className="col-start-2 row-start-2 flex justify-center items-start pt-4"
+                    className="col-start-2 row-start-2 flex justify-center items-start"
                     data-testid="starburst-chart"
                   >
                     <svg
                       width={chartSize}
-                      height={chartSize}
+                      height={400}
                       className="overflow-visible"
                     >
                       {chartData.map((item: any, index: number) => {
