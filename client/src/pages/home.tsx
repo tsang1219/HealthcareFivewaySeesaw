@@ -376,25 +376,6 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                {/* Power Legend */}
-                <div className="mb-6 p-4 bg-muted/50 rounded-lg border border-border">
-                  <div className="flex items-start gap-3">
-                    <div className="text-muted-foreground">
-                      <svg width="40" height="40" className="opacity-60">
-                        <circle cx="20" cy="20" r="6" fill="currentColor" />
-                        <circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.4" />
-                      </svg>
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-sm mb-1">Dot Size = Stakeholder Power</h4>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying (e.g., Hospital systems with power 9-10). 
-                        Smaller dots represent stakeholders with weak advocacy who cannot protect their interests (e.g., Individual patients with power 1-2).
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
                 {/* Starburst chart with cards in grid layout */}
                 <div className="grid grid-cols-3 gap-4 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
@@ -611,6 +592,27 @@ export default function HomePage() {
                     </div>
                   </div>
                 )}
+
+                {/* Power Legend - Bottom of page */}
+                <div className="mt-8 border-t border-card-border pt-6">
+                  <div className="p-4 bg-muted/50 rounded-lg border border-border">
+                    <div className="flex items-start gap-3">
+                      <div className="text-muted-foreground">
+                        <svg width="40" height="40" className="opacity-60">
+                          <circle cx="20" cy="20" r="6" fill="currentColor" />
+                          <circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.4" />
+                        </svg>
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-sm mb-1">Dot Size = Stakeholder Power</h4>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying (e.g., Hospital systems with power 9-10). 
+                          Smaller dots represent stakeholders with weak advocacy who cannot protect their interests (e.g., Individual patients with power 1-2).
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </>
             ) : (
               <div className="text-center py-12 text-muted-foreground">

@@ -12,6 +12,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (October 2025)
 
+### Form UX Enhancement (October 17, 2025)
+- **Progressive Disclosure**: Form now shows only description field initially, revealing advanced fields (Change Type, Change Drivers) when user focuses on description textarea
+- **Streamlined Input**: Removed geographic scope field entirely - AI analysis no longer includes geographic context
+- **Improved Layout**: Power legend relocated from above chart to bottom of page for better visual flow and less clutter around visualization
+
 ### Power-Weighted Stakeholder Analysis (October 16, 2025)
 - **Methodology Shift**: Moved from theoretical "what should happen" to realistic "what will actually happen" based on political economy and stakeholder power
 - **Database Schema**: Added `power` INTEGER field (1-10 scale) to both `main_impacts` and `sub_impacts` tables
@@ -19,7 +24,7 @@ Preferred communication style: Simple, everyday language.
 - **Visualization Update**: 
   - Dot size now represents stakeholder power (12-30px based on power 1-10) using `getDotSize()` utility
   - Replaced distance-based sizing with power-based sizing to show realistic political dynamics
-  - Added power legend above chart explaining "Bigger dots = More powerful stakeholder"
+  - Power legend relocated to bottom of page (October 17, 2025)
 - **UI Enhancements**: 
   - Added power bars to stakeholder cards with progress indicator and numeric display (X/10)
   - Added power labels: Very Weak (1-2), Weak (3-4), Moderate (5-6), Strong (7-8), Dominant (9-10)
@@ -32,13 +37,10 @@ Preferred communication style: Simple, everyday language.
 ### Form Simplification & UX Enhancement
 - **Removed** Financial Scale field (was causing confusion and redundancy)
 - **Replaced** vertical Change Drivers checkboxes with horizontal toggleable pill buttons for multi-select (more compact, modern UX)
-- **Added** Geographic Scope dropdown (National/Regional/State-Local/Not sure) for better scenario context
 - **Created** collapsible "Generate New Analysis" section at page top (collapsed by default to maximize chart visibility)
 - **Reorganized** layout from 2-column grid to vertical full-width stack with scenarios list moved to top area
 
 ### Backend Updates
-- **Updated** database schema: `financial_scale` column → `scope` column in scenarios table
-- **Enhanced** AI prompt to use `changeDrivers` (array) and `scope` inputs for more nuanced analysis
 - **Fixed** API mutation bug: corrected argument order from (url, method) to (method, url, data)
 - **Improved** error handling: Anthropic API failures now return 503 with user-friendly messages instead of exposing raw error details
   - Credit/billing errors: "AI service temporarily unavailable. Please try again later or contact support."
@@ -79,7 +81,7 @@ Preferred communication style: Simple, everyday language.
 - **Label Positioning**: Dynamically offset from endpoint by `circleRadius + 15px` to maintain alignment
 - **Color Gradient**: Red-to-green gradient based on score polarity using `getScoreGradientColor()` utility
 - **Angular Distribution**: 5 spokes evenly distributed at 72° intervals around 360° circle
-- **Power Legend**: Displayed above chart with explanation "Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying"
+- **Power Legend**: Displayed at bottom of page (after insights section) with explanation "Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying"
 
 **Chart Positioning and Card Layout**: Stakeholder cards are positioned in fixed corners around the centered starburst visualization:
 - **Chart Positioning**: Patients naturally appears at top (index 0, angle -90° = top position). No CSS rotation needed - text and icons remain readable
