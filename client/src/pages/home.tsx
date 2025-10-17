@@ -546,15 +546,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with cards in grid layout */}
-                <div className="grid grid-cols-3 gap-2 mb-6 items-start">
+                <div className="grid grid-cols-3 gap-6 mb-6 items-start">
                   {/* SVG Chart - centered in middle cell */}
                   <div
-                    className="col-start-2 row-start-1 flex justify-center items-start pt-4"
+                    className="col-start-2 row-start-2 flex justify-center items-start pt-4"
                     data-testid="starburst-chart"
                   >
                     <svg
                       width={chartSize}
-                      height={150}
+                      height={chartSize}
                       className="overflow-visible"
                     >
                       {chartData.map((item: any, index: number) => {
