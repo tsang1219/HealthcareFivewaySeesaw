@@ -161,19 +161,13 @@ export function formatChartData(scenario: any, timeframe: string, viewMode: stri
   }
   
   const subData = scenario.subStakeholders[viewMode];
-  const subNames: Record<string, string[]> = {
-    patients: ['Commercial', 'Medicare', 'Medicaid', 'Uninsured', 'Advocacy'],
-    providers: ['Hospitals', 'Physicians', 'Behavioral', 'Post-Acute', 'Ambulatory'],
-    payers: ['Insurers', 'Employers', 'PBMs', 'Gov Programs', 'Brokers'],
-    government: ['Program Admin', 'Regulatory', 'Public Health', 'Policy', 'State/Local'],
-    suppliers: ['Pharma', 'Devices', 'Health IT', 'Digital', 'Services']
-  };
+  const config = SUB_STAKEHOLDER_CONFIG[viewMode];
   
-  const keys = Object.keys(subData.impacts[timeframe]);
-  return keys.map((key, i) => ({
-    stakeholder: subNames[viewMode][i],
-    score: subData.impacts[timeframe][key].score,
-    power: subData.impacts[timeframe][key].power || (DEFAULT_SUB_POWER as any)[viewMode][key] || 5
+  // Use the defined key order from SUB_STAKEHOLDER_CONFIG to ensure consistent ordering
+  return config.keys.map((key, i) => ({
+    stakeholder: config.names[i],
+    score: subData.impacts[timeframe][key]?.score || 0,
+    power: subData.impacts[timeframe][key]?.power || (DEFAULT_SUB_POWER as any)[viewMode][key] || 5
   }));
 }
 

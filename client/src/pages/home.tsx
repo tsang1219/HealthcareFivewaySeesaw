@@ -564,7 +564,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[400px] md:min-h-[700px]">
+                <div className="relative max-w-6xl mx-auto min-h-[600px] md:min-h-[700px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
