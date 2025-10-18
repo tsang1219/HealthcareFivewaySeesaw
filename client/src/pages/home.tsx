@@ -11,6 +11,31 @@ import {
   Trash2,
   AlertCircle,
   ChevronDown,
+  Briefcase,
+  Heart,
+  UserCheck,
+  UserX,
+  Megaphone,
+  Hospital,
+  Stethoscope,
+  Brain,
+  Bed,
+  Activity,
+  Shield,
+  Building,
+  Pill,
+  BadgeDollarSign,
+  Handshake,
+  FileText,
+  Scale,
+  HeartPulse,
+  BookOpen,
+  MapPin,
+  Tablets,
+  Syringe,
+  Laptop,
+  Smartphone,
+  Wrench,
 } from "lucide-react";
 import {
   formatChartData,
@@ -534,15 +559,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-4xl mx-auto min-h-[400px]">
+                <div className="relative max-w-6xl mx-auto min-h-[700px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      width={400}
-                      height={400}
+                      width={700}
+                      height={700}
                       className="overflow-visible"
                       data-testid="starburst-svg"
                     >
@@ -551,12 +576,12 @@ export default function HomePage() {
                         const angle =
                           (Math.PI * 2 * index) / chartData.length +
                           Math.PI / 2;
-                        const centerX = 200;
-                        const centerY = 200;
+                        const centerX = 350;
+                        const centerY = 350;
 
                         // Calculate line length with baseline positioning
                         // Score = 0 stays at baseline, negative moves toward center, positive moves away
-                        const maxRadius = 200 / 2 - 90;
+                        const maxRadius = 700 / 2 - 150;
                         const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
 
                         // Clamp score to valid range and calculate line length
@@ -612,8 +637,9 @@ export default function HomePage() {
                               x2={endX}
                               y2={endY}
                               stroke={color}
-                              strokeWidth={3}
+                              strokeWidth={4}
                               strokeLinecap="round"
+                              style={{ transition: 'x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease' }}
                             />
 
                             {/* Circle at endpoint */}
@@ -623,6 +649,7 @@ export default function HomePage() {
                               r={circleRadius}
                               fill={color}
                               opacity={0.9}
+                              style={{ transition: 'cx 0.5s ease, cy 0.5s ease, r 0.5s ease, fill 0.5s ease' }}
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
@@ -695,49 +722,84 @@ export default function HomePage() {
                       
                       if (name.includes("government") || name.includes("program")) {
                         return {
-                          position: { top: '20px', left: '10px' },
-                          width: '140px',
+                          position: { top: '30px', left: '20px' },
+                          width: '220px',
                           textAlign: 'text-left'
                         };
                       } else if (name.includes("payer") || name.includes("insurer")) {
                         return {
-                          position: { top: '20px', right: '10px' },
-                          width: '140px',
+                          position: { top: '30px', right: '20px' },
+                          width: '220px',
                           textAlign: 'text-right'
                         };
                       } else if (name.includes("provider") || name.includes("hospital")) {
                         return {
-                          position: { bottom: '20px', right: '10px' },
-                          width: '140px',
+                          position: { bottom: '30px', right: '20px' },
+                          width: '220px',
                           textAlign: 'text-right'
                         };
                       } else if (name.includes("patient") || name.includes("commercial")) {
                         return {
-                          position: { bottom: '-140px', left: '50%', transform: 'translateX(-50%)' },
-                          width: '160px',
+                          position: { bottom: '-200px', left: '50%', transform: 'translateX(-50%)' },
+                          width: '240px',
                           textAlign: 'text-center'
                         };
                       } else {
                         // Suppliers or others - bottom left
                         return {
-                          position: { bottom: '20px', left: '10px' },
-                          width: '140px',
+                          position: { bottom: '30px', left: '20px' },
+                          width: '220px',
                           textAlign: 'text-left'
                         };
                       }
                     };
 
                     const positioning = getCardPositioning(item.stakeholder);
-                    const IconComponent =
-                      item.stakeholder === "Patients"
-                        ? Users
-                        : item.stakeholder === "Providers"
-                          ? Building2
-                          : item.stakeholder === "Payers"
-                            ? CreditCard
-                            : item.stakeholder === "Government"
-                              ? Landmark
-                              : Package;
+                    
+                    // Icon mapping for sub-stakeholders
+                    const getSubStakeholderIcon = (stakeholder: string) => {
+                      const iconMap: Record<string, any> = {
+                        // Patients sub-stakeholders
+                        'Commercial': Briefcase,
+                        'Medicare': Heart,
+                        'Medicaid': UserCheck,
+                        'Uninsured': UserX,
+                        'Advocacy': Megaphone,
+                        // Providers sub-stakeholders
+                        'Hospitals': Hospital,
+                        'Physicians': Stethoscope,
+                        'Behavioral': Brain,
+                        'Post-Acute': Bed,
+                        'Ambulatory': Activity,
+                        // Payers sub-stakeholders
+                        'Insurers': Shield,
+                        'Employers': Building,
+                        'PBMs': Pill,
+                        'Gov Programs': BadgeDollarSign,
+                        'Brokers': Handshake,
+                        // Government sub-stakeholders
+                        'Program Admin': FileText,
+                        'Regulatory': Scale,
+                        'Public Health': HeartPulse,
+                        'Policy': BookOpen,
+                        'State/Local': MapPin,
+                        // Suppliers sub-stakeholders
+                        'Pharma': Tablets,
+                        'Devices': Syringe,
+                        'Health IT': Laptop,
+                        'Digital': Smartphone,
+                        'Services': Wrench,
+                      };
+                      return iconMap[stakeholder] || Package;
+                    };
+                    
+                    const IconComponent = viewMode === 'main'
+                      ? (item.stakeholder === "Patients" ? Users
+                          : item.stakeholder === "Providers" ? Building2
+                          : item.stakeholder === "Payers" ? CreditCard
+                          : item.stakeholder === "Government" ? Landmark
+                          : Package)
+                      : getSubStakeholderIcon(item.stakeholder);
 
                     return (
                       <div
