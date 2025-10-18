@@ -445,8 +445,8 @@ export default function HomePage() {
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
             <div className="bg-card rounded-lg border border-card-border p-4 pt-[6px] pb-[6px]">
-              <div className="flex flex-wrap gap-6">
-                <div className="flex-1 min-w-0">
+              <div className="flex gap-6">
+                <div className="flex-1">
                   <label className="block text-sm font-medium mb-2 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -545,16 +545,16 @@ export default function HomePage() {
                   </button>
                 )}
 
-                {/* Starburst chart with cards in absolute positioning */}
-                <div className="relative min-h-[600px] mb-6">
-                  {/* SVG Chart - centered */}
+                {/* Starburst chart with cards in grid layout */}
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_0.5fr_2fr_0.5fr_1fr] gap-6 mb-6 items-start">
+                  {/* SVG Chart - centered in middle cell */}
                   <div
-                    className="absolute left-1/2 top-0 -translate-x-1/2 flex justify-center items-start"
+                    className="col-start-1 md:col-start-3 row-start-1 flex justify-center items-start"
                     data-testid="starburst-chart"
                   >
                     <svg
                       width={chartSize}
-                      height={200}
+                      height={400}
                       className="overflow-visible"
                     >
                       {chartData.map((item: any, index: number) => {
@@ -684,7 +684,7 @@ export default function HomePage() {
                     </svg>
                   </div>
 
-                  {/* Cards positioned absolutely around the starburst */}
+                  {/* Cards positioned in grid cells around the chart */}
                   {chartData.map((item: any, index: number) => {
                     const stakeholderId =
                       viewMode === "main"
@@ -700,30 +700,30 @@ export default function HomePage() {
                             viewMode as keyof typeof currentScenario.subStakeholders
                           ].justifications[timeframe][stakeholderId];
 
-                    // Calculate absolute position based on starburst angle
-                    // Same angle calculation as the starburst spokes
-                    const angle = (Math.PI * 2 * index) / chartData.length + Math.PI / 2;
-                    
-                    // Position cards outside the label radius
-                    // Card distance from center - further than labels
-                    const cardDistance = 350; // pixels from center of starburst
-                    const cardX = Math.cos(angle) * cardDistance;
-                    const cardY = Math.sin(angle) * cardDistance;
-                    
-                    // Determine which side the card is on to anchor it properly
-                    // Left side: anchor right edge, Right side: anchor left edge
-                    const isLeftSide = cardX < -50;
-                    const isRightSide = cardX > 50;
-                    const isBottom = cardY > 50;
+                    // Grid positioning by index (works for both main and sub-stakeholders)
+                    // 5-column layout: col-1 (left cards), col-2 (spacer), col-3 (SVG center), col-4 (spacer), col-5 (right cards)
+                    // Mobile: single column, all cards stack below SVG
+                    // Index 0 (Patients/Commercial/etc): bottom-center (col-3, row-3) on desktop, row-2 on mobile
+                    // Index 1 (Providers/Hospitals/etc): middle-left (col-1, row-2)
+                    // Index 2 (Payers/Insurers/etc): top-left (col-1, row-1)
+                    // Index 3 (Government/ProgramAdmin/etc): top-right (col-5, row-1)
+                    // Index 4 (Suppliers/Pharma/etc): middle-right (col-5, row-2)
+                    const gridPositionsByIndex = [
+                      "col-start-1 row-start-2 md:col-start-3 md:row-start-3", // Index 0: bottom-center (mobile row-2)
+                      "col-start-1 row-start-3 md:row-start-2", // Index 1: left column middle
+                      "col-start-1 row-start-4 md:row-start-1", // Index 2: left column top
+                      "col-start-1 row-start-5 md:col-start-5 md:row-start-1", // Index 3: right column top
+                      "col-start-1 row-start-6 md:col-start-5 md:row-start-2", // Index 4: right column middle
+                    ];
+
+                    const gridPosition =
+                      gridPositionsByIndex[index] || "col-start-2 row-start-2";
 
                     return (
                       <div
                         key={item.stakeholder}
-                        className="hidden lg:block absolute border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 w-[280px]"
+                        className={`${gridPosition} border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 max-w-[280px]`}
                         style={{
-                          left: isLeftSide ? 'auto' : isRightSide ? `calc(50% + ${cardX}px)` : `calc(50% + ${cardX - 140}px)`,
-                          right: isLeftSide ? `calc(50% - ${cardX}px)` : 'auto',
-                          top: `${200 + cardY}px`,
                           borderLeftWidth: "3px",
                           borderLeftColor: getImpactColor(item.score),
                         }}
@@ -798,86 +798,6 @@ export default function HomePage() {
                       </div>
                     );
                   })}
-                  
-                  {/* Mobile/Tablet cards - stack below SVG */}
-                  <div className="lg:hidden mt-[250px] space-y-4">
-                    {chartData.map((item: any, index: number) => {
-                      const stakeholderId =
-                        viewMode === "main"
-                          ? item.stakeholder.toLowerCase()
-                          : SUB_STAKEHOLDER_CONFIG[viewMode].keys[index];
-
-                      const justification =
-                        viewMode === "main"
-                          ? currentScenario.justifications[timeframe][
-                              stakeholderId as keyof typeof currentScenario.justifications.immediate
-                            ]
-                          : currentScenario.subStakeholders[
-                              viewMode as keyof typeof currentScenario.subStakeholders
-                            ].justifications[timeframe][stakeholderId];
-
-                      return (
-                        <div
-                          key={`mobile-${item.stakeholder}`}
-                          className="border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30"
-                          style={{
-                            borderLeftWidth: "3px",
-                            borderLeftColor: getImpactColor(item.score),
-                          }}
-                          data-testid={`card-stakeholder-mobile-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                        >
-                          <div className="font-semibold mb-1.5 text-sm text-card-foreground">
-                            {item.stakeholder}
-                          </div>
-
-                          <div className="mb-2">
-                            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                              <span>Power: {getPowerLabel(item.power || 5)}</span>
-                              <span className="font-medium">{item.power || 5}/10</span>
-                            </div>
-                            <div className="w-full bg-secondary/50 rounded-full h-1.5">
-                              <div
-                                className="bg-primary h-1.5 rounded-full transition-all"
-                                style={{ width: `${((item.power || 5) / 10) * 100}%` }}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="mb-1.5">
-                            <span
-                              className="inline-block px-1.5 py-0.5 rounded text-xs font-medium"
-                              style={{
-                                backgroundColor: getImpactColor(item.score) + "20",
-                                color: getImpactColor(item.score),
-                              }}
-                            >
-                              {item.score > 0 ? "+" : ""}
-                              {item.score} - {getImpactLabel(item.score)}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {justification}
-                          </p>
-                          {viewMode === "main" && (
-                            <button
-                              onClick={() => handleDrillDown(stakeholderId)}
-                              disabled={loadingSubStakeholder === stakeholderId}
-                              className="mt-2 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
-                            >
-                              {loadingSubStakeholder === stakeholderId ? (
-                                <>
-                                  <Loader2 className="h-3 w-3 animate-spin" />
-                                  <span>Analyzing {item.stakeholder.toLowerCase()} sub-groups...</span>
-                                </>
-                              ) : (
-                                "View sub-categories →"
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 {currentScenario.insights &&
