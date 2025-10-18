@@ -559,16 +559,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[700px]">
+                <div className="relative max-w-6xl mx-auto min-h-[400px] md:min-h-[700px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      width={700}
-                      height={700}
-                      className="overflow-visible"
+                      className="overflow-visible w-[400px] h-[400px] md:w-[700px] md:h-[700px]"
+                      viewBox="0 0 700 700"
                       data-testid="starburst-svg"
                     >
                       {chartData.map((item: any, index: number) => {
@@ -612,16 +611,32 @@ export default function HomePage() {
 
                         const color = getScoreGradientColor(item.score);
 
-                        const IconComponent =
-                          item.stakeholder === "Patients"
-                            ? Users
-                            : item.stakeholder === "Providers"
-                              ? Building2
-                              : item.stakeholder === "Payers"
-                                ? CreditCard
-                                : item.stakeholder === "Government"
-                                  ? Landmark
-                                  : Package;
+                        // Icon mapping for sub-stakeholders in SVG
+                        const getSvgIcon = (stakeholder: string) => {
+                          if (viewMode === 'main') {
+                            return stakeholder === "Patients" ? Users
+                              : stakeholder === "Providers" ? Building2
+                              : stakeholder === "Payers" ? CreditCard
+                              : stakeholder === "Government" ? Landmark
+                              : Package;
+                          }
+                          
+                          const iconMap: Record<string, any> = {
+                            'Commercial': Briefcase, 'Medicare': Heart, 'Medicaid': UserCheck,
+                            'Uninsured': UserX, 'Advocacy': Megaphone,
+                            'Hospitals': Hospital, 'Physicians': Stethoscope, 'Behavioral': Brain,
+                            'Post-Acute': Bed, 'Ambulatory': Activity,
+                            'Insurers': Shield, 'Employers': Building, 'PBMs': Pill,
+                            'Gov Programs': BadgeDollarSign, 'Brokers': Handshake,
+                            'Program Admin': FileText, 'Regulatory': Scale, 'Public Health': HeartPulse,
+                            'Policy': BookOpen, 'State/Local': MapPin,
+                            'Pharma': Tablets, 'Devices': Syringe, 'Health IT': Laptop,
+                            'Digital': Smartphone, 'Services': Wrench,
+                          };
+                          return iconMap[stakeholder] || Package;
+                        };
+                        
+                        const IconComponent = getSvgIcon(item.stakeholder);
 
                         // Icon size proportional to circle radius
                         const iconSize = circleRadius * 1.2;
@@ -722,34 +737,34 @@ export default function HomePage() {
                       
                       if (name.includes("government") || name.includes("program")) {
                         return {
-                          position: { top: '30px', left: '20px' },
-                          width: '220px',
-                          textAlign: 'text-left'
-                        };
-                      } else if (name.includes("payer") || name.includes("insurer")) {
-                        return {
                           position: { top: '30px', right: '20px' },
                           width: '220px',
                           textAlign: 'text-right'
                         };
-                      } else if (name.includes("provider") || name.includes("hospital")) {
+                      } else if (name.includes("payer") || name.includes("insurer")) {
                         return {
-                          position: { bottom: '30px', right: '20px' },
+                          position: { top: '30px', left: '20px' },
                           width: '220px',
-                          textAlign: 'text-right'
+                          textAlign: 'text-left'
                         };
-                      } else if (name.includes("patient") || name.includes("commercial")) {
-                        return {
-                          position: { bottom: '-200px', left: '50%', transform: 'translateX(-50%)' },
-                          width: '240px',
-                          textAlign: 'text-center'
-                        };
-                      } else {
-                        // Suppliers or others - bottom left
+                      } else if (name.includes("provider") || name.includes("hospital")) {
                         return {
                           position: { bottom: '30px', left: '20px' },
                           width: '220px',
                           textAlign: 'text-left'
+                        };
+                      } else if (name.includes("patient") || name.includes("commercial")) {
+                        return {
+                          position: { bottom: '-140px', left: '50%', transform: 'translateX(-50%)' },
+                          width: '240px',
+                          textAlign: 'text-center'
+                        };
+                      } else {
+                        // Suppliers or others - bottom right
+                        return {
+                          position: { bottom: '30px', right: '20px' },
+                          width: '220px',
+                          textAlign: 'text-right'
                         };
                       }
                     };
