@@ -545,15 +545,15 @@ export default function HomePage() {
                   </button>
                 )}
 
-                {/* Starburst chart with cards in grid layout */}
-                <div className="grid grid-cols-1 md:grid-cols-[1fr_0.5fr_2fr_0.5fr_1fr] gap-6 mb-6 items-start">
-                  {/* SVG Chart - centered in middle cell */}
+                {/* Starburst chart with absolute positioned cards */}
+                <div className="relative max-w-4xl mx-auto">
+                  {/* SVG Chart - centered */}
                   <div
-                    className="col-start-1 md:col-start-3 row-start-1 flex justify-center items-start"
+                    className="flex justify-center"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      width={chartSize}
+                      width={400}
                       height={400}
                       className="overflow-visible"
                     >
@@ -562,12 +562,12 @@ export default function HomePage() {
                         const angle =
                           (Math.PI * 2 * index) / chartData.length +
                           Math.PI / 2;
-                        const centerX = chartSize / 2;
-                        const centerY = chartSize / 2;
+                        const centerX = 200;
+                        const centerY = 200;
 
                         // Calculate line length with baseline positioning
                         // Score = 0 stays at baseline, negative moves toward center, positive moves away
-                        const maxRadius = chartSize / 2 - 90;
+                        const maxRadius = 200 / 2 - 90;
                         const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
 
                         // Clamp score to valid range and calculate line length
@@ -675,16 +675,16 @@ export default function HomePage() {
 
                       {/* Center dot */}
                       <circle
-                        cx={chartSize / 2}
-                        cy={chartSize / 2}
-                        r={6}
+                        cx={200}
+                        cy={200}
+                        r={4}
                         fill="hsl(var(--muted-foreground))"
                         opacity={0.5}
                       />
                     </svg>
                   </div>
 
-                  {/* Cards positioned in grid cells around the chart */}
+                  {/* Cards with absolute positioning around the SVG */}
                   {chartData.map((item: any, index: number) => {
                     const stakeholderId =
                       viewMode === "main"
@@ -700,77 +700,95 @@ export default function HomePage() {
                             viewMode as keyof typeof currentScenario.subStakeholders
                           ].justifications[timeframe][stakeholderId];
 
-                    // Grid positioning by index (works for both main and sub-stakeholders)
-                    // 5-column layout: col-1 (left cards), col-2 (spacer), col-3 (SVG center), col-4 (spacer), col-5 (right cards)
-                    // Mobile: single column, all cards stack below SVG
-                    // Index 0 (Patients/Commercial/etc): bottom-center (col-3, row-3) on desktop, row-2 on mobile
-                    // Index 1 (Providers/Hospitals/etc): middle-left (col-1, row-2)
-                    // Index 2 (Payers/Insurers/etc): top-left (col-1, row-1)
-                    // Index 3 (Government/ProgramAdmin/etc): top-right (col-5, row-1)
-                    // Index 4 (Suppliers/Pharma/etc): middle-right (col-5, row-2)
-                    const gridPositionsByIndex = [
-                      "col-start-1 row-start-2 md:col-start-3 md:row-start-3", // Index 0: bottom-center (mobile row-2)
-                      "col-start-1 row-start-3 md:row-start-2", // Index 1: left column middle
-                      "col-start-1 row-start-4 md:row-start-1", // Index 2: left column top
-                      "col-start-1 row-start-5 md:col-start-5 md:row-start-1", // Index 3: right column top
-                      "col-start-1 row-start-6 md:col-start-5 md:row-start-2", // Index 4: right column middle
-                    ];
+                    // Determine positioning based on stakeholder name
+                    const getCardPositioning = (stakeholder: string) => {
+                      const name = stakeholder.toLowerCase();
+                      
+                      if (name.includes("government") || name.includes("program")) {
+                        return {
+                          position: { top: '20px', left: '10px' },
+                          width: '140px',
+                          textAlign: 'text-left'
+                        };
+                      } else if (name.includes("payer") || name.includes("insurer")) {
+                        return {
+                          position: { top: '20px', right: '10px' },
+                          width: '140px',
+                          textAlign: 'text-right'
+                        };
+                      } else if (name.includes("provider") || name.includes("hospital")) {
+                        return {
+                          position: { bottom: '20px', right: '10px' },
+                          width: '140px',
+                          textAlign: 'text-right'
+                        };
+                      } else if (name.includes("patient") || name.includes("commercial")) {
+                        return {
+                          position: { bottom: '-100px', left: '50%', transform: 'translateX(-50%)' },
+                          width: '160px',
+                          textAlign: 'text-center'
+                        };
+                      } else {
+                        // Suppliers or others - bottom left
+                        return {
+                          position: { bottom: '20px', left: '10px' },
+                          width: '140px',
+                          textAlign: 'text-left'
+                        };
+                      }
+                    };
 
-                    const gridPosition =
-                      gridPositionsByIndex[index] || "col-start-2 row-start-2";
+                    const positioning = getCardPositioning(item.stakeholder);
+                    const IconComponent =
+                      item.stakeholder === "Patients"
+                        ? Users
+                        : item.stakeholder === "Providers"
+                          ? Building2
+                          : item.stakeholder === "Payers"
+                            ? CreditCard
+                            : item.stakeholder === "Government"
+                              ? Landmark
+                              : Package;
 
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`${gridPosition} border border-card-border/50 rounded-lg p-3 hover-elevate transition-shadow bg-card/30 max-w-[280px]`}
+                        className={`absolute rounded-lg p-2 bg-transparent ${positioning.textAlign}`}
                         style={{
-                          borderLeftWidth: "3px",
-                          borderLeftColor: getImpactColor(item.score),
+                          ...positioning.position,
+                          width: positioning.width,
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
-                        <div
-                          className="font-semibold mb-1.5 text-sm text-card-foreground"
-                          data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                        >
-                          {item.stakeholder}
-                        </div>
-
-                        {/* Power Display */}
-                        <div className="mb-2">
-                          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                            <span>Power: {getPowerLabel(item.power || 5)}</span>
-                            <span className="font-medium">
-                              {item.power || 5}/10
-                            </span>
-                          </div>
-                          <div className="w-full bg-secondary/50 rounded-full h-1.5">
-                            <div
-                              className="bg-primary h-1.5 rounded-full transition-all"
-                              style={{
-                                width: `${((item.power || 5) / 10) * 100}%`,
-                              }}
-                              data-testid={`power-bar-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                        <div className={`flex items-center mb-1 ${positioning.textAlign === 'text-right' ? 'justify-end' : positioning.textAlign === 'text-center' ? 'justify-center' : 'justify-start'} gap-1`}>
+                          {positioning.textAlign !== 'text-right' && (
+                            <IconComponent 
+                              className="w-3 h-3" 
+                              style={{ color: getScoreGradientColor(item.score) }}
                             />
-                          </div>
-                        </div>
-
-                        <div className="mb-1.5">
-                          <span
-                            className="inline-block px-1.5 py-0.5 rounded text-xs font-medium"
-                            style={{
-                              backgroundColor:
-                                getImpactColor(item.score) + "20",
-                              color: getImpactColor(item.score),
-                            }}
+                          )}
+                          <span 
+                            className="font-semibold text-xs"
+                            data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                          >
+                            {item.stakeholder}
+                          </span>
+                          <span 
+                            className="text-xs px-1 py-0.5 rounded text-white"
+                            style={{ backgroundColor: getScoreGradientColor(item.score) }}
                             data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
-                            {item.score > 0 ? "+" : ""}
-                            {item.score} - {getImpactLabel(item.score)}
+                            {item.score > 0 ? '+' : ''}{item.score}
                           </span>
+                          {positioning.textAlign === 'text-right' && (
+                            <IconComponent 
+                              className="w-3 h-3" 
+                              style={{ color: getScoreGradientColor(item.score) }}
+                            />
+                          )}
                         </div>
-                        <p
-                          className="text-xs text-muted-foreground leading-relaxed"
+                        <p 
+                          className="text-xs text-gray-700 dark:text-gray-300 leading-tight"
                           data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                         >
                           {justification}
@@ -779,16 +797,13 @@ export default function HomePage() {
                           <button
                             onClick={() => handleDrillDown(stakeholderId)}
                             disabled={loadingSubStakeholder === stakeholderId}
-                            className="mt-2 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                            className="mt-1 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                             data-testid={`button-drill-down-${stakeholderId}`}
                           >
                             {loadingSubStakeholder === stakeholderId ? (
                               <>
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                                <span>
-                                  Analyzing {item.stakeholder.toLowerCase()}{" "}
-                                  sub-groups...
-                                </span>
+                                <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                                <span className="text-xs">Analyzing...</span>
                               </>
                             ) : (
                               "View sub-categories →"
@@ -799,6 +814,7 @@ export default function HomePage() {
                     );
                   })}
                 </div>
+                <div className="h-24"></div>
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
