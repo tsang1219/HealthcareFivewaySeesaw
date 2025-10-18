@@ -30,11 +30,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-const getChartSize = () => {
-  if (typeof window === "undefined") return 600;
-  return window.innerWidth > 768 ? 600 : Math.min(window.innerWidth - 40, 400);
-};
-
 export default function HomePage() {
   const queryClient = useQueryClient();
   const [currentScenarioId, setCurrentScenarioId] = useState("");
@@ -44,7 +39,6 @@ export default function HomePage() {
   const [viewMode, setViewMode] = useState("main");
   const [loadingQuote, setLoadingQuote] = useState("");
   const [loadingProgress, setLoadingProgress] = useState(0);
-  const [chartSize, setChartSize] = useState(getChartSize());
   const [formData, setFormData] = useState({
     changeType: "policy" as const,
     description: "",
@@ -137,12 +131,6 @@ export default function HomePage() {
       setViewMode("main");
     }
   }, [currentScenario]);
-
-  useEffect(() => {
-    const handleResize = () => setChartSize(getChartSize());
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     if (generateMutation.isPending) {
@@ -546,7 +534,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-4xl mx-auto">
+                <div className="relative max-w-4xl mx-auto min-h-[400px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
@@ -556,6 +544,7 @@ export default function HomePage() {
                       width={400}
                       height={400}
                       className="overflow-visible"
+                      data-testid="starburst-svg"
                     >
                       {chartData.map((item: any, index: number) => {
                         // Patients at bottom (index 0, angle +90°) - rotated 180° from default
@@ -724,7 +713,7 @@ export default function HomePage() {
                         };
                       } else if (name.includes("patient") || name.includes("commercial")) {
                         return {
-                          position: { bottom: '-100px', left: '50%', transform: 'translateX(-50%)' },
+                          position: { bottom: '-140px', left: '50%', transform: 'translateX(-50%)' },
                           width: '160px',
                           textAlign: 'text-center'
                         };
