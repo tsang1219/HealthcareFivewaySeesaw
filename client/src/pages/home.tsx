@@ -731,8 +731,21 @@ export default function HomePage() {
                             viewMode as keyof typeof currentScenario.subStakeholders
                           ].justifications[timeframe][stakeholderId];
 
-                    // Determine positioning based on stakeholder name
-                    const getCardPositioning = (stakeholder: string) => {
+                    // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
+                    const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
+                      // For sub-stakeholder views, use index-based positioning
+                      if (isSubView) {
+                        const positions = [
+                          { position: { top: '30px', left: '20px' }, width: '220px', textAlign: 'text-left' },      // 0: top-left
+                          { position: { top: '30px', right: '20px' }, width: '220px', textAlign: 'text-right' },    // 1: top-right
+                          { position: { bottom: '30px', left: '20px' }, width: '220px', textAlign: 'text-left' },   // 2: bottom-left
+                          { position: { bottom: '30px', right: '20px' }, width: '220px', textAlign: 'text-right' }, // 3: bottom-right
+                          { position: { bottom: '-100px', left: '50%', transform: 'translateX(-50%)' }, width: '240px', textAlign: 'text-center' }, // 4: bottom-center
+                        ];
+                        return positions[itemIndex] || positions[4];
+                      }
+                      
+                      // For main view, use name-based positioning
                       const name = stakeholder.toLowerCase();
                       
                       if (name.includes("government") || name.includes("program")) {
@@ -755,7 +768,7 @@ export default function HomePage() {
                         };
                       } else if (name.includes("patient") || name.includes("commercial")) {
                         return {
-                          position: { bottom: '-140px', left: '50%', transform: 'translateX(-50%)' },
+                          position: { bottom: '-100px', left: '50%', transform: 'translateX(-50%)' },
                           width: '240px',
                           textAlign: 'text-center'
                         };
@@ -769,7 +782,7 @@ export default function HomePage() {
                       }
                     };
 
-                    const positioning = getCardPositioning(item.stakeholder);
+                    const positioning = getCardPositioning(item.stakeholder, index, viewMode !== "main");
                     
                     // Icon mapping for sub-stakeholders
                     const getSubStakeholderIcon = (stakeholder: string) => {
