@@ -84,9 +84,9 @@ ANALYSIS REQUIREMENTS:
    - quality: Confidence level, prediction reliability
 
 FORMATTING RULES:
-- Main stakeholder justifications: 2-3 sentences explaining HOW POWER shapes the outcome
-- Be specific about power mechanisms (lobbying $, AHA influence, market concentration)
-- Show WHY power determines outcomes, not just theoretical impacts
+- Main stakeholder justifications: CONCISE 1 sentence explaining overall impact and power influence
+- Format: "[Impact outcome] + [brief power note if relevant]"
+- Example: "Gains from reduced admin burden but moderate lobbying capacity limits their ability to shape implementation details."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Structure with BOTH score AND power fields for 5 main stakeholders:
 {"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"fiveYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"tenYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"insights":[{"type":"pattern","description":"...","significance":"high|medium|low"},{"type":"second_order","description":"...","significance":"high|medium|low"}]}`;
@@ -175,9 +175,9 @@ ANALYSIS REQUIREMENTS:
    - Ten Year: Long-term equilibrium reflecting power structures
 
 6. JUSTIFICATION QUALITY:
-   - 2-3 sentences per sub-stakeholder per timeframe
-   - Explicitly reference power mechanisms (lobbying, market position, organization)
-   - Explain WHY this sub-group wins/loses based on their specific power level
+   - CONCISE 1 sentence per sub-stakeholder per timeframe
+   - Format: "[Impact outcome] + [brief power note if relevant]"
+   - Example: "Benefits from increased reimbursement rates given strong hospital lobbying power."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 ${JSON.stringify(exampleOutput, null, 2)}`;

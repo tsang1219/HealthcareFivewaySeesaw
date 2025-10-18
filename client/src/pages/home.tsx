@@ -54,6 +54,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function HomePage() {
   const queryClient = useQueryClient();
@@ -491,20 +496,20 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-sm font-medium mb-2 text-card-foreground">
                       Time Horizon
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1 flex-wrap">
                       {[
-                        { value: "immediate", label: "Immediate" },
-                        { value: "fiveYear", label: "5 Years" },
-                        { value: "tenYear", label: "10 Years" },
+                        { value: "immediate", label: "Now" },
+                        { value: "fiveYear", label: "5Y" },
+                        { value: "tenYear", label: "10Y" },
                       ].map(({ value, label }) => (
                         <button
                           key={value}
                           onClick={() => setTimeframe(value as any)}
-                          className={`py-2 px-4 rounded-md font-medium transition-colors whitespace-nowrap ${
+                          className={`py-2 px-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                             timeframe === value
                               ? "bg-primary text-primary-foreground"
                               : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
@@ -733,7 +738,7 @@ export default function HomePage() {
 
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
-                      // For sub-stakeholder views, use index-based positioning
+                      // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
                         const positions = [
                           { position: { top: '30px', left: '20px' }, width: '220px', textAlign: 'text-left' },      // 0: top-left
@@ -742,7 +747,10 @@ export default function HomePage() {
                           { position: { bottom: '30px', right: '20px' }, width: '220px', textAlign: 'text-right' }, // 3: bottom-right
                           { position: { bottom: '-100px', left: '50%', transform: 'translateX(-50%)' }, width: '240px', textAlign: 'text-center' }, // 4: bottom-center
                         ];
-                        return positions[itemIndex] || positions[4];
+                        // Remap indices: 0→bottom-center, 1→bottom-left, 2→top-left, 3→top-right, 4→bottom-right
+                        const indexMapping = [4, 2, 0, 1, 3];
+                        const mappedIndex = indexMapping[itemIndex] ?? 4;
+                        return positions[mappedIndex];
                       }
                       
                       // For main view, use name-based positioning
@@ -841,10 +849,22 @@ export default function HomePage() {
                       >
                         <div className={`flex items-center mb-1 ${positioning.textAlign === 'text-right' ? 'justify-end' : positioning.textAlign === 'text-center' ? 'justify-center' : 'justify-start'} gap-1`}>
                           {positioning.textAlign !== 'text-right' && (
-                            <IconComponent 
-                              className="w-3 h-3" 
-                              style={{ color: getScoreGradientColor(item.score) }}
-                            />
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div>
+                                  <IconComponent 
+                                    className="w-3 h-3" 
+                                    style={{ 
+                                      color: getScoreGradientColor(item.score),
+                                      filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))'
+                                    }}
+                                  />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="max-w-xs">
+                                <p className="text-xs">{justification}</p>
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                           <span 
                             className="font-semibold text-xs"
@@ -860,12 +880,40 @@ export default function HomePage() {
                             {item.score > 0 ? '+' : ''}{item.score}
                           </span>
                           {positioning.textAlign === 'text-right' && (
-                            <IconComponent 
-                              className="w-3 h-3" 
-                              style={{ color: getScoreGradientColor(item.score) }}
-                            />
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div>
+                                  <IconComponent 
+                                    className="w-3 h-3" 
+                                    style={{ 
+                                      color: getScoreGradientColor(item.score),
+                                      filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))'
+                                    }}
+                                  />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="max-w-xs">
+                                <p className="text-xs">{justification}</p>
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                         </div>
+                        
+                        {/* Power Bar */}
+                        <div className="mb-1">
+                          <div className="flex items-center gap-1">
+                            <div className="flex-1 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-amber-500 rounded-full transition-all duration-300"
+                                style={{ width: `${(item.power / 10) * 100}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
+                              P{item.power}
+                            </span>
+                          </div>
+                        </div>
+                        
                         <p 
                           className="text-xs text-gray-700 dark:text-gray-300 leading-tight"
                           data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
