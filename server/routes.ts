@@ -116,6 +116,28 @@ ANALYSIS REQUIREMENTS:
    - variance: How power determines differential outcomes
    - quality: Confidence level, prediction reliability
 
+9. TRADE-OFF MATRIX (CRITICAL FOR SEESAW DYNAMICS):
+   For THIS SPECIFIC SCENARIO, analyze how changes in one stakeholder's power affect other stakeholders.
+   
+   For each stakeholder pair, determine the trade-off coefficient:
+   - When Stakeholder A's power INCREASES, does it help (+) or hurt (-) Stakeholder B?
+   - Magnitude: Strong (±0.4 to ±0.6), Moderate (±0.2 to ±0.3), Weak (±0.1), None (0)
+   
+   SCENARIO-SPECIFIC EXAMPLES:
+   - Drug pricing policy: pharma↑ power → payers hurt (-0.4), patients hurt (-0.2)
+   - Innovation incentive: pharma↑ power → patients helped (+0.3), payers neutral (0)
+   - Provider consolidation: providers↑ power → payers hurt (-0.3), patients hurt (-0.1)
+   - Price transparency: government↑ power → providers hurt (-0.2), payers helped (+0.2), patients helped (+0.1)
+   
+   Consider:
+   - Cost transfer dynamics (one's gain = another's loss)
+   - Regulatory pressure (government power vs. industry)
+   - Market competition (provider vs. payer negotiations)
+   - Innovation trade-offs (supplier power vs. cost burden)
+   
+   Return coefficients for each stakeholder showing how their power increase affects others.
+   Use positive values for helpful relationships, negative for harmful relationships.
+
 FORMATTING RULES:
 - Main stakeholder justifications: CONCISE 1 sentence (150-250 characters, like a good tweet) explaining overall impact and power influence
 - Format: "[Impact outcome] + [brief power note if relevant]"
@@ -131,6 +153,13 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
     "immediate": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0},
     "fiveYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0},
     "tenYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0}
+  },
+  "tradeOffMatrix": {
+    "patients": {"providers": 0, "payers": 0, "government": 0, "suppliers": 0},
+    "providers": {"patients": 0, "payers": 0, "government": 0, "suppliers": 0},
+    "payers": {"patients": 0, "providers": 0, "government": 0, "suppliers": 0},
+    "government": {"patients": 0, "providers": 0, "payers": 0, "suppliers": 0},
+    "suppliers": {"patients": 0, "providers": 0, "payers": 0, "government": 0}
   },
   "impacts": {
     "immediate": {
