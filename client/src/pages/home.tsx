@@ -960,6 +960,29 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
+              
+              {/* Mobile-only Justification Toggle */}
+              {currentScenario && isMobile && (
+                <div className="mt-2 pt-2 border-t border-border">
+                  <button
+                    onClick={() => setShowMobileJustifications(!showMobileJustifications)}
+                    className="w-full py-1.5 px-3 rounded-md text-xs font-medium bg-secondary text-secondary-foreground hover-elevate active-elevate-2 flex items-center justify-center gap-1.5"
+                    data-testid="button-toggle-mobile-justifications"
+                  >
+                    {showMobileJustifications ? (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                        <span>Condense Details</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+                        <span>Expand Details</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
