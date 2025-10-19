@@ -148,6 +148,42 @@ export default function HomePage() {
     queryKey: ["/api/scenarios"],
   });
 
+  // Filter and group scenarios: show pre-seeded + only user's localStorage scenarios
+  const filteredAndGroupedScenarios = useMemo(() => {
+    let userScenarioIds: string[] = [];
+    try {
+      userScenarioIds = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
+    } catch (error) {
+      console.error('Failed to load user scenario IDs from localStorage:', error);
+    }
+
+    // Filter: pre-seeded (ps_, ex_) + user's localStorage scenarios
+    const filtered = scenarios.filter((s: any) => {
+      const isPreSeeded = s.id.startsWith('ps_') || s.id.startsWith('ex_');
+      const isUserGenerated = userScenarioIds.includes(s.id);
+      return isPreSeeded || isUserGenerated;
+    });
+
+    // Group by category
+    const grouped: Record<string, any[]> = {
+      'Regulatory-Driven': [],
+      'Market-Driven': [],
+      'Technology Disruption': [],
+      'User-Generated': []
+    };
+
+    filtered.forEach((s: any) => {
+      const category = s.category || 'User-Generated';
+      if (!grouped[category]) {
+        grouped[category] = [];
+      }
+      grouped[category].push(s);
+    });
+
+    // Remove empty categories
+    return Object.entries(grouped).filter(([_, scenarios]) => scenarios.length > 0);
+  }, [scenarios]);
+
   const { data: currentScenario } = useQuery({
     queryKey: ["/api/scenarios", currentScenarioId],
     enabled: !!currentScenarioId,
@@ -166,6 +202,17 @@ export default function HomePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
       setCurrentScenarioId(scenario.id);
       setLoadingProgress(100);
+      
+      // Track user-generated scenarios in localStorage
+      try {
+        const userScenarios = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
+        if (!userScenarios.includes(scenario.id)) {
+          userScenarios.push(scenario.id);
+          localStorage.setItem('userScenarioIds', JSON.stringify(userScenarios));
+        }
+      } catch (error) {
+        console.error('Failed to save scenario ID to localStorage:', error);
+      }
     },
   });
 
@@ -176,6 +223,16 @@ export default function HomePage() {
     },
     onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
+      
+      // Remove from localStorage if it's a user-generated scenario
+      try {
+        const userScenarios = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
+        const updatedScenarios = userScenarios.filter((id: string) => id !== deletedId);
+        localStorage.setItem('userScenarioIds', JSON.stringify(updatedScenarios));
+      } catch (error) {
+        console.error('Failed to remove scenario ID from localStorage:', error);
+      }
+      
       // Find the next scenario to select (first one that isn't deleted)
       const remainingScenarios = scenarios.filter((s: any) => s.id !== deletedId);
       if (remainingScenarios.length > 0) {
@@ -942,10 +999,14 @@ export default function HomePage() {
                       className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
-                      {scenarios.map((s: any) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
+                      {filteredAndGroupedScenarios.map(([category, categoryScenarios]) => (
+                        <optgroup key={category} label={category}>
+                          {categoryScenarios.map((s: any) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                     <button

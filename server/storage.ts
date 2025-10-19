@@ -144,6 +144,16 @@ try {
   // Column already exists
 }
 
+// Migration: Add category column if it doesn't exist
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN category TEXT DEFAULT 'Regulatory-Driven'`).run();
+  console.log('[Migration] Added category column to scenarios table');
+} catch (e: any) {
+  if (!e.message.includes('duplicate column')) {
+    console.error('[Migration] Error adding category column:', e);
+  }
+}
+
 try {
   db.prepare(`ALTER TABLE scenarios ADD COLUMN power_scenario_id TEXT REFERENCES power_scenarios(id)`).run();
 } catch (e) {
@@ -228,7 +238,7 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   listScenarios() {
-    return db.prepare('SELECT id, name, description FROM scenarios ORDER BY created_at DESC').all();
+    return db.prepare('SELECT id, name, description, category FROM scenarios ORDER BY created_at DESC').all();
   }
 
   loadScenario(scenarioId: string) {
@@ -295,6 +305,7 @@ export class MemStorage implements IStorage {
       defaultPower: scenario.default_power ? JSON.parse(scenario.default_power) : null,
       tradeOffMatrix: scenario.trade_off_matrix ? JSON.parse(scenario.trade_off_matrix) : null,
       powerScenarioId: scenario.power_scenario_id,
+      category: scenario.category || 'User-Generated',
       impacts,
       justifications,
       subStakeholders,
@@ -310,8 +321,8 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix, power_scenario_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix, power_scenario_id, category)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
         scenario.name,
@@ -324,7 +335,8 @@ export class MemStorage implements IStorage {
         scenario.theoreticalImpacts ? JSON.stringify(scenario.theoreticalImpacts) : null,
         scenario.defaultPower ? JSON.stringify(scenario.defaultPower) : null,
         scenario.tradeOffMatrix ? JSON.stringify(scenario.tradeOffMatrix) : null,
-        scenario.powerScenarioId || null
+        scenario.powerScenarioId || null,
+        scenario.category || 'User-Generated'
       );
       
       db.prepare('DELETE FROM main_impacts WHERE scenario_id = ?').run(scenario.id);
