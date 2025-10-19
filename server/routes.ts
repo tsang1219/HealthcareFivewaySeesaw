@@ -139,9 +139,9 @@ ANALYSIS REQUIREMENTS:
    Use positive values for helpful relationships, negative for harmful relationships.
 
 FORMATTING RULES:
-- Main stakeholder justifications: CONCISE 1 sentence (150-250 characters, like a good tweet) explaining overall impact and power influence
-- Format: "[Impact outcome] + [brief power note if relevant]"
-- Example: "Theoretical benefit of +6 reduced to +2 by weak lobbying power limiting ability to shape implementation."
+- Main stakeholder justifications: ULTRA-CONCISE 1 sentence (max 150 characters) explaining ONLY the impact outcome - NO power references, scores, or power levels
+- Format: "[Direct impact explanation]"
+- Example: "Higher premiums offset by better preventive care access and reduced out-of-pocket costs for chronic conditions."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 {
@@ -331,9 +331,9 @@ ANALYSIS REQUIREMENTS:
    - Ten Year: Long-term equilibrium reflecting power structures
 
 6. JUSTIFICATION QUALITY:
-   - CONCISE 1 sentence (150-250 characters, like a good tweet) per sub-stakeholder per timeframe
-   - Format: "[Impact outcome] + [brief power note if relevant]"
-   - Example: "Theoretical benefit of +5 reduced to +1 by weak political voice limiting ability to shape implementation."
+   - ULTRA-CONCISE 1 sentence (max 150 characters) explaining ONLY the impact outcome - NO power references, scores, or power levels
+   - Format: "[Direct impact explanation]"
+   - Example: "Higher administrative burden offset by improved patient access and market share gains in Medicare population."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 ${JSON.stringify(exampleOutput, null, 2)}`;
