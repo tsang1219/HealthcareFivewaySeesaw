@@ -188,10 +188,12 @@ export default function HomePage() {
       const response = await apiRequest("DELETE", `/api/scenarios/${id}`);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
-      if (scenarios.length > 0) {
-        setCurrentScenarioId(scenarios[0].id);
+      // Find the next scenario to select (first one that isn't deleted)
+      const remainingScenarios = scenarios.filter((s: any) => s.id !== deletedId);
+      if (remainingScenarios.length > 0) {
+        setCurrentScenarioId(remainingScenarios[0].id);
       } else {
         setCurrentScenarioId("");
       }
@@ -945,7 +947,7 @@ export default function HomePage() {
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className="w-full px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
                       {scenarios.map((s: any) => (
@@ -954,6 +956,19 @@ export default function HomePage() {
                         </option>
                       ))}
                     </select>
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete "${currentScenario?.name}"?`)) {
+                          deleteMutation.mutate(currentScenarioId);
+                        }
+                      }}
+                      disabled={!currentScenario || deleteMutation.isPending || scenarios.length <= 1}
+                      className="flex-shrink-0 p-1.5 md:p-2 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 active:bg-destructive/30 disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Delete scenario"
+                      data-testid="button-delete-scenario"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
