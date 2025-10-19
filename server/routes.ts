@@ -2,12 +2,22 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { SUB_STAKEHOLDER_CONFIG } from "../src/utils";
+import { mainPowerConstraints, subPowerConstraints } from "../shared/powerConstraints";
 
 const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-sonnet-4-20250514";
 const MAX_TOKENS = 8000;
 
 function buildMainStakeholderPrompt(formData: any): string {
+  // Get default power values from constraints
+  const defaultPower = {
+    patients: mainPowerConstraints.patients.default,
+    providers: mainPowerConstraints.providers.default,
+    payers: mainPowerConstraints.payers.default,
+    government: mainPowerConstraints.government.default,
+    suppliers: mainPowerConstraints.suppliers.default
+  };
+  
   return `You are an expert healthcare policy analyst using power-weighted stakeholder analysis to predict REALISTIC outcomes, not theoretical ideals.
 
 SCENARIO TO ANALYZE:
@@ -25,7 +35,30 @@ ANALYSIS REQUIREMENTS:
    +4 to +6: Significant win (material benefit, meaningful improvement)
    +7 to +10: Transformational opportunity (fundamental positive change)
 
-2. POWER SCALE (1-10) - CRITICAL FOR REALISTIC ANALYSIS:
+2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
+   
+   STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
+   - Analyze the direct policy effects WITHOUT considering power dynamics
+   - These represent the "intended" or "theoretical" outcomes
+   - Score based purely on the policy's design and intended effects
+   - Example: If a policy is designed to benefit patients, theoretically score it positive for patients
+   
+   STAGE 2: ACTUAL IMPACTS (what WILL happen in reality)
+   - Apply power dynamics to the theoretical impacts using this formula:
+   
+   FOR POSITIVE THEORETICAL IMPACTS (score > 0):
+   actual = round(theoretical × (power / 10))
+   
+   FOR NEGATIVE THEORETICAL IMPACTS (score < 0):
+   actual = round(theoretical × (1 - power / 10))
+   
+   INTERPRETATION:
+   - High power stakeholders (8-10) capture MORE of positive impacts and AVOID negative impacts
+   - Low power stakeholders (1-3) capture LESS of positive impacts and BEAR MORE negative impacts
+   - Example: theoretical=+6, power=3 → actual=round(6×0.3)=2
+   - Example: theoretical=-6, power=8 → actual=round(-6×0.2)=-1
+
+3. POWER SCALE (1-10) - CRITICAL FOR REALISTIC ANALYSIS:
    Power determines ability to shape policy outcomes and protect interests.
    
    Scale:
@@ -35,14 +68,14 @@ ANALYSIS REQUIREMENTS:
    7-8: Strong - Well-organized, significant lobbying power
    9-10: Dominant - Concentrated interests, massive political resources
    
-   TYPICAL POWER VALUES (use as defaults unless scenario changes power):
-   - patients: 3 (dispersed interests, voting power offset by complexity and information asymmetry)
-   - providers: 7 (concentrated professional power, strong lobbying via AMA/AHA, essential workforce, credibility as "experts")
-   - payers: 8 (financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment)
-   - government: 9 (monopoly on regulation, largest single payer 40%+ of spending, taxing authority, enforcement power)
-   - suppliers: 7 (control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs)
+   DEFAULT POWER VALUES (use these unless scenario specifically changes power):
+   - patients: ${defaultPower.patients} (dispersed interests, voting power offset by complexity and information asymmetry)
+   - providers: ${defaultPower.providers} (concentrated professional power, strong lobbying via AMA/AHA, essential workforce, credibility as "experts")
+   - payers: ${defaultPower.payers} (financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment)
+   - government: ${defaultPower.government} (monopoly on regulation, largest single payer 40%+ of spending, taxing authority, enforcement power)
+   - suppliers: ${defaultPower.suppliers} (control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs)
 
-3. POWER-WEIGHTED REALITY PRINCIPLE:
+4. POWER-WEIGHTED REALITY PRINCIPLE:
    HIGH POWER stakeholders (8-10):
    - Can BLOCK harmful policies or water them down
    - Can CAPTURE benefits even from neutral/negative policies
@@ -59,23 +92,24 @@ ANALYSIS REQUIREMENTS:
    - Mixed outcomes, depends on coalitions
    - Can protect some interests in favorable conditions
 
-4. TIMEFRAMES TO ANALYZE:
+5. TIMEFRAMES TO ANALYZE:
    - Immediate (0-12 months): Direct implementation effects + initial power plays
    - Five Year (5 years): Market adaptation shaped by power dynamics
    - Ten Year (10 years): Long-term equilibrium reflecting power structures
 
-5. STAKEHOLDER GROUPS (MAIN ONLY):
+6. STAKEHOLDER GROUPS (MAIN ONLY):
    Analyze these 5 main stakeholder groups: patients, providers, payers, government, suppliers
    
    NOTE: Sub-stakeholder analysis will be requested separately. Do NOT include sub-stakeholders.
 
-6. CRITICAL ANALYSIS PRINCIPLES:
-   - Impact scores MUST reflect power dynamics (powerful actors avoid harm, weak actors lose benefits)
-   - Justifications MUST explain HOW power shapes outcomes (lobbying, implementation control, etc.)
+7. CRITICAL ANALYSIS PRINCIPLES:
+   - Theoretical scores represent pure policy effects
+   - Actual scores MUST apply the power formula correctly
+   - Justifications should reference the theoretical outcome and how power modified it
    - Identify second-order effects shaped by power (especially 5Y/10Y)
    - Be realistic: change takes time, powerful actors resist, weak actors suffer
 
-7. INSIGHT GENERATION:
+8. INSIGHT GENERATION:
    Generate 3-5 insights emphasizing power dynamics:
    - pattern: Winners/losers determined by power, unlikely coalitions
    - second_order: How power creates cascading effects and unintended consequences
@@ -85,10 +119,52 @@ ANALYSIS REQUIREMENTS:
 FORMATTING RULES:
 - Main stakeholder justifications: CONCISE 1 sentence (150-250 characters, like a good tweet) explaining overall impact and power influence
 - Format: "[Impact outcome] + [brief power note if relevant]"
-- Example: "Gains from reduced admin burden but moderate lobbying capacity limits their ability to shape implementation details."
+- Example: "Theoretical benefit of +6 reduced to +2 by weak lobbying power limiting ability to shape implementation."
 
-OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Structure with BOTH score AND power fields for 5 main stakeholders:
-{"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}},"fiveYear":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}},"tenYear":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"insights":[{"type":"pattern","description":"...","significance":"high|medium|low"},{"type":"second_order","description":"...","significance":"high|medium|low"}]}`;
+OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
+{
+  "scenarioName": "Brief name (max 40 chars)",
+  "scenarioDescription": "One sentence description",
+  "confidenceLevel": "high|medium|low",
+  "confidenceReasoning": "1-2 sentence explanation",
+  "theoreticalImpacts": {
+    "immediate": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0},
+    "fiveYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0},
+    "tenYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0}
+  },
+  "impacts": {
+    "immediate": {
+      "patients": {"score": 0, "power": ${defaultPower.patients}},
+      "providers": {"score": 0, "power": ${defaultPower.providers}},
+      "payers": {"score": 0, "power": ${defaultPower.payers}},
+      "government": {"score": 0, "power": ${defaultPower.government}},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+    },
+    "fiveYear": {
+      "patients": {"score": 0, "power": ${defaultPower.patients}},
+      "providers": {"score": 0, "power": ${defaultPower.providers}},
+      "payers": {"score": 0, "power": ${defaultPower.payers}},
+      "government": {"score": 0, "power": ${defaultPower.government}},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+    },
+    "tenYear": {
+      "patients": {"score": 0, "power": ${defaultPower.patients}},
+      "providers": {"score": 0, "power": ${defaultPower.providers}},
+      "payers": {"score": 0, "power": ${defaultPower.payers}},
+      "government": {"score": 0, "power": ${defaultPower.government}},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+    }
+  },
+  "justifications": {
+    "immediate": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
+    "fiveYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
+    "tenYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."}
+  },
+  "insights": [
+    {"type": "pattern", "description": "...", "significance": "high|medium|low"},
+    {"type": "second_order", "description": "...", "significance": "high|medium|low"}
+  ]
+}`;
 }
 
 function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): string {
@@ -100,16 +176,24 @@ function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): stri
   const subKeys = subConfig.keys;
   const subNames = subConfig.names;
   
-  // Create the JSON template with the specific sub-stakeholder keys
+  // Create the JSON template with the specific sub-stakeholder keys and their default power values
   const impactTemplate: Record<string, any> = {};
   const justificationTemplate: Record<string, string> = {};
+  const theoreticalTemplate: Record<string, number> = {};
   
   subKeys.forEach((key) => {
-    impactTemplate[key] = { score: 0, power: 5 };
+    const defaultPowerValue = subPowerConstraints[key]?.default || 5;
+    impactTemplate[key] = { score: 0, power: defaultPowerValue };
     justificationTemplate[key] = "...";
+    theoreticalTemplate[key] = 0;
   });
 
   const exampleOutput = {
+    theoreticalImpacts: {
+      immediate: theoreticalTemplate,
+      fiveYear: theoreticalTemplate,
+      tenYear: theoreticalTemplate
+    },
     impacts: {
       immediate: impactTemplate,
       fiveYear: impactTemplate,
@@ -148,12 +232,25 @@ ANALYSIS REQUIREMENTS:
    +4 to +6: Significant win
    +7 to +10: Transformational opportunity
 
-2. POWER SCALE (1-10):
-   1-2: Very Weak - No organization, no lobbying capacity
-   3-4: Weak - Limited influence
-   5-6: Moderate - Some organization
-   7-8: Strong - Well-organized, significant lobbying
-   9-10: Dominant - Concentrated interests, massive resources
+2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
+   
+   STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
+   - Analyze the direct policy effects WITHOUT considering power dynamics
+   - These represent the "intended" or "theoretical" outcomes
+   - Score based purely on the policy's design and intended effects
+   
+   STAGE 2: ACTUAL IMPACTS (what WILL happen in reality)
+   - Apply power dynamics to the theoretical impacts using this formula:
+   
+   FOR POSITIVE THEORETICAL IMPACTS (score > 0):
+   actual = round(theoretical × (power / 10))
+   
+   FOR NEGATIVE THEORETICAL IMPACTS (score < 0):
+   actual = round(theoretical × (1 - power / 10))
+   
+   INTERPRETATION:
+   - High power sub-stakeholders capture MORE of positive impacts and AVOID negative impacts
+   - Low power sub-stakeholders capture LESS of positive impacts and BEAR MORE negative impacts
 
 3. SUB-STAKEHOLDER POWER DYNAMICS (use these default power scores unless scenario changes them):
    
@@ -193,10 +290,11 @@ ANALYSIS REQUIREMENTS:
    - businessServices (Power: 6): GPOs concentrated (90%+ market), essential operational support, revenue cycle outsourcing growing
 
 4. CONSISTENCY WITH PARENT:
-   - Sub-stakeholder impacts should generally align with the main ${mainStakeholder} score direction
-   - BUT allow for significant variance based on sub-group power and positioning
-   - If main stakeholder shows +5, some subs might be +8 (powerful, capture benefits) while others +2 (weak, miss out)
-   - Explain HOW power creates these differential outcomes
+   - Sub-stakeholder theoretical impacts should generally align with the main ${mainStakeholder} theoretical direction
+   - BUT allow for significant variance based on sub-group characteristics and positioning
+   - Actual impacts will diverge based on power: high power subs capture more benefits, low power subs bear more costs
+   - Example: If main stakeholder theoretical=+6, powerful subs might have theoretical=+8, weak subs theoretical=+4
+   - Then power formula creates actual score variance: powerful sub actual=+7, weak sub actual=+1
 
 5. TIMEFRAMES:
    - Immediate (0-12 months): Direct implementation effects
@@ -206,7 +304,7 @@ ANALYSIS REQUIREMENTS:
 6. JUSTIFICATION QUALITY:
    - CONCISE 1 sentence (150-250 characters, like a good tweet) per sub-stakeholder per timeframe
    - Format: "[Impact outcome] + [brief power note if relevant]"
-   - Example: "Benefits from increased reimbursement rates given strong hospital lobbying power."
+   - Example: "Theoretical benefit of +5 reduced to +1 by weak political voice limiting ability to shape implementation."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 ${JSON.stringify(exampleOutput, null, 2)}`;
@@ -351,6 +449,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
       
+      // Extract default power values from the impacts
+      const defaultPower: any = {};
+      if (parsedData.impacts?.immediate) {
+        Object.keys(parsedData.impacts.immediate).forEach(stakeholder => {
+          defaultPower[stakeholder] = parsedData.impacts.immediate[stakeholder].power;
+        });
+      }
+      
       const scenario = {
         id: `gen_${Date.now()}`,
         name: parsedData.scenarioName,
@@ -359,6 +465,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scope: 'national', // Default scope
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
+        theoreticalImpacts: parsedData.theoreticalImpacts || null,
+        defaultPower: defaultPower,
         impacts: parsedData.impacts,
         justifications: parsedData.justifications,
         subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
