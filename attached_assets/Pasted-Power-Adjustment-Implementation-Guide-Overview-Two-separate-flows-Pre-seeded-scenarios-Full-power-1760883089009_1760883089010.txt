@@ -1,0 +1,578 @@
+Power Adjustment Implementation Guide
+Overview
+Two separate flows:
+
+Pre-seeded scenarios: Full power curves with pre-generated justifications
+User-generated scenarios: Zero-sum rules only, generate justifications on-demand
+
+
+PART 1: Pre-Seeded Power Scenarios
+Database Schema
+sql-- Main power scenarios
+CREATE TABLE power_scenarios (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  insight TEXT,  -- One-line key insight about this power distribution
+  
+  -- Starting power levels (main stakeholders)
+  patients_power INTEGER,
+  providers_power INTEGER,
+  payers_power INTEGER,
+  government_power INTEGER,
+  suppliers_power INTEGER,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Power relationship rules (how power transfers)
+CREATE TABLE power_relationships (
+  power_scenario_id TEXT,
+  stakeholder_id TEXT,
+  gains_from TEXT,        -- JSON array: who loses when this stakeholder gains
+  loses_to TEXT,          -- JSON array: who gains when this stakeholder loses
+  transfer_ratio REAL,    -- 0.0 to 1.0: how much power actually transfers
+  
+  PRIMARY KEY (power_scenario_id, stakeholder_id),
+  FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id)
+);
+
+-- Pre-generated justifications for each power level
+CREATE TABLE power_justifications (
+  power_scenario_id TEXT,
+  stakeholder_id TEXT,
+  power_level INTEGER,  -- 1, 3, 5, 7, or 10
+  timeframe TEXT,       -- 'immediate', 'fiveYear', 'tenYear'
+  justification TEXT,
+  
+  PRIMARY KEY (power_scenario_id, stakeholder_id, power_level, timeframe),
+  FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id)
+);
+
+Seed Data: 10 Power Scenarios
+Scenario 1: Status Quo
+sqlINSERT INTO power_scenarios VALUES (
+  'status_quo',
+  'Status Quo',
+  'Current healthcare power distribution - hospitals and payers dominate',
+  'Hospitals (7) and payers (8) control the system while patients (3) have minimal voice',
+  3, 7, 8, 9, 7,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('status_quo', 'patients', '["providers", "payers"]', '["providers", "payers"]', 0.7),
+  ('status_quo', 'providers', '["patients", "payers"]', '["patients", "government"]', 0.8),
+  ('status_quo', 'payers', '["patients", "providers"]', '["patients", "government"]', 0.8),
+  ('status_quo', 'government', '["providers", "payers"]', '["providers", "payers"]', 1.0),
+  ('status_quo', 'suppliers', '["payers"]', '["government", "payers"]', 0.6);
+Scenario 2: Hospital Monopoly
+sqlINSERT INTO power_scenarios VALUES (
+  'hospital_monopoly',
+  'Hospital Monopoly',
+  'Maximum hospital consolidation with regional monopolies',
+  'Hospital systems at maximum power (10) dominate all other stakeholders',
+  1, 10, 5, 4, 5,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('hospital_monopoly', 'patients', '["providers"]', '["providers"]', 1.0),
+  ('hospital_monopoly', 'providers', '["patients", "payers", "government"]', '["patients"]', 0.5),
+  ('hospital_monopoly', 'payers', '["providers"]', '["providers"]', 0.8),
+  ('hospital_monopoly', 'government', '["providers"]', '["providers"]', 1.0),
+  ('hospital_monopoly', 'suppliers', '[]', '[]', 0.0);
+Scenario 3: Patient Uprising
+sqlINSERT INTO power_scenarios VALUES (
+  'patient_uprising',
+  'Patient Uprising',
+  'Organized patient advocacy achieves AARP-level power',
+  'Patients gain significant power (7) through organization and advocacy',
+  7, 6, 7, 9, 6,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('patient_uprising', 'patients', '["providers", "payers"]', '["providers", "payers"]', 1.0),
+  ('patient_uprising', 'providers', '["patients"]', '["patients", "government"]', 0.9),
+  ('patient_uprising', 'payers', '["patients"]', '["patients", "government"]', 0.9),
+  ('patient_uprising', 'government', '[]', '["providers", "payers"]', 0.7),
+  ('patient_uprising', 'suppliers', '["payers"]', '["government"]', 0.6);
+Scenario 4: Payer Dominance
+sqlINSERT INTO power_scenarios VALUES (
+  'payer_dominance',
+  'Payer Dominance',
+  'Insurance/PBM consolidation reaches maximum concentration',
+  'Payers at maximum power (10) control access and pricing for all',
+  2, 6, 10, 7, 4,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('payer_dominance', 'patients', '["payers", "government"]', '["payers"]', 0.8),
+  ('payer_dominance', 'providers', '["payers"]', '["payers"]', 0.9),
+  ('payer_dominance', 'payers', '["patients", "providers", "suppliers"]', '["government"]', 0.7),
+  ('payer_dominance', 'government', '["payers"]', '["payers"]', 1.0),
+  ('payer_dominance', 'suppliers', '["providers"]', '["payers"]', 0.8);
+Scenario 5: Government Takeover
+sqlINSERT INTO power_scenarios VALUES (
+  'government_takeover',
+  'Government Takeover',
+  'Strong regulatory state with robust enforcement capacity',
+  'Government at maximum power (10) with ability to enforce regulations',
+  4, 6, 3, 10, 4,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('government_takeover', 'patients', '["government"]', '["government"]', 0.9),
+  ('government_takeover', 'providers', '["government"]', '["government"]', 0.8),
+  ('government_takeover', 'payers', '["government"]', '["government"]', 1.0),
+  ('government_takeover', 'government', '["providers", "payers", "suppliers"]', '["providers", "payers"]', 0.8),
+  ('government_takeover', 'suppliers', '["government"]', '["government"]', 0.9);
+Scenario 6: Pharma Unchecked
+sqlINSERT INTO power_scenarios VALUES (
+  'pharma_unchecked',
+  'Pharma Unchecked',
+  'Pharmaceutical industry with minimal pricing regulation',
+  'Suppliers reach maximum power (10) through patent monopolies and weak regulation',
+  2, 7, 6, 5, 10,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('pharma_unchecked', 'patients', '["suppliers", "government"]', '["suppliers"]', 0.8),
+  ('pharma_unchecked', 'providers', '["suppliers"]', '["suppliers"]', 0.7),
+  ('pharma_unchecked', 'payers', '["suppliers"]', '["suppliers"]', 0.8),
+  ('pharma_unchecked', 'government', '["suppliers"]', '["suppliers"]', 0.9),
+  ('pharma_unchecked', 'suppliers', '["patients", "payers", "government"]', '["government"]', 0.6);
+Scenario 7: Tech Disruption
+sqlINSERT INTO power_scenarios VALUES (
+  'tech_disruption',
+  'Tech Disruption',
+  'Big tech successfully enters healthcare at scale',
+  'Technology companies gain major power (9) as new healthcare players',
+  4, 5, 6, 8, 9,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('tech_disruption', 'patients', '["suppliers"]', '["providers", "payers"]', 0.8),
+  ('tech_disruption', 'providers', '["suppliers"]', '["suppliers"]', 0.9),
+  ('tech_disruption', 'payers', '["suppliers"]', '["suppliers"]', 0.8),
+  ('tech_disruption', 'government', '["suppliers"]', '["suppliers"]', 0.7),
+  ('tech_disruption', 'suppliers', '["providers", "payers"]', '["government"]', 0.7);
+Scenario 8: Employer Coalition
+sqlINSERT INTO power_scenarios VALUES (
+  'employer_coalition',
+  'Employer Coalition',
+  'Major employers coordinate to control healthcare costs',
+  'Employers organize (boosting payer power to 6) to counter provider pricing',
+  4, 6, 6, 8, 6,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('employer_coalition', 'patients', '["payers"]', '["payers", "providers"]', 0.8),
+  ('employer_coalition', 'providers', '["payers"]', '["patients", "government"]', 0.8),
+  ('employer_coalition', 'payers', '["providers"]', '["providers", "government"]', 0.9),
+  ('employer_coalition', 'government', '["providers", "payers"]', '["providers", "payers"]', 0.8),
+  ('employer_coalition', 'suppliers', '["payers"]', '["payers"]', 0.7);
+Scenario 9: Regulatory Collapse
+sqlINSERT INTO power_scenarios VALUES (
+  'regulatory_collapse',
+  'Regulatory Collapse',
+  'Government enforcement capability eliminated',
+  'Weak government (3) allows providers (9) and payers (9) to dominate unchecked',
+  1, 9, 9, 3, 8,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('regulatory_collapse', 'patients', '["providers", "payers"]', '["providers", "payers"]', 0.9),
+  ('regulatory_collapse', 'providers', '["patients", "government"]', '["government"]', 0.8),
+  ('regulatory_collapse', 'payers', '["patients", "government"]', '["government"]', 0.8),
+  ('regulatory_collapse', 'government', '["providers", "payers"]', '["providers", "payers", "suppliers"]', 1.0),
+  ('regulatory_collapse', 'suppliers', '["government"]', '["government"]', 0.7);
+Scenario 10: Democratic Balance
+sqlINSERT INTO power_scenarios VALUES (
+  'democratic_balance',
+  'Democratic Balance',
+  'Hypothetical equal power distribution across all stakeholders',
+  'All stakeholders at equal power (6) - theoretical balanced state',
+  6, 6, 6, 6, 6,
+  CURRENT_TIMESTAMP
+);
+
+INSERT INTO power_relationships VALUES
+  ('democratic_balance', 'patients', '["providers", "payers"]', '["providers", "payers"]', 0.8),
+  ('democratic_balance', 'providers', '["patients", "payers"]', '["patients", "government"]', 0.8),
+  ('democratic_balance', 'payers', '["patients", "providers"]', '["patients", "government"]', 0.8),
+  ('democratic_balance', 'government', '["providers", "payers"]', '["providers", "payers"]', 0.8),
+  ('democratic_balance', 'suppliers', '["payers"]', '["government"]', 0.8);
+
+Power Step Levels (3 choices per stakeholder)
+javascriptconst POWER_STEPS = {
+  patients: [1, 3, 7],
+  providers: [5, 7, 10],
+  payers: [6, 8, 10],
+  government: [4, 7, 10],
+  suppliers: [4, 6, 9]
+};
+```
+
+---
+
+# PART 2: Power Adjustment Logic
+
+## Core Function Requirements
+
+### `adjustPowerWithRebalancing(stakeholderId, newPowerLevel, relationships)`
+
+**Inputs:**
+- `stakeholderId`: Which stakeholder to adjust ('patients', 'providers', etc.)
+- `newPowerLevel`: New power level (from POWER_STEPS array)
+- `relationships`: Power relationship rules from database
+
+**Logic:**
+1. Calculate delta (new power - old power)
+2. If delta > 0 (gaining power):
+   - Take power from stakeholders in `gainsFrom` array
+   - Distribute loss equally across those stakeholders
+   - Apply `transferRatio` (e.g., 0.8 means only 80% transfers)
+   - Clamp to minimum power levels (from POWER_STEPS)
+3. If delta < 0 (losing power):
+   - Give power to stakeholders in `losesTo` array
+   - Distribute gain equally across those stakeholders
+   - Apply `transferRatio`
+   - Clamp to maximum power levels (from POWER_STEPS)
+4. Recalculate all stakeholder impacts using formula:
+   - If theoretical > 0: `actual = theoretical × (power / 10)`
+   - If theoretical < 0: `actual = theoretical × (1 - power / 10)`
+5. Trigger animations (500ms):
+   - Power bars width change
+   - Seesaw dots position change
+   - Impact scores update
+6. Fetch justifications for changed stakeholders (async)
+
+**Output:**
+- Updated power levels for all stakeholders
+- Updated impact scores for all stakeholders
+- Animation triggers
+
+---
+
+## UI Requirements
+
+### Three-Button Power Selection
+For each stakeholder, show 3 buttons:
+- **Low**: Minimum realistic power (POWER_STEPS[stakeholder][0])
+- **Mid**: Default/moderate power (POWER_STEPS[stakeholder][1])
+- **High**: Maximum realistic power (POWER_STEPS[stakeholder][2])
+
+**Visual states:**
+- Active button: Blue background, white text, slightly scaled up
+- Inactive buttons: Gray background, hover effect
+- Show current power level below buttons as progress bar
+
+**On click:**
+1. Update active button state
+2. Call `adjustPowerWithRebalancing()`
+3. Animate all affected stakeholders
+
+---
+
+# PART 3: AI Prompt for User-Generated Scenarios
+
+## Enhanced Scenario Generation Prompt (With Power Relationships)
+```
+Generate a healthcare policy scenario analysis with power dynamics.
+
+Scenario: "${userInput}"
+
+Provide comprehensive analysis including theoretical impacts, default power levels, 
+actual power-adjusted impacts, AND power relationship rules.
+
+REQUIRED OUTPUT:
+
+1. THEORETICAL IMPACTS (-10 to +10)
+   What would happen in ideal conditions with no stakeholder resistance
+
+2. DEFAULT POWER LEVELS (1-10)
+   Current realistic power for each stakeholder:
+   - Patients: typically 2-4 (weak unless organized)
+   - Providers: typically 6-9 (strong professional power)
+   - Payers: typically 7-9 (financial gatekeepers)
+   - Government: typically 6-10 (regulatory authority)
+   - Suppliers: typically 5-8 (varies by sector)
+
+3. ACTUAL IMPACTS (Power-adjusted)
+   Formula:
+   - Positive: actual = theoretical × (power/10)
+   - Negative: actual = theoretical × (1 - power/10)
+   
+   Include justifications explaining HOW power affected outcomes
+
+4. POWER RELATIONSHIPS (NEW - CRITICAL)
+   For EACH stakeholder, define:
+   
+   gainsFrom: Which stakeholders lose power when this stakeholder gains power?
+   - Think: Who are this stakeholder's opponents/competitors?
+   - Example: Patients gaining power typically comes at expense of providers/payers
+   
+   losesTo: Which stakeholders gain power when this stakeholder loses power?
+   - Think: Who benefits from this stakeholder's weakness?
+   - Example: Patients losing power typically benefits providers/payers
+   
+   transferRatio: How much power actually transfers (0.0 to 1.0)?
+   - 1.0 = Full zero-sum (every point gained is point lost by opponent)
+   - 0.5 = Partial transfer (some power dissipates)
+   - 0.0 = No transfer (independent)
+   
+   Rules for determining relationships:
+   - Patients vs Providers/Payers = antagonistic (1.0 transfer)
+   - Government vs Private sector = regulatory tension (0.8-1.0 transfer)
+   - Suppliers vs Payers = negotiating dynamic (0.7-0.9 transfer)
+   - Within same side = less antagonistic (0.5-0.7 transfer)
+
+5. SUB-STAKEHOLDER IMPACTS
+   Analyze all 25 sub-categories showing variance within groups
+
+6. KEY INSIGHTS
+   Highlight power dynamics, counter-intuitive findings, surprising winners/losers
+
+OUTPUT FORMAT:
+{
+  "name": "Scenario name",
+  "description": "One sentence",
+  "changeType": "policy|technology|business|payment",
+  
+  "theoreticalImpacts": {
+    "immediate": { "patients": 5, "providers": -7, ... },
+    "fiveYear": { ... },
+    "tenYear": { ... }
+  },
+  
+  "defaultPower": {
+    "patients": 3,
+    "providers": 7,
+    "payers": 8,
+    "government": 9,
+    "suppliers": 7
+  },
+  
+  "powerRelationships": {
+    "patients": {
+      "gainsFrom": ["providers", "payers"],
+      "losesTo": ["providers", "payers"],
+      "transferRatio": 0.8,
+      "reasoning": "Patients gaining power comes from organizing against providers/payers through advocacy"
+    },
+    "providers": {
+      "gainsFrom": ["patients", "payers"],
+      "losesTo": ["patients", "government"],
+      "transferRatio": 0.9,
+      "reasoning": "Provider power grows by extracting from patients/payers, checked by government regulation"
+    },
+    "payers": {
+      "gainsFrom": ["patients", "providers"],
+      "losesTo": ["patients", "government"],
+      "transferRatio": 0.8,
+      "reasoning": "Payer power comes from controlling access to both patients and providers"
+    },
+    "government": {
+      "gainsFrom": ["providers", "payers", "suppliers"],
+      "losesTo": ["providers", "payers"],
+      "transferRatio": 1.0,
+      "reasoning": "Government gains power through regulation of private sector; loses through regulatory capture"
+    },
+    "suppliers": {
+      "gainsFrom": ["payers"],
+      "losesTo": ["government", "payers"],
+      "transferRatio": 0.6,
+      "reasoning": "Supplier power varies by sector; pharma/devices checked by government regulation and payer negotiations"
+    }
+  },
+  
+  "actualImpacts": {
+    "immediate": {
+      "patients": {
+        "score": 2,
+        "power": 3,
+        "justification": "Explanation of how power affected outcome..."
+      },
+      ...
+    },
+    ...
+  },
+  
+  "subStakeholders": { ... },
+  
+  "insights": [
+    {
+      "type": "power_dynamic",
+      "description": "Key power relationship finding",
+      "significance": "high"
+    }
+  ]
+}
+
+CRITICAL: Power relationships must be scenario-specific. Consider what THIS 
+particular policy does to power dynamics. For example:
+- Drug pricing policy → pharma loses power to government
+- Hospital merger → hospitals gain power from patients/payers
+- Medicare expansion → government gains power from private payers
+
+Return ONLY valid JSON.
+```
+
+---
+
+# PART 4: Simplified User-Generated Flow
+
+## Two-Button Approach
+
+### Button 1: "Generate Scenario Analysis"
+**What it does:**
+- Calls AI with enhanced prompt (includes power relationships)
+- Returns theoretical impacts, default power, power relationships
+- Calculates initial actual impacts
+- NO justifications yet (too expensive)
+
+**User sees:**
+- Seesaw with calculated impacts
+- Power bars at default levels
+- "Loading justifications..." placeholders
+
+### Button 2: "Generate Justifications"
+**What it does:**
+- For each stakeholder at current power level
+- Makes 5 separate LLM calls (one per stakeholder)
+- Each call: 100 tokens (~$0.0015)
+- Total: ~$0.0075 per generation
+
+**When to show this button:**
+- After initial scenario generation
+- After any power adjustment
+- Only if justifications are missing/stale
+
+---
+
+# PART 5: Pre-Seeded Justification Generation
+
+## Batch Generation Script (Run Once)
+
+Create a script that:
+1. Loads each of 10 power scenarios
+2. For each stakeholder in each scenario:
+   - Generate justifications at power levels: 1, 3, 5, 7, 10
+   - For each timeframe: immediate, fiveYear, tenYear
+3. Store in `power_justifications` table
+
+**Total LLM calls:**
+- 10 scenarios × 5 stakeholders × 5 power levels × 3 timeframes = 750 calls
+- ~100 tokens each = 75,000 tokens
+- Cost: ~$1.12 (one-time)
+
+**Prompt for batch generation:**
+```
+Scenario: ${scenarioName}
+Power Scenario: ${powerScenarioName} 
+Stakeholder: ${stakeholderId}
+Power Level: ${powerLevel}/10
+Timeframe: ${timeframe}
+Theoretical Impact: ${theoreticalImpact}
+
+Generate a 2-3 sentence justification explaining how ${powerLevel}/10 power 
+affects this stakeholder's outcome in this scenario.
+
+Be specific about:
+- Lobbying tactics enabled/disabled at this power level
+- Exemptions or protections secured/lost
+- Implementation influence or enforcement changes
+- Ability to resist harm or protect benefits
+
+Return ONLY the justification text, no JSON or markdown.
+
+PART 6: Load and Display Flow
+Pre-Seeded Scenario Flow
+
+User selects power scenario (e.g., "Hospital Monopoly")
+
+Load from database: power levels, relationships
+Set all stakeholder power to defaults
+Calculate all impacts (instant math)
+Load justifications from power_justifications table (instant)
+Render seesaw with full context
+
+
+User clicks power button (e.g., Patients → High)
+
+Apply rebalancing formula
+Update power levels for affected stakeholders
+Recalculate impacts (instant)
+Load justifications from table (instant lookup)
+Animate seesaw (500ms)
+
+
+Everything is instant (no LLM calls needed)
+
+User-Generated Scenario Flow
+
+User generates new scenario
+
+Make enhanced LLM call (includes power relationships)
+Get theoretical impacts, power levels, relationships
+Calculate actual impacts (instant)
+Show seesaw WITHOUT justifications
+Show "Generate Justifications" button
+
+
+User clicks "Generate Justifications"
+
+Make 5 LLM calls (one per stakeholder)
+Show loading spinners
+Update justifications as they arrive
+Cache in memory (not DB)
+
+
+User adjusts power
+
+Rebalance using relationships
+Recalculate impacts (instant)
+Justifications become stale
+Show "Regenerate Justifications" button
+
+
+User clicks "Regenerate Justifications"
+
+Only regenerate for stakeholders whose power changed
+Cheaper than full regeneration
+
+
+
+
+PART 7: Summary of Differences
+Pre-Seeded (10 scenarios)
+
+✅ Full power curves pre-generated
+✅ All justifications pre-generated (750 total)
+✅ Instant power adjustments with instant justifications
+✅ Perfect UX - no waiting
+💰 One-time cost: ~$1.12
+
+User-Generated (unlimited scenarios)
+
+✅ Power relationships generated dynamically
+✅ Zero-sum rebalancing works same way
+⏱️ Justifications generated on-demand
+💰 Per-scenario cost: ~$0.03 initial + $0.0075 per justification refresh
+
+
+Copy this entire document to Replit and implement in phases:
+
+Database schema + seed data
+Power adjustment logic
+Pre-seeded batch generation (run once)
+Enhanced AI prompt for user-generated scenarios
+Two-button UI for user-generated flow

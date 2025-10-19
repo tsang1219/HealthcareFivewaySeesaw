@@ -1,0 +1,21 @@
+Yes, generally I think all these are good. Let's tackle my responses one by one.
+
+I like the idea of the brief tooltip badge and the visual highlights, so #1 sounds good. Yeah, #2 sounds good too. We need to have a spinner disabled state. Same with the other loadings.
+
+So recalculate justification should function the same as view subcategories, like when we click that it's just the same pop-up or generate new analysis. And actually the generate new analysis shows a nice cute little clever loading message from our file there. It should also do that during view subcategories and recalculate justifications so then it locks the user out and gives Claude the time to do the call.
+
+Scenario switching behavior should definitely reset to scenario defaults. We don't want to keep the previous power dynamics. The user can just click through it. Definitely want to queue power adjustments generally.
+
+Yeah, we might need to do some query keys and power hashing. That's a good call.
+
+So I definitely want the lazy loading generally, but the 10 preceded scenarios, I want all that loaded on our build here. And then when the user first gets into it, those 10 scenarios are automatically loaded in there without any concern. It's basically just cached for the user to just mess around.
+
+So we definitely want lazy loading for when a new scenario is generated, so that we're only loading the 5 main stakeholders and then the drill-downs below should be separate.
+
+So yeah, the sub-stakeholders data will be primarily generated once the drill-down is created for the new analysis, but the preceded ones really shouldn't run into that issue if we're just doing a whole batch precede.
+
+So hopefully the power justifications are kind of on-demand and calls API calls once it shifted. Again, like it should follow the relationship curve and formula between the power dynamics, the zero-sum power dynamics, and for error handling, yeah, just we need to go back to current logic and then with an error message here.
+
+And I don't want backward compatibility for the user scenarios right now. Let's just change them all together, and the visuals designed for the three-state toggle should be apparent in the power dynamic that I don't want to add in more visual indicators. I think the power slider should just tell where it is on the cycle, like if it can increase any more than it can increase any more. And if it's able to go up or down, the user can find that on their own.
+
+And to the recommendations, I kinda see all that working pretty good, yeah, except for task 11 which I don't think we need the clear UI for that because it's already in the power dynamic. 
