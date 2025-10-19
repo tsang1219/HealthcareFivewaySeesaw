@@ -263,8 +263,8 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-4">
-        <div className="mb-2 md:mb-4">
+      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-2">
+        <div className="mb-2 md:mb-3">
           <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
             Healthcare Five-Way Seesaw v2
           </h1>
@@ -533,24 +533,24 @@ export default function HomePage() {
           <div className="md:p-6">
             {currentScenario ? (
               <>
-                <div className="mb-1 md:mb-3">
-                  <div className="flex items-start justify-between gap-2 mb-2 md:mb-2">
+                <div className="mb-1 md:mb-2">
+                  <div className="flex items-start justify-between gap-2 mb-1 md:mb-1.5">
                     <h2
-                      className="text-lg md:text-2xl font-semibold text-foreground md:text-card-foreground"
+                      className="text-lg md:text-xl font-semibold text-foreground md:text-card-foreground"
                       data-testid="scenario-name"
                     >
                       {currentScenario.name}
                     </h2>
                     {currentScenario.confidenceLevel && (
-                      <div className="inline-block px-1.5 md:px-2 py-0.5 md:py-1 bg-muted rounded text-xs flex-shrink-0">
+                      <div className="inline-block px-1.5 md:px-2 py-0.5 bg-muted rounded text-xs flex-shrink-0">
                         <span className="font-medium"><span className="md:hidden">Conf:</span><span className="hidden md:inline">Confidence:</span></span>{" "}
                         {currentScenario.confidenceLevel}
                       </div>
                     )}
                   </div>
-                  <div className="p-2 md:p-3 bg-muted/30 rounded-md">
+                  <div className="p-2 bg-muted/30 rounded-md">
                     <p
-                      className="text-sm md:text-base text-foreground"
+                      className="text-sm text-foreground leading-snug"
                       data-testid="scenario-description"
                     >
                       {currentScenario.description}
@@ -569,10 +569,10 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[550px]">
-                  {/* SVG Chart - centered */}
+                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[450px]">
+                  {/* SVG Chart - centered with z-index to ensure lines are visible */}
                   <div
-                    className="flex justify-center"
+                    className="flex justify-center relative z-10 pointer-events-none"
                     data-testid="starburst-chart"
                   >
                     <svg
@@ -738,6 +738,7 @@ export default function HomePage() {
                   </div>
 
                   {/* Cards with absolute positioning around the SVG */}
+                  <div className="relative z-20 pointer-events-none">
                   {chartData.map((item: any, index: number) => {
                     const stakeholderId =
                       viewMode === "main"
@@ -755,9 +756,9 @@ export default function HomePage() {
 
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
-                      // Responsive values - mobile vs desktop (moved closer to SVG edges)
+                      // Responsive values - mobile vs desktop (moved closer to SVG edges, patient card raised)
                       const topBottomPos = isMobile ? '4px' : '10px';
-                      const centerBottom = isMobile ? '-50px' : '-70px';
+                      const centerBottom = isMobile ? '-30px' : '-40px';
                       const cardWidth = isMobile ? '150px' : '220px';
                       const centerWidth = isMobile ? '170px' : '240px';
                       const leftRightPos = isMobile ? '4px' : '10px';
@@ -864,7 +865,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent ${positioning.textAlign}`}
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent pointer-events-auto ${positioning.textAlign}`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
@@ -949,6 +950,7 @@ export default function HomePage() {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
                 
                 {/* Legend Button - Positioned bottom-right below cards */}
