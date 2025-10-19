@@ -575,14 +575,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[500px] md:min-h-[700px]">
+                <div className="relative max-w-6xl mx-auto" style={{ minHeight: isMobile ? '350px' : '700px' }}>
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[350px] h-[350px] md:w-[700px] md:h-[700px]"
+                      className="overflow-visible"
+                      style={{ width: isMobile ? '200px' : '700px', height: isMobile ? '200px' : '700px' }}
                       viewBox="0 0 700 700"
                       data-testid="starburst-svg"
                     >
@@ -750,18 +751,19 @@ export default function HomePage() {
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
                       // Responsive values - mobile vs desktop
-                      const topBottomPos = isMobile ? '15px' : '30px';
-                      const centerBottom = isMobile ? '-70px' : '-100px';
-                      const cardWidth = isMobile ? '170px' : '220px';
-                      const centerWidth = isMobile ? '190px' : '240px';
+                      const topBottomPos = isMobile ? '5px' : '30px';
+                      const centerBottom = isMobile ? '-45px' : '-100px';
+                      const cardWidth = isMobile ? '120px' : '220px';
+                      const centerWidth = isMobile ? '140px' : '240px';
+                      const leftRightPos = isMobile ? '5px' : '20px';
                       
                       // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
                         const positions = [
-                          { position: { top: topBottomPos, left: '20px' }, width: cardWidth, textAlign: 'text-left' },      // 0: top-left
-                          { position: { top: topBottomPos, right: '20px' }, width: cardWidth, textAlign: 'text-right' },    // 1: top-right
-                          { position: { bottom: topBottomPos, left: '20px' }, width: cardWidth, textAlign: 'text-left' },   // 2: bottom-left
-                          { position: { bottom: topBottomPos, right: '20px' }, width: cardWidth, textAlign: 'text-right' }, // 3: bottom-right
+                          { position: { top: topBottomPos, left: leftRightPos }, width: cardWidth, textAlign: 'text-left' },      // 0: top-left
+                          { position: { top: topBottomPos, right: leftRightPos }, width: cardWidth, textAlign: 'text-right' },    // 1: top-right
+                          { position: { bottom: topBottomPos, left: leftRightPos }, width: cardWidth, textAlign: 'text-left' },   // 2: bottom-left
+                          { position: { bottom: topBottomPos, right: leftRightPos }, width: cardWidth, textAlign: 'text-right' }, // 3: bottom-right
                           { position: { bottom: centerBottom, left: '50%', transform: 'translateX(-50%)' }, width: centerWidth, textAlign: 'text-center' }, // 4: bottom-center
                         ];
                         // Remap indices: 0→bottom-center, 1→bottom-left, 2→top-left, 3→top-right, 4→bottom-right
@@ -775,19 +777,19 @@ export default function HomePage() {
                       
                       if (name.includes("government") || name.includes("program")) {
                         return {
-                          position: { top: topBottomPos, right: '20px' },
+                          position: { top: topBottomPos, right: leftRightPos },
                           width: cardWidth,
                           textAlign: 'text-right'
                         };
                       } else if (name.includes("payer") || name.includes("insurer")) {
                         return {
-                          position: { top: topBottomPos, left: '20px' },
+                          position: { top: topBottomPos, left: leftRightPos },
                           width: cardWidth,
                           textAlign: 'text-left'
                         };
                       } else if (name.includes("provider") || name.includes("hospital")) {
                         return {
-                          position: { bottom: topBottomPos, left: '20px' },
+                          position: { bottom: topBottomPos, left: leftRightPos },
                           width: cardWidth,
                           textAlign: 'text-left'
                         };
@@ -800,7 +802,7 @@ export default function HomePage() {
                       } else {
                         // Suppliers or others - bottom right
                         return {
-                          position: { bottom: topBottomPos, right: '20px' },
+                          position: { bottom: topBottomPos, right: leftRightPos },
                           width: cardWidth,
                           textAlign: 'text-right'
                         };
