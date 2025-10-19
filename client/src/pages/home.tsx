@@ -1255,10 +1255,10 @@ export default function HomePage() {
                       itemIndex: number,
                       isSubView: boolean,
                     ) => {
-                      // Responsive values - mobile vs desktop with better vertical spacing on mobile
+                      // Responsive values - mobile vs desktop with increased buffer for expanded cards
                       const topPos = isMobile ? "4px" : "10px"; // Top row cards
-                      const bottomPos = isMobile ? "45px" : "10px"; // Bottom row cards - more spacing on mobile
-                      const centerBottom = isMobile ? "-65px" : "-70px"; // Patients card - lower on mobile
+                      const bottomPos = isMobile ? "70px" : "10px"; // Bottom row cards - increased from 45px for expansion buffer
+                      const centerBottom = isMobile ? "-90px" : "-70px"; // Patients card - lowered from -65px for more room
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "10px";
@@ -1503,7 +1503,7 @@ export default function HomePage() {
                         {/* Justification text - hidden on mobile unless card is expanded */}
                         {(!isMobile || expandedCards.has(stakeholderId)) && (
                           <p
-                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
+                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
                             data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {stripPowerReferences(justification)}
@@ -1596,7 +1596,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
-                <div className="h-24 relative">
+                <div className="h-40 md:h-24 relative">
                   <div className="absolute bottom-0 right-0 flex gap-2">
                     <button
                       onClick={resetPower}
