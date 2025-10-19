@@ -674,7 +674,6 @@ export default function HomePage() {
                               strokeWidth={5}
                               strokeLinecap="round"
                               opacity={0.95}
-                              filter="url(#spokeShadow)"
                               style={{ transition: 'x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease' }}
                             />
 
