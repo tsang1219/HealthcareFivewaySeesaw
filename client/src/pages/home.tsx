@@ -1113,7 +1113,12 @@ export default function HomePage() {
 
                         // Circle radius based on stakeholder power (1-10)
                         const powerScore = item.power || 5; // Default to medium power if missing
-                        const circleRadius = getDotSize(powerScore);
+                        const baseDotSize = getDotSize(powerScore);
+                        // On mobile, circles need to be larger to accommodate 80px icons
+                        // Minimum radius should be ~45 to comfortably fit 80x80 icon
+                        const circleRadius = isMobile 
+                          ? Math.max(45, baseDotSize * 2.5) 
+                          : baseDotSize;
 
                         const endX = centerX + lineLength * Math.cos(angle);
                         const endY = centerY + lineLength * Math.sin(angle);
