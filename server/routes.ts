@@ -360,6 +360,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get power relationships for a power scenario
+  app.get('/api/power-scenarios/:id/relationships', (req, res) => {
+    try {
+      const relationships = storage.loadPowerRelationships(req.params.id);
+      res.json(relationships);
+    } catch (error) {
+      res.status(404).json({ error: (error as Error).message });
+    }
+  });
+
   // Delete a scenario
   app.delete('/api/scenarios/:id', (req, res) => {
     try {

@@ -55,6 +55,14 @@ import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
 import { mainPowerConstraints, subPowerConstraints } from "../../../shared/powerConstraints";
 import {
+  cycleToNextPowerState,
+  cycleToPreviousPowerState,
+  applyPowerRebalancing,
+  type StakeholderId,
+  type PowerLevels,
+  type PowerRelationships,
+} from "../../../shared/powerModel";
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -102,6 +110,8 @@ export default function HomePage() {
   });
   const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
+  const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
+  const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<Array<{ stakeholder: string; delta: number }>>([]);
 
   // Detect mobile viewport
   useEffect(() => {
@@ -190,6 +200,30 @@ export default function HomePage() {
   useEffect(() => {
     if (currentScenario) {
       setViewMode("main");
+      
+      // Load power relationships if this is a pre-seeded scenario
+      const loadPowerRelationships = async () => {
+        if ((currentScenario as any).powerScenarioId) {
+          try {
+            const response = await fetch(`/api/power-scenarios/${(currentScenario as any).powerScenarioId}/relationships`);
+            if (response.ok) {
+              const relationships = await response.json();
+              setPowerRelationships(relationships);
+            } else {
+              console.warn('No power relationships found for this scenario');
+              setPowerRelationships(null);
+            }
+          } catch (error) {
+            console.error('Error loading power relationships:', error);
+            setPowerRelationships(null);
+          }
+        } else {
+          // User-generated scenario - relationships might be in the scenario data itself
+          setPowerRelationships(null); // TODO: Load from scenario.powerRelationships if available
+        }
+      };
+      
+      loadPowerRelationships();
       
       // Initialize currentPower from scenario defaults or constraints
       const initialPower: Record<string, number> = {};
@@ -280,24 +314,70 @@ export default function HomePage() {
   const adjustPower = (stakeholder: string, delta: number) => {
     if (!currentScenario) return;
     
-    // Determine constraints based on view mode
-    const constraints = viewMode === "main" 
-      ? mainPowerConstraints[stakeholder]
-      : (subPowerConstraints as any)[stakeholder];
-    
-    if (!constraints) return;
-    
-    const currentValue = currentPower[stakeholder] || constraints.default;
-    const newValue = Math.max(constraints.min, Math.min(constraints.max, currentValue + delta));
-    
-    if (newValue === currentValue) return; // No change
-    
-    setCurrentPower(prev => ({
-      ...prev,
-      [stakeholder]: newValue
-    }));
-    
-    recalculateImpacts(stakeholder, newValue);
+    // For main stakeholders, use 3-state cycling with zero-sum rebalancing
+    if (viewMode === "main" && ['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
+      const currentValue = currentPower[stakeholder] || 5;
+      const newValue = delta > 0 
+        ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
+        : cycleToPreviousPowerState(stakeholder as StakeholderId, currentValue);
+      
+      if (newValue === currentValue) return; // Already at max/min
+      
+      // Apply zero-sum rebalancing if we have power relationships
+      if (powerRelationships) {
+        const currentPowerLevels: PowerLevels = {
+          patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
+          providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
+          payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
+          government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
+          suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
+        };
+        
+        const { newPowerLevels, affected } = applyPowerRebalancing(
+          stakeholder as StakeholderId,
+          newValue,
+          currentPowerLevels,
+          powerRelationships
+        );
+        
+        // Update all affected power levels
+        setCurrentPower(newPowerLevels as Record<string, number>);
+        
+        // Recalculate impacts for all affected stakeholders
+        const allAffected = [stakeholder, ...affected];
+        for (const affectedStakeholder of allAffected) {
+          recalculateImpacts(affectedStakeholder, newPowerLevels[affectedStakeholder as StakeholderId]);
+        }
+        
+        // TODO: Add visual pulse/highlight for affected stakeholders
+      } else {
+        // Fallback to simple power adjustment without rebalancing
+        setCurrentPower(prev => ({
+          ...prev,
+          [stakeholder]: newValue
+        }));
+        recalculateImpacts(stakeholder, newValue);
+      }
+    } else {
+      // For sub-stakeholders, use continuous adjustment (old behavior)
+      const constraints = viewMode === "main" 
+        ? mainPowerConstraints[stakeholder]
+        : (subPowerConstraints as any)[stakeholder];
+      
+      if (!constraints) return;
+      
+      const currentValue = currentPower[stakeholder] || constraints.default;
+      const newValue = Math.max(constraints.min, Math.min(constraints.max, currentValue + delta));
+      
+      if (newValue === currentValue) return;
+      
+      setCurrentPower(prev => ({
+        ...prev,
+        [stakeholder]: newValue
+      }));
+      
+      recalculateImpacts(stakeholder, newValue);
+    }
   };
 
   const recalculateImpacts = (stakeholder: string, newPower: number) => {

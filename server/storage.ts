@@ -16,7 +16,9 @@ db.exec(`
     theoretical_impacts TEXT,
     default_power TEXT,
     trade_off_matrix TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    power_scenario_id TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id)
   );
   
   CREATE TABLE IF NOT EXISTS main_impacts (
@@ -221,6 +223,7 @@ export interface IStorage {
   loadScenario(scenarioId: string): any;
   saveScenario(scenario: any): void;
   deleteScenario(scenarioId: string): void;
+  loadPowerRelationships(powerScenarioId: string): any;
 }
 
 export class MemStorage implements IStorage {
@@ -368,6 +371,28 @@ export class MemStorage implements IStorage {
 
   deleteScenario(scenarioId: string) {
     db.prepare('DELETE FROM scenarios WHERE id = ?').run(scenarioId);
+  }
+
+  loadPowerRelationships(powerScenarioId: string) {
+    const relationships = db.prepare(
+      'SELECT stakeholder_id, gains_from, loses_to, transfer_ratio FROM power_relationships WHERE power_scenario_id = ?'
+    ).all(powerScenarioId) as any[];
+
+    if (relationships.length === 0) {
+      throw new Error(`No power relationships found for power scenario ${powerScenarioId}`);
+    }
+
+    // Convert to object format expected by frontend
+    const result: any = {};
+    relationships.forEach(row => {
+      result[row.stakeholder_id] = {
+        gainsFrom: JSON.parse(row.gains_from),
+        losesTo: JSON.parse(row.loses_to),
+        transferRatio: row.transfer_ratio,
+      };
+    });
+
+    return result;
   }
 }
 
