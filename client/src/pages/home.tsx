@@ -273,9 +273,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-1 md:gap-4">
+        <div className="flex flex-col gap-1 md:gap-2">
           {/* Generate New Analysis - Updated Layout */}
-          <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:px-6 md:pt-6">
+          <div className="md:px-6 md:pt-4">
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
@@ -486,9 +486,9 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:px-4 md:pt-4 md:pb-1.5">
-              <div className="flex gap-2 md:gap-4">
-                <div className="w-[65%] md:w-auto md:max-w-md">
+            <div className="md:px-4 md:pt-3 md:pb-1">
+              <div className="flex gap-2 md:gap-6">
+                <div className="w-[65%] md:flex-1">
                   <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -520,7 +520,7 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div className="w-[35%] md:w-auto min-w-0">
+                  <div className="w-[35%] md:flex-none min-w-0">
                     <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                       Time Horizon
                     </label>
@@ -578,9 +578,6 @@ export default function HomePage() {
                     </p>
                   </div>
                 </div>
-                
-                {/* Divider between controls and visualization */}
-                <div className="border-t border-border/40 mb-4 md:mb-6"></div>
 
                 {viewMode !== "main" && (
                   <button
@@ -913,7 +910,7 @@ export default function HomePage() {
                             style={{ backgroundColor: getScoreGradientColor(item.score) }}
                             data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
-                            {item.score > 0 ? '+' : ''}{item.score}
+                            {getImpactLabel(item.score)}
                           </span>
                           {positioning.textAlign === 'text-right' && (
                             <Tooltip>
@@ -933,21 +930,6 @@ export default function HomePage() {
                               </TooltipContent>
                             </Tooltip>
                           )}
-                        </div>
-                        
-                        {/* Power Bar */}
-                        <div className="mb-0.5 md:mb-1">
-                          <div className="flex items-center gap-1">
-                            <div className="flex-1 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                              <div 
-                                className="h-full bg-amber-500 rounded-full transition-all duration-300"
-                                style={{ width: `${(item.power / 10) * 100}%` }}
-                              />
-                            </div>
-                            <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
-                              P{item.power}
-                            </span>
-                          </div>
                         </div>
                         
                         <p 
@@ -1059,8 +1041,8 @@ export default function HomePage() {
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
-                    <div className="mt-4 md:mt-8 border-t md:border-card-border pt-3 md:pt-6">
-                      <h3 className="text-base md:text-lg font-semibold mb-2 md:mb-4 text-foreground md:text-card-foreground">
+                    <div className="mt-4 md:mt-6 border-t md:border-card-border pt-3 md:pt-4">
+                      <h3 className="text-base md:text-lg font-semibold mb-2 md:mb-3 text-foreground md:text-card-foreground">
                         Key Insights
                       </h3>
                       <div className="space-y-2 md:space-y-3">
@@ -1071,8 +1053,8 @@ export default function HomePage() {
                               className="p-2 md:p-4 bg-muted rounded-lg"
                               data-testid={`insight-${i}`}
                             >
-                              <div className="flex flex-col md:flex-row md:items-start gap-1 md:gap-3">
-                                <span className="text-[10px] md:text-xs font-semibold uppercase text-muted-foreground md:mt-1">
+                              <div className="flex flex-col gap-1">
+                                <span className="text-[10px] md:text-xs font-semibold uppercase text-muted-foreground">
                                   {insight.type.replace("_", " ")}
                                 </span>
                                 <div className="flex-1">

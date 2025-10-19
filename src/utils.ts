@@ -39,13 +39,13 @@ export function getScoreGradientColor(score: number): string {
 }
 
 export function getImpactLabel(score: number): string {
-  if (score >= 7) return 'Major Win';
-  if (score >= 4) return 'Win';
-  if (score >= 1) return 'Small Win';
-  if (score >= -3) return 'Neutral';
-  if (score >= -6) return 'Small Loss';
-  if (score >= -9) return 'Loss';
-  return 'Major Loss';
+  if (score >= 7) return 'big win';
+  if (score >= 4) return 'win';
+  if (score >= 1) return 'minor win';
+  if (score >= -3) return 'neutral';
+  if (score >= -6) return 'minor loss';
+  if (score >= -9) return 'loss';
+  return 'big loss';
 }
 
 // Power score sanitization and utility functions
