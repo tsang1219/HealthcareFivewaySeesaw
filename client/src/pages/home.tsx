@@ -115,6 +115,12 @@ export default function HomePage() {
   const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<Array<{ stakeholder: string; delta: number }>>([]);
   const [affectedStakeholders, setAffectedStakeholders] = useState<Set<string>>(new Set());
   const [isGenerating, setIsGenerating] = useState(false);
+  const [powerChangeTooltip, setPowerChangeTooltip] = useState<{
+    x: number;
+    y: number;
+    change: string;
+    visible: boolean;
+  } | null>(null);
 
   // Detect mobile viewport
   useEffect(() => {
@@ -389,8 +395,26 @@ export default function HomePage() {
     }
   };
 
-  const adjustPower = (stakeholder: string, delta: number) => {
+  const adjustPower = (stakeholder: string, delta: number, event?: React.MouseEvent) => {
     if (!currentScenario) return;
+    
+    // Show tooltip near click position
+    if (event) {
+      const change = delta > 0 ? '+1' : '-1';
+      setPowerChangeTooltip({
+        x: event.clientX,
+        y: event.clientY,
+        change: `${change} power`,
+        visible: true,
+      });
+      
+      // Fade out after 500ms
+      setTimeout(() => {
+        setPowerChangeTooltip(prev => prev ? { ...prev, visible: false } : null);
+        // Remove completely after animation
+        setTimeout(() => setPowerChangeTooltip(null), 500);
+      }, 500);
+    }
     
     // For main stakeholders, use 3-state cycling with zero-sum rebalancing
     if (viewMode === "main" && ['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
@@ -1462,34 +1486,47 @@ export default function HomePage() {
                           const atMax = power >= constraints.max;
                           
                           return (
-                            <div className="mt-1.5 md:mt-2 flex items-center gap-1">
-                              <button
-                                onClick={() => adjustPower(stakeholderId, -1)}
-                                disabled={atMin}
-                                className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 ${atMin ? 'opacity-30 cursor-not-allowed' : ''}`}
-                                data-testid={`button-power-minus-${stakeholderId}`}
-                                aria-label="Decrease power"
-                              >
-                                <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
-                              </button>
-                              
-                              <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
-                                <div 
-                                  className="h-full bg-purple-600 transition-all duration-500"
-                                  style={{ width: `${percentage}%` }}
-                                  data-testid={`power-bar-${stakeholderId}`}
-                                />
+                            <div className="mt-1.5 md:mt-2">
+                              {/* Power value and range label */}
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-[10px] md:text-xs font-medium text-muted-foreground">
+                                  Power: {power}
+                                </span>
+                                <span className="text-[9px] md:text-[10px] text-muted-foreground">
+                                  ({constraints.min}-{constraints.max})
+                                </span>
                               </div>
                               
-                              <button
-                                onClick={() => adjustPower(stakeholderId, 1)}
-                                disabled={atMax}
-                                className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 ${atMax ? 'opacity-30 cursor-not-allowed' : ''}`}
-                                data-testid={`button-power-plus-${stakeholderId}`}
-                                aria-label="Increase power"
-                              >
-                                <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" />
-                              </button>
+                              {/* Power controls */}
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={(e) => adjustPower(stakeholderId, -1, e)}
+                                  disabled={atMin}
+                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMin ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                  data-testid={`button-power-minus-${stakeholderId}`}
+                                  aria-label="Decrease power"
+                                >
+                                  <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                                </button>
+                                
+                                <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
+                                  <div 
+                                    className="h-full bg-purple-600 transition-all duration-500"
+                                    style={{ width: `${percentage}%` }}
+                                    data-testid={`power-bar-${stakeholderId}`}
+                                  />
+                                </div>
+                                
+                                <button
+                                  onClick={(e) => adjustPower(stakeholderId, 1, e)}
+                                  disabled={atMax}
+                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMax ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                  data-testid={`button-power-plus-${stakeholderId}`}
+                                  aria-label="Increase power"
+                                >
+                                  <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                                </button>
+                              </div>
                             </div>
                           );
                         })()}
@@ -1747,7 +1784,7 @@ export default function HomePage() {
 
       {/* Loading Modal - shows during generation or sub-stakeholder loading */}
       <Dialog
-        open={generateMutation.isPending || !!loadingSubStakeholder}
+        open={generateMutation.isPending || !!loadingSubStakeholder || isGenerating}
         onOpenChange={() => {}}
       >
         <DialogContent className="sm:max-w-md">
@@ -1755,6 +1792,8 @@ export default function HomePage() {
             <DialogTitle className="text-center">
               {loadingSubStakeholder
                 ? "Loading Sub-Categories"
+                : isGenerating && !generateMutation.isPending
+                ? "Processing..."
                 : "Generating Analysis"}
             </DialogTitle>
           </DialogHeader>
@@ -1766,7 +1805,7 @@ export default function HomePage() {
             >
               "{loadingQuote}"
             </p>
-            {generateMutation.isPending && (
+            {(generateMutation.isPending || isGenerating) && (
               <>
                 <div className="w-full bg-secondary rounded-full h-2.5 mb-2">
                   <div
@@ -1788,6 +1827,22 @@ export default function HomePage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Power Change Tooltip - appears near click with fade animation */}
+      {powerChangeTooltip && (
+        <div
+          className={`fixed z-50 px-2 py-1 bg-purple-600 text-white text-xs font-medium rounded shadow-lg pointer-events-none transition-opacity duration-500 ${
+            powerChangeTooltip.visible ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{
+            left: powerChangeTooltip.x + 10,
+            top: powerChangeTooltip.y - 25,
+          }}
+          data-testid="power-change-tooltip"
+        >
+          {powerChangeTooltip.change}
+        </div>
+      )}
     </div>
   );
 }
