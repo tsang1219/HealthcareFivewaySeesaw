@@ -1,11 +1,11 @@
-# Healthcare Radar - Policy Impact Analyzer
+# Healthcare Five-Way Seesaw v2 - Policy Impact Analyzer
 
 ## Overview
-Healthcare Radar is an AI-powered policy analysis tool designed to evaluate the multi-timeframe impact of healthcare changes on various stakeholders (patients, providers, payers, government, suppliers) using the "Health as Other People" framework. It allows users to input policy scenarios and visualize their impact through a custom SVG starburst chart, where spoke length represents impact magnitude and color indicates positive/negative impact. The application leverages Claude AI for scenario generation and includes pre-seeded example scenarios.
+Healthcare Five-Way Seesaw v2 is an AI-powered policy analysis tool designed to evaluate the multi-timeframe impact of healthcare changes on various stakeholders (patients, providers, payers, government, suppliers) using the "Health as Other People" framework. The branding emphasizes "weighing the tradeoffs on the seesaw" to highlight the balancing act between stakeholder interests. Users input policy scenarios and visualize their impact through a custom SVG starburst chart, where spoke length represents impact magnitude and color indicates positive/negative impact. The application leverages Claude AI for scenario generation and includes pre-seeded example scenarios.
 
-The form uses progressive disclosure with a responsive input/button split: 60/40 on mobile (375px viewport), 80/20 on desktop. Advanced fields (Change Type and Change Drivers) appear when the user focuses on the input. A collapse button allows condensing the form back to minimal view.
+The form uses progressive disclosure with a responsive input/button split: 60/40 on mobile, 80/15 on desktop (Generate button narrowed from 20%). Advanced fields (Change Type and Change Drivers) appear when the user focuses on the input. A collapse button allows condensing the form back to minimal view. The "Show examples" link has been repositioned below the input/button row, appearing next to the character counter.
 
-The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (65/35 split on same line for mobile, separate columns on desktop), then the visualization chart section.
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (65/35 split on same line for mobile, max-w-md constrained on desktop to prevent overlap), then the visualization chart section. The scenario description now appears in a subtle card (bg-muted/30 with border) to emphasize its importance, separated from the visualization by a horizontal divider.
 
 **Mobile Optimization (October 2025)**: The application uses Tailwind CSS responsive utilities (md: prefix for ≥768px breakpoints) for immediate mobile layout application without JavaScript delays. Key optimizations include:
 - **Aggressive space reduction**: 4px section gaps (gap-1) vs 16px desktop (gap-4), 12px page padding (p-3) vs 32px desktop (px-8 py-6)
@@ -18,7 +18,7 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 - **Key Insights**: Vertical stack layout on mobile (flex-col) with text-[10px] labels vs horizontal desktop
 - **Confidence badge**: "Conf:" on mobile vs "Confidence:" on desktop using show/hide spans
 
-The starburst features smooth 0.5-second CSS transitions when switching scenarios. Color gradient: red (#DC2626) negative, gray (#6B7280) neutral, dark green (#047857) positive. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.).
+The starburst features smooth 0.5-second CSS transitions when switching scenarios. Color gradient: red (#DC2626) negative, gray (#6B7280) neutral, dark green (#047857) positive. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.). A Legend button (bottom-right, below stakeholder cards) opens a dialog explaining dot size (stakeholder power), color gradients (impact direction), and spoke length (impact magnitude).
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
