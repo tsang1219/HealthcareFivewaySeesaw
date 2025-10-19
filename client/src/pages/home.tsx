@@ -40,6 +40,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import {
   formatChartData,
@@ -112,6 +113,7 @@ export default function HomePage() {
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
   const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
   const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<Array<{ stakeholder: string; delta: number }>>([]);
+  const [affectedStakeholders, setAffectedStakeholders] = useState<Set<string>>(new Set());
 
   // Detect mobile viewport
   useEffect(() => {
@@ -182,12 +184,51 @@ export default function HomePage() {
       queryClient.invalidateQueries({
         queryKey: ["/api/scenarios", variables.scenarioId],
       });
-      setLoadingSubStakeholder(null);
       // Switch to the sub-stakeholder view
       setViewMode(variables.stakeholder);
+      setLoadingProgress(100);
     },
-    onError: () => {
-      setLoadingSubStakeholder(null);
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to generate sub-stakeholders. Please try again.",
+      });
+    },
+  });
+
+  const recalculateJustificationsMutation = useMutation({
+    mutationFn: async ({
+      scenarioId,
+      currentPowerLevels,
+    }: {
+      scenarioId: string;
+      currentPowerLevels: PowerLevels;
+    }) => {
+      const response = await apiRequest(
+        "POST",
+        `/api/scenarios/${scenarioId}/recalculate-justifications`,
+        { currentPowerLevels },
+      );
+      return response.json();
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/scenarios", variables.scenarioId],
+      });
+      setLoadingProgress(100);
+      toast({
+        title: "Justifications Updated",
+        description: "All stakeholder justifications have been regenerated based on current power levels.",
+      });
+    },
+    onError: (error: any) => {
+      setLoadingProgress(0);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to recalculate justifications. Please try again.",
+      });
     },
   });
 
@@ -302,12 +343,61 @@ export default function HomePage() {
       // Sub-stakeholders already exist, just switch view
       setViewMode(stakeholder);
     } else {
-      // Need to generate sub-stakeholders
-      setLoadingSubStakeholder(stakeholder);
-      generateSubStakeholdersMutation.mutate({
-        scenarioId: currentScenario.id,
-        stakeholder,
-      });
+      // Need to generate sub-stakeholders - show full-screen loading modal
+      setIsGenerating(true);
+      setLoadingProgress(10);
+      
+      // Random snarky quote for sub-category generation
+      const quotes = [
+        `Diving deep into ${stakeholder.toLowerCase()} politics...`,
+        `Unpacking the ${stakeholder.toLowerCase()} power struggle...`,
+        `Consulting Claude about ${stakeholder.toLowerCase()} infighting...`,
+        `Revealing the hidden ${stakeholder.toLowerCase()} factions...`,
+        `Claude is analyzing the ${stakeholder.toLowerCase()} civil war...`,
+        `Breaking down ${stakeholder.toLowerCase()} into bite-sized pieces...`,
+        `Finding out who really runs the ${stakeholder.toLowerCase()} show...`,
+        `Exposing the ${stakeholder.toLowerCase()} power players...`,
+      ];
+      setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+      
+      // Start progress animation
+      const progressInterval = setInterval(() => {
+        setLoadingProgress(prev => {
+          if (prev >= 90) return prev;
+          return prev + Math.random() * 10;
+        });
+      }, 500);
+      
+      // Store interval ID in component scope so we can clear it
+      (window as any).drillDownInterval = progressInterval;
+      
+      generateSubStakeholdersMutation.mutate(
+        {
+          scenarioId: currentScenario.id,
+          stakeholder,
+        },
+        {
+          onSuccess: () => {
+            // Clear interval and loading state on success
+            if ((window as any).drillDownInterval) {
+              clearInterval((window as any).drillDownInterval);
+              delete (window as any).drillDownInterval;
+            }
+            setIsGenerating(false);
+            setLoadingProgress(100);
+            setTimeout(() => setLoadingProgress(0), 500);
+          },
+          onError: () => {
+            // Clear interval and loading state on error
+            if ((window as any).drillDownInterval) {
+              clearInterval((window as any).drillDownInterval);
+              delete (window as any).drillDownInterval;
+            }
+            setIsGenerating(false);
+            setLoadingProgress(0);
+          },
+        }
+      );
     }
   };
 
@@ -349,7 +439,11 @@ export default function HomePage() {
           recalculateImpacts(affectedStakeholder, newPowerLevels[affectedStakeholder as StakeholderId]);
         }
         
-        // TODO: Add visual pulse/highlight for affected stakeholders
+        // Add visual pulse/highlight for affected stakeholders (excluding the one manually adjusted)
+        if (affected.length > 0) {
+          setAffectedStakeholders(new Set(affected));
+          setTimeout(() => setAffectedStakeholders(new Set()), 1500); // Clear after animation
+        }
       } else {
         // Fallback to simple power adjustment without rebalancing
         setCurrentPower(prev => ({
@@ -492,6 +586,55 @@ export default function HomePage() {
     }
     
     setAdjustedImpacts(newAdjustedScenario);
+  };
+
+  const handleRecalculateJustifications = () => {
+    if (!currentScenario || !currentScenarioId) return;
+    
+    // Get current power levels
+    const currentPowerLevels: PowerLevels = {
+      patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
+      providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
+      payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
+      government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
+      suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
+    };
+    
+    // Show loading modal with snarky quotes
+    setIsGenerating(true);
+    setLoadingProgress(10);
+    
+    // Start progress animation
+    const progressInterval = setInterval(() => {
+      setLoadingProgress(prev => {
+        if (prev >= 90) return prev;
+        return prev + Math.random() * 10;
+      });
+    }, 500);
+    
+    // Random snarky quote
+    const quotes = [
+      "Consulting the oracle of stakeholder dynamics...",
+      "Recalibrating the seesaw with your new power settings...",
+      "Teaching Claude about your power-hungry adjustments...",
+      "Rewriting history with your alternate power universe...",
+      "Asking Claude to justify your questionable power moves...",
+      "Summoning fresh justifications from the AI realm...",
+      "Calculating who wins and loses with your new power balance...",
+      "Claude is reconsidering everything you just changed...",
+    ];
+    setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+    
+    recalculateJustificationsMutation.mutate(
+      { scenarioId: currentScenarioId, currentPowerLevels },
+      {
+        onSettled: () => {
+          clearInterval(progressInterval);
+          setIsGenerating(false);
+          setLoadingProgress(0);
+        },
+      }
+    );
   };
 
   const resetPower = () => {
@@ -1215,7 +1358,11 @@ export default function HomePage() {
                     return (
                       <div
                         key={`${item.stakeholder}-${item.score}-${item.power}`}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign}`}
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign} ${
+                          affectedStakeholders.has(stakeholderId) 
+                            ? 'animate-pulse ring-2 ring-purple-400 dark:ring-purple-600' 
+                            : ''
+                        }`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
@@ -1338,18 +1485,10 @@ export default function HomePage() {
                         {viewMode === "main" && (
                           <button
                             onClick={() => handleDrillDown(stakeholderId)}
-                            disabled={loadingSubStakeholder === stakeholderId}
-                            className="mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                            className="mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1"
                             data-testid={`button-drill-down-${stakeholderId}`}
                           >
-                            {loadingSubStakeholder === stakeholderId ? (
-                              <>
-                                <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                                <span className="text-xs">Analyzing...</span>
-                              </>
-                            ) : (
-                              "View sub-categories →"
-                            )}
+                            View sub-categories →
                           </button>
                         )}
                       </div>
@@ -1367,6 +1506,15 @@ export default function HomePage() {
                     >
                       <RotateCcw className="w-3.5 h-3.5 md:w-4 md:h-4" />
                       Reset Power
+                    </button>
+                    <button
+                      onClick={handleRecalculateJustifications}
+                      disabled={!currentScenario || recalculateJustificationsMutation.isPending}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white rounded-md border border-purple-700 shadow-sm text-xs md:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                      data-testid="button-recalculate-justifications"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      Recalculate Justifications
                     </button>
                     <Dialog>
                       <DialogTrigger asChild>

@@ -641,6 +641,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/scenarios/:id/recalculate-justifications', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { currentPowerLevels } = req.body;
+      
+      const apiKey = process.env.ANTHROPIC_API_KEY;
+      if (!apiKey) {
+        console.error('ANTHROPIC_API_KEY is not set');
+        res.status(500).json({ error: 'API key not configured' });
+        return;
+      }
+
+      const scenario = storage.loadScenario(id);
+      if (!scenario) {
+        res.status(404).json({ error: 'Scenario not found' });
+        return;
+      }
+
+      // Build prompt for regenerating justifications based on current power levels
+      const prompt = `You are a healthcare policy analyst. A user has adjusted the power levels of different stakeholders in the following scenario, and we need to regenerate the justifications to reflect the new power dynamics.
+
+SCENARIO:
+Name: ${scenario.name}
+Description: ${scenario.description}
+
+CURRENT POWER LEVELS (adjusted by user):
+- Patients: ${currentPowerLevels.patients}/10
+- Providers: ${currentPowerLevels.providers}/10
+- Payers: ${currentPowerLevels.payers}/10
+- Government: ${currentPowerLevels.government}/10
+- Suppliers: ${currentPowerLevels.suppliers}/10
+
+ORIGINAL IMPACTS (before power adjustment):
+${JSON.stringify(scenario.theoreticalImpacts || scenario.impacts, null, 2)}
+
+TASK:
+Generate updated justifications for each stakeholder across three timeframes (immediate, fiveYear, tenYear) that explain:
+1. How the current power level affects their ability to capture benefits or avoid harms
+2. The specific mechanisms through which power translates to outcomes
+3. Real-world examples of how power dynamics play out in healthcare policy
+
+Return ONLY a JSON object with this structure:
+{
+  "immediate": {
+    "patients": "justification text...",
+    "providers": "justification text...",
+    "payers": "justification text...",
+    "government": "justification text...",
+    "suppliers": "justification text..."
+  },
+  "fiveYear": { ...same structure... },
+  "tenYear": { ...same structure... }
+}`;
+
+      console.log(`Recalculating justifications for scenario ${id}...`);
+      
+      const response = await fetch(CLAUDE_API_URL, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01"
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 4000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Anthropic API Error:', errorText);
+        res.status(503).json({ error: 'AI service error. Please try again later.' });
+        return;
+      }
+      
+      const data = await response.json();
+      let responseText = data.content[0].text;
+      
+      // Strip markdown code blocks
+      responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      
+      let parsedJustifications;
+      try {
+        parsedJustifications = JSON.parse(responseText);
+      } catch (parseError: any) {
+        console.error('JSON Parse Error:', parseError.message);
+        res.status(500).json({ error: 'Failed to parse AI response. Please try again.' });
+        return;
+      }
+      
+      // Update scenario with new justifications
+      scenario.justifications = parsedJustifications;
+      storage.saveScenario(scenario);
+      
+      console.log(`Successfully recalculated justifications for scenario ${id}`);
+      res.json(parsedJustifications);
+    } catch (error) {
+      console.error('Recalculate justifications error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
