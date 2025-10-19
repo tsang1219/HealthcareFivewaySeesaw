@@ -257,11 +257,10 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-6">
         <div className="mb-4 md:mb-8">
           <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
-            Healthcare Radar
+            Healthcare Five-Way Seesaw v2
           </h1>
           <p className="text-sm md:text-base text-muted-foreground">
-            Analyze policy changes across the healthcare ecosystem using
-            AI-powered stakeholder impact assessment
+            Weighing the Tradeoffs on the Seesaw
           </p>
         </div>
 
@@ -286,26 +285,7 @@ export default function HomePage() {
               <div>
                 <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                   Describe a healthcare scenario change (50-500 characters)
-                  <button
-                    onClick={() => setShowExamples(!showExamples)}
-                    className="ml-2 text-xs text-primary hover:underline"
-                    data-testid="button-toggle-examples"
-                  >
-                    {showExamples ? "Hide" : "Show"} examples
-                  </button>
                 </label>
-                {showExamples && (
-                  <div className="mb-2 p-3 bg-muted rounded-md text-xs">
-                    <div className="font-medium mb-1 text-muted-foreground">
-                      Example scenarios:
-                    </div>
-                    {exampleScenarios.map((ex, i) => (
-                      <div key={i} className="mb-1 text-muted-foreground">
-                        • {ex}
-                      </div>
-                    ))}
-                  </div>
-                )}
                 <div>
                   <div className="flex gap-2 items-start">
                     <input
@@ -326,7 +306,7 @@ export default function HomePage() {
                     <button
                       onClick={handleGenerate}
                       disabled={generateMutation.isPending}
-                      className="bg-primary text-primary-foreground px-2 md:px-4 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[20%]"
+                      className="bg-primary text-primary-foreground px-2 md:px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[15%]"
                       data-testid="button-generate"
                     >
                       {generateMutation.isPending ? (
@@ -341,12 +321,33 @@ export default function HomePage() {
                       )}
                     </button>
                   </div>
-                  <p
-                    className="text-xs text-muted-foreground mt-1 w-[60%] md:w-[80%]"
-                    data-testid="text-char-count"
-                  >
-                    {formData.description.length}/500
-                  </p>
+                  <div className="flex items-center justify-between w-[60%] md:w-[80%] mt-1">
+                    <p
+                      className="text-xs text-muted-foreground"
+                      data-testid="text-char-count"
+                    >
+                      {formData.description.length}/500
+                    </p>
+                    <button
+                      onClick={() => setShowExamples(!showExamples)}
+                      className="text-xs text-primary hover:underline"
+                      data-testid="button-toggle-examples"
+                    >
+                      {showExamples ? "Hide" : "Show"} examples
+                    </button>
+                  </div>
+                  {showExamples && (
+                    <div className="mt-2 p-3 bg-muted rounded-md text-xs w-[60%] md:w-[80%]">
+                      <div className="font-medium mb-1 text-muted-foreground">
+                        Example scenarios:
+                      </div>
+                      {exampleScenarios.map((ex, i) => (
+                        <div key={i} className="mb-1 text-muted-foreground">
+                          • {ex}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
