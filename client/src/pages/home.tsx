@@ -585,8 +585,8 @@ export default function HomePage() {
                         <filter id="iconShadow" x="-50%" y="-50%" width="200%" height="200%">
                           <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
                         </filter>
-                        <filter id="spokeShadow" x="-50%" y="-50%" width="200%" height="200%">
-                          <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.2"/>
+                        <filter id="spokeShadow" x="-100%" y="-100%" width="300%" height="300%">
+                          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodOpacity="0.15"/>
                         </filter>
                       </defs>
                       {chartData.map((item: any, index: number) => {
@@ -671,8 +671,9 @@ export default function HomePage() {
                               x2={endX}
                               y2={endY}
                               stroke={color}
-                              strokeWidth={4}
+                              strokeWidth={5}
                               strokeLinecap="round"
+                              opacity={0.95}
                               filter="url(#spokeShadow)"
                               style={{ transition: 'x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease' }}
                             />
