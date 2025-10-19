@@ -818,36 +818,36 @@ export default function HomePage() {
                     // Icon mapping for sub-stakeholders
                     const getSubStakeholderIcon = (stakeholder: string) => {
                       const iconMap: Record<string, any> = {
-                        // Patients sub-stakeholders
+                        // Patients sub-stakeholders (Coverage Model Focus)
                         'Commercial': Briefcase,
-                        'Medicare': Heart,
-                        'Medicaid': UserCheck,
+                        'Medicare': Users,
+                        'Medicaid': Heart,
+                        'Individual': UserCheck,
                         'Uninsured': UserX,
-                        'Advocacy': Megaphone,
-                        // Providers sub-stakeholders
+                        // Providers sub-stakeholders (Economic/Organizational Model Focus)
                         'Hospitals': Hospital,
                         'Physicians': Stethoscope,
                         'Behavioral': Brain,
                         'Post-Acute': Bed,
                         'Ambulatory': Activity,
-                        // Payers sub-stakeholders
+                        // Payers sub-stakeholders (Risk-Bearing Model Focus)
                         'Insurers': Shield,
-                        'Employers': Building,
+                        'Employers': Building2,
                         'PBMs': Pill,
-                        'Gov Programs': BadgeDollarSign,
-                        'Brokers': Handshake,
-                        // Government sub-stakeholders
-                        'Program Admin': FileText,
+                        'Medicare Adv': Users,
+                        'Medicaid MCO': Heart,
+                        // Government sub-stakeholders (Political Entity + Function Focus)
+                        'Federal Exec': Building,
+                        'Congress': Landmark,
+                        'State Gov': MapPin,
                         'Regulatory': Scale,
                         'Public Health': HeartPulse,
-                        'Policy': BookOpen,
-                        'State/Local': MapPin,
-                        // Suppliers sub-stakeholders
+                        // Suppliers sub-stakeholders (Product/Service Type Focus)
                         'Pharma': Tablets,
-                        'Devices': Syringe,
+                        'Devices': Wrench,
                         'Health IT': Laptop,
                         'Digital': Smartphone,
-                        'Services': Wrench,
+                        'Services': Briefcase,
                       };
                       return iconMap[stakeholder] || Package;
                     };
