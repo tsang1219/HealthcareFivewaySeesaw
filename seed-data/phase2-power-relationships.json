@@ -1,0 +1,698 @@
+[
+  {
+    "scenarioId": "ps_001",
+    "scenarioName": "Current State (2025 Baseline)",
+    "powerScenarioId": "ps_001",
+    "powerJustifications": {
+      "patients": "Patients have limited power (3/10) due to fragmented individual decision-making, high information asymmetries with medical professionals, limited ability to negotiate prices or treatment options, weak collective bargaining except through rare patient advocacy groups, and dependency on insurance coverage decisions. Emergency situations further reduce their negotiating position.",
+      "providers": "Providers maintain significant power (7/10) through professional licensing monopolies, specialized medical knowledge creating information asymmetries, ability to influence treatment decisions and referral patterns, strong professional associations for lobbying, and geographic market concentration in many areas. However, they face constraints from payers and increasing government regulation.",
+      "payers": "Payers wield substantial power (8/10) through control over coverage decisions and reimbursement rates, large market share allowing negotiating leverage with providers, ability to design benefit structures that influence patient behavior, significant lobbying resources, and data analytics capabilities for utilization management. Employer-sponsored insurance creates additional patient dependency.",
+      "government": "Government holds the highest power (9/10) as the ultimate regulatory authority setting rules for all stakeholders, controlling Medicare/Medicaid reimbursement rates affecting market pricing, having taxation and subsidy powers, ability to grant or revoke licenses and approvals, and capacity to restructure entire market segments through legislation like the ACA.",
+      "suppliers": "Suppliers have considerable power (7/10) through patent protections creating temporary monopolies, high barriers to entry due to R&D costs and regulatory approval processes, specialized manufacturing capabilities, ability to influence prescribing through marketing to providers, and consolidation creating oligopolistic market structures in many therapeutic areas."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "providers",
+          "payers"
+        ],
+        "transferRatio": 0.8
+      },
+      "providers": {
+        "gainsFrom": [
+          "patients",
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "patients",
+          "payers",
+          "government"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "patients",
+          "providers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients",
+          "providers",
+          "government"
+        ],
+        "transferRatio": 0.8
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "payers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "providers",
+          "payers"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "government",
+          "payers"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_002",
+    "scenarioName": "Post-Merger Wave (Regional Monopolies)",
+    "powerScenarioId": "ps_002",
+    "powerJustifications": {
+      "patients": "Patients have minimal power (1/10) as regional monopolies eliminate choice and competition. With only 3 health systems per metro, patients cannot credibly threaten to switch providers. Information asymmetries remain severe, and collective action is fragmented across diverse patient populations. Price transparency requirements are weak, and patients face high switching costs due to network restrictions and care continuity needs.",
+      "providers": "Providers achieve maximum power (10/10) through extreme market concentration. Three-system regional monopolies enable coordinated pricing, reduced competition for specialists, and strong negotiating leverage over all other stakeholders. They can credibly threaten service reduction, have captured many regulatory processes through lobbying, and benefit from high barriers to entry that prevent new competition.",
+      "payers": "Payers maintain moderate power (5/10) as they face oligopolistic provider markets but retain some leverage through their own consolidation and coverage decisions. They can still negotiate with the 3 systems against each other, but their bargaining position is significantly weakened compared to competitive markets. Government payers (Medicare/Medicaid) provide some countervailing power through rate-setting authority.",
+      "government": "Government power remains limited (4/10) despite growing market concentration concerns. Antitrust enforcement has been historically weak in healthcare, and provider lobbying influence is strong at federal and state levels. However, government retains regulatory authority over licensing, quality standards, and payment rates for public programs, preventing complete powerlessness.",
+      "suppliers": "Suppliers maintain neutral power (5/10) as they benefit from reduced negotiating counterparts (fewer health systems to sell to) but face more sophisticated, consolidated buyers. Large suppliers can leverage their own market power, while smaller suppliers become more dependent on the dominant health systems' purchasing decisions."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "providers",
+          "payers"
+        ],
+        "transferRatio": 0.9
+      },
+      "providers": {
+        "gainsFrom": [
+          "patients",
+          "payers",
+          "government",
+          "suppliers"
+        ],
+        "losesTo": [
+          "government",
+          "payers"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "patients",
+          "suppliers"
+        ],
+        "losesTo": [
+          "providers",
+          "government"
+        ],
+        "transferRatio": 0.7
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "providers",
+          "suppliers"
+        ],
+        "transferRatio": 0.6
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "providers",
+          "payers"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_003",
+    "scenarioName": "Medicare Negotiation Expansion",
+    "powerScenarioId": "ps_003",
+    "powerJustifications": {
+      "patients": "Patients have limited power (4/10) despite being ultimate beneficiaries. They lack organized collective action mechanisms, have significant information asymmetries about drug pricing negotiations, and remain fragmented across diverse conditions and demographics. While they benefit from lower drug costs, they cannot directly influence negotiation outcomes and must rely on government advocacy.",
+      "providers": "Providers maintain moderate-high power (7/10) through strong professional organizations, established relationships with payers, and clinical expertise that influences formulary decisions. However, their power is constrained by government price controls that limit their negotiating leverage with pharmaceutical companies and reduce their ability to influence drug access decisions.",
+      "payers": "Payers hold high power (8/10) due to market concentration among major insurers, sophisticated actuarial capabilities, and established utilization management systems. Commercial spillover effects from Medicare negotiations strengthen their bargaining position with suppliers, though government price-setting reduces their traditional role as primary negotiators.",
+      "government": "Government has maximum power (10/10) as the regulatory authority setting drug prices for the largest single payer (Medicare), with expanded negotiation scope creating unprecedented leverage. Political mandate for drug cost reduction, legal enforcement capabilities, and ability to influence commercial market pricing through spillover effects solidify dominant position.",
+      "suppliers": "Suppliers face significantly reduced power (4/10) due to expanded government price controls covering top 100 drugs, commercial spillover effects reducing pricing flexibility, and limited ability to exit the large Medicare market. Traditional pricing power is constrained by regulatory oversight and political pressure, though they retain some influence through R&D investment arguments and lobbying efforts."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "suppliers",
+          "payers"
+        ],
+        "losesTo": [
+          "suppliers",
+          "providers"
+        ],
+        "transferRatio": 0.7
+      },
+      "providers": {
+        "gainsFrom": [
+          "patients",
+          "suppliers"
+        ],
+        "losesTo": [
+          "government",
+          "payers"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "suppliers",
+          "patients"
+        ],
+        "losesTo": [
+          "government",
+          "providers"
+        ],
+        "transferRatio": 0.9
+      },
+      "government": {
+        "gainsFrom": [
+          "suppliers",
+          "payers"
+        ],
+        "losesTo": [
+          "providers",
+          "patients"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "government",
+          "payers"
+        ],
+        "losesTo": [
+          "government",
+          "patients"
+        ],
+        "transferRatio": 0.8
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_004",
+    "scenarioName": "PBM-Insurer Vertical Integration",
+    "powerScenarioId": "ps_004",
+    "powerJustifications": {
+      "patients": "Patients have minimal power (2/10) due to complete market consolidation eliminating choice and competition. The PBM-insurer vertical integration creates massive information asymmetries where patients cannot understand or challenge coverage decisions, formulary placements, or prior authorization requirements. Individual patients lack collective bargaining power against three dominant integrated entities controlling 90%+ of the market. Appeals processes become internal to the same organization making coverage decisions.",
+      "providers": "Providers maintain moderate power (6/10) but face significant constraints from the integrated PBM-insurer entities. While they retain clinical decision-making authority and licensing protections, they must negotiate with only three dominant payers who also control drug formularies and pharmacy networks. Large health systems can still leverage their market position, but smaller providers face take-it-or-leave-it contracts. The integration reduces provider ability to play PBMs against insurers in negotiations.",
+      "payers": "Payers achieve maximum power (10/10) through vertical integration with PBMs, creating unprecedented control over the entire healthcare value chain. They simultaneously control insurance coverage decisions, drug formularies, pharmacy networks, rebate negotiations, and claims processing. This integration eliminates traditional checks and balances between insurance and pharmacy benefit management. The 90%+ market control essentially creates an oligopoly with minimal competitive pressure.",
+      "government": "Government retains significant power (7/10) through regulatory authority and antitrust enforcement capabilities, but faces political and practical constraints. While agencies like CMS, FDA, and FTC maintain oversight powers, the integrated entities' massive lobbying capabilities and political influence limit regulatory effectiveness. Government power remains substantial through Medicare/Medicaid purchasing power and potential legislative action, but enforcement becomes more complex with fewer, larger entities to regulate.",
+      "suppliers": "Pharmaceutical suppliers have reduced power (4/10) as vertical integration concentrates their negotiating counterparts into three dominant entities. While they retain patent protections and FDA-approved monopolies on specific drugs, they face more coordinated rebate negotiations and formulary decisions. The integrated PBM-insurers can more effectively leverage their combined covered lives to extract concessions. Suppliers lose the ability to negotiate separately with PBMs versus insurers, reducing their strategic options."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "payers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "payers",
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "payers",
+          "government"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "patients",
+          "providers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients",
+          "providers",
+          "government"
+        ],
+        "transferRatio": 0.9
+      },
+      "government": {
+        "gainsFrom": [
+          "payers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "payers",
+          "providers"
+        ],
+        "transferRatio": 0.8
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "payers"
+        ],
+        "losesTo": [
+          "payers",
+          "government"
+        ],
+        "transferRatio": 0.8
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_005",
+    "scenarioName": "Public Option Launch (State-Federal Partnership)",
+    "powerScenarioId": "ps_005",
+    "powerJustifications": {
+      "patients": "Patients maintain moderate power (5/10) as public option provides new choice and potential cost savings, but individual patients still lack collective bargaining power. While 20M enrollees represent significant market presence, most patients remain atomized consumers with limited ability to influence system-wide decisions or negotiate directly with providers.",
+      "providers": "Providers hold above-average power (6/10) due to continued supply constraints and essential service delivery, but face new pressure from public option's standardized reimbursement rates. Their power stems from professional licensure, information asymmetries in clinical decision-making, and ability to influence access through network participation decisions.",
+      "payers": "Private payers experience reduced power (5/10) as public option creates direct competition and enrollment shifts. Traditional market concentration advantages diminish as government-backed alternative gains scale, forcing competitive responses in pricing and benefits while losing some premium revenue to public option migration.",
+      "government": "Government achieves highest power (9/10) through direct market participation as both regulator and competitor. Controls public option design, reimbursement rates, network standards, and regulatory framework governing all market participants. State-federal partnership amplifies reach across multiple jurisdictions with coordinated policy implementation.",
+      "suppliers": "Suppliers maintain moderate-high power (6/10) through continued product differentiation and innovation capabilities, but face new negotiating pressure from public option's bulk purchasing power. Pharmaceutical and device companies retain pricing power for specialized products while experiencing margin pressure on commodity healthcare goods and services."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "payers",
+          "providers"
+        ],
+        "losesTo": [
+          "payers",
+          "providers"
+        ],
+        "transferRatio": 0.7
+      },
+      "providers": {
+        "gainsFrom": [
+          "patients",
+          "government"
+        ],
+        "losesTo": [
+          "government",
+          "payers"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "patients",
+          "government"
+        ],
+        "losesTo": [
+          "government",
+          "patients"
+        ],
+        "transferRatio": 0.9
+      },
+      "government": {
+        "gainsFrom": [
+          "payers",
+          "providers"
+        ],
+        "losesTo": [
+          "providers",
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "government",
+          "payers"
+        ],
+        "losesTo": [
+          "government"
+        ],
+        "transferRatio": 0.6
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_006",
+    "scenarioName": "Employer Direct Contracting",
+    "powerScenarioId": "ps_006",
+    "powerJustifications": {
+      "patients": "Patients have limited power (4/10) as they remain largely excluded from direct contracting negotiations between employers and providers. While employer coalitions may claim to advocate for patient interests, individual patients have minimal direct influence over contract terms, pricing, or care delivery specifications. Information asymmetries persist regarding actual costs and quality metrics.",
+      "providers": "Providers maintain moderate-high power (6/10) through their ability to selectively contract with employer coalitions and leverage their established patient relationships. Large health systems can negotiate favorable terms due to market concentration, though they face pressure from sophisticated corporate buyers who understand healthcare economics better than traditional insurers.",
+      "payers": "Traditional payers see significantly reduced power (4/10) as they are bypassed in direct contracting arrangements. Insurance companies lose their intermediary role and associated leverage, though some may pivot to administrative services or risk management roles. Their traditional information advantages and network management capabilities become less relevant.",
+      "government": "Government retains strong power (7/10) through regulatory oversight of self-insured employer plans, ERISA compliance requirements, and quality standards enforcement. Medicare and Medicaid benchmarks continue to influence private contract negotiations, and antitrust enforcement capabilities provide indirect control over market concentration.",
+      "suppliers": "Suppliers maintain moderate-high power (6/10) as direct contracting often emphasizes value-based care models that require pharmaceutical and medical device integration. However, they face increased scrutiny from sophisticated corporate buyers who demand transparency in pricing and outcomes data, potentially constraining traditional pricing power."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "providers",
+          "payers"
+        ],
+        "transferRatio": 0.6
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "providers",
+          "patients"
+        ],
+        "losesTo": [
+          "providers",
+          "government"
+        ],
+        "transferRatio": 0.9
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients",
+          "payers"
+        ],
+        "transferRatio": 0.7
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "providers",
+          "government"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_007",
+    "scenarioName": "Site-Neutral Payment Implementation",
+    "powerScenarioId": "ps_007",
+    "powerJustifications": {
+      "patients": "Patients have limited power (4/10) despite being beneficiaries of cost savings. They lack collective organization to influence policy implementation, have minimal understanding of site-neutral payment mechanics, and remain dependent on provider networks. While they benefit from lower out-of-pocket costs, they cannot directly negotiate or enforce these policies.",
+      "providers": "Providers face significant power reduction (5/10) as site-neutral payments eliminate their facility fee advantages and location-based pricing premiums. Hospital systems lose revenue streams while ASCs gain relative positioning. Their traditional market leverage through facility ownership is directly undermined, though clinical expertise and patient relationships provide some remaining influence.",
+      "payers": "Payers gain substantial power (8/10) through standardized, lower reimbursement rates across all settings. They achieve cost predictability, reduced administrative complexity, and stronger negotiating positions. Site-neutral payments align with payer cost containment objectives and reduce provider ability to extract facility-based premiums.",
+      "government": "Government wields maximum power (9/10) as the policy architect and enforcer of site-neutral payments. CMS controls implementation timelines, rate-setting methodologies, and compliance mechanisms. This regulatory authority directly reshapes market dynamics and overrides traditional provider pricing strategies through federal reimbursement policy.",
+      "suppliers": "Suppliers maintain moderate-high power (7/10) as equipment and service demand shifts from high-cost hospital settings to cost-efficient ASCs. They adapt to new market dynamics by serving growing outpatient sectors, though overall healthcare cost reduction pressures may constrain pricing power across all settings."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.6
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "payers",
+          "government"
+        ],
+        "transferRatio": 0.9
+      },
+      "payers": {
+        "gainsFrom": [
+          "providers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "government",
+          "patients"
+        ],
+        "transferRatio": 0.8
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "payers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "providers"
+        ],
+        "losesTo": [
+          "government",
+          "payers"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_008",
+    "scenarioName": "Tech Platform Market Entry",
+    "powerScenarioId": "ps_008",
+    "powerJustifications": {
+      "patients": "Patients maintain moderate power (5/10) as tech platforms promise improved convenience and access, but still face significant information asymmetries about care quality and pricing. While platform integration may reduce some friction, patients remain largely price-takers with limited ability to negotiate terms or meaningfully compare quality across integrated systems.",
+      "providers": "Traditional providers see diminished power (5/10) as tech giants enter with massive capital, data analytics capabilities, and direct employment models that bypass traditional physician autonomy. Independent practices face pressure to join larger systems or risk losing patients to tech-enabled competitors, while employed physicians lose negotiating leverage as healthcare becomes increasingly corporate-controlled.",
+      "payers": "Payers retain moderate-high power (6/10) through their role as gatekeepers to patient populations and their regulatory relationships, but face new competitive pressure as tech companies vertically integrate and potentially bypass traditional insurance models. Their power stems from existing provider networks and regulatory capture, but erodes as tech platforms build direct-pay and employer-sponsored alternatives.",
+      "government": "Government maintains strong power (7/10) through regulatory oversight of healthcare delivery, data privacy enforcement, and antitrust authority over tech platform consolidation. Federal and state agencies can significantly impact market entry through licensing requirements, Medicare/Medicaid participation rules, and competition policy, giving them substantial leverage over all market participants.",
+      "suppliers": "Suppliers achieve highest power (9/10) as tech platforms require massive infrastructure investments in cloud services, medical devices, pharmaceuticals, and specialized healthcare technology. The limited number of qualified healthcare suppliers creates oligopolistic conditions, while tech giants' capital requirements and regulatory compliance needs increase supplier leverage in negotiations."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "suppliers",
+          "government"
+        ],
+        "transferRatio": 0.6
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients",
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "payers": {
+        "gainsFrom": [
+          "providers",
+          "patients"
+        ],
+        "losesTo": [
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.8
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "payers",
+          "patients"
+        ],
+        "losesTo": [
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "providers",
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "patients"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_009",
+    "scenarioName": "Medicare Advantage Becomes Dominant",
+    "powerScenarioId": "ps_009",
+    "powerJustifications": {
+      "patients": "Patients remain weak with limited choice despite MA marketing claims. MA plans restrict provider networks more than traditional Medicare, reducing care access. Complex plan structures and frequent changes create confusion. While some get additional benefits, most face higher out-of-pocket costs and prior authorization barriers. Collective action remains minimal.",
+      "providers": "Providers face significant pressure from MA plans' aggressive utilization management and lower reimbursement rates, but retain some leverage through specialized services and local market position. Large health systems can negotiate better terms, while smaller practices struggle. Clinical autonomy is reduced but not eliminated, as providers can still influence care decisions within plan parameters.",
+      "payers": "MA payers reach peak power with 75% market dominance, controlling vast patient populations and provider networks. They benefit from government subsidies while implementing private sector cost controls. Risk-based contracts shift financial responsibility to providers. Market concentration allows coordinated pricing and benefit design with minimal competition from traditional Medicare.",
+      "government": "Government maintains substantial power through Medicare regulations and payment policies, but loses direct control over care delivery as MA plans intermediate most decisions. CMS oversight continues but becomes more reactive than proactive. Political pressure grows from provider and patient complaints, but MA lobby strength counterbalances reform efforts.",
+      "suppliers": "Suppliers face moderate pressure as MA plans implement more aggressive formulary management and prior authorization requirements compared to traditional Medicare. However, they benefit from MA plans' focus on preventive care and chronic disease management, which increases demand for certain drugs and devices. Market access becomes more dependent on payer negotiations."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "payers",
+          "providers"
+        ],
+        "transferRatio": 0.9
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "payers",
+          "suppliers"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "patients",
+          "providers",
+          "government"
+        ],
+        "losesTo": [
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "government": {
+        "gainsFrom": [
+          "payers"
+        ],
+        "losesTo": [
+          "payers",
+          "suppliers"
+        ],
+        "transferRatio": 0.8
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "providers",
+          "government"
+        ],
+        "losesTo": [
+          "payers"
+        ],
+        "transferRatio": 0.7
+      }
+    }
+  },
+  {
+    "scenarioId": "ps_010",
+    "scenarioName": "Scope of Practice Expansion",
+    "powerScenarioId": "ps_010",
+    "powerJustifications": {
+      "patients": "Patients maintain limited power (4/10) despite expanded provider options. While NP/PA expansion increases access and potentially reduces costs, patients still face information asymmetries in clinical decision-making, limited ability to evaluate provider quality differences, and continued dependence on insurance coverage decisions. Geographic concentration of expanded providers may not equally benefit all patient populations.",
+      "providers": "Providers hold moderate power (6/10) with significant internal stratification. Physicians lose some exclusivity and referral control as NPs/PAs gain independent practice rights, but medical associations retain strong lobbying influence. NPs/PAs gain autonomy but still compete in physician-dominated healthcare systems. Overall provider power remains substantial due to licensure requirements and clinical expertise monopolies.",
+      "payers": "Payers maintain strong power (7/10) as they control reimbursement rates and coverage decisions for expanded scope practitioners. They benefit from increased provider competition potentially lowering costs, but must navigate varying state regulations and quality metrics. Their market concentration and contract negotiation leverage remains largely intact regardless of provider mix changes.",
+      "government": "Government holds highest power (8/10) as the ultimate arbiter of scope of practice laws and regulatory frameworks. State-level variation demonstrates government's decisive role in enabling or restricting practice expansion. Federal oversight through CMS reimbursement policies and quality measures provides additional leverage over all healthcare stakeholders.",
+      "suppliers": "Suppliers maintain high power (7/10) through continued control over pharmaceutical distribution, medical devices, and healthcare technology regardless of which provider type prescribes or utilizes their products. NP/PA expansion may actually increase market reach for certain supplier categories, while regulatory approval processes remain unchanged."
+    },
+    "relationships": {
+      "patients": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "government",
+          "suppliers"
+        ],
+        "transferRatio": 0.6
+      },
+      "providers": {
+        "gainsFrom": [
+          "payers",
+          "government"
+        ],
+        "losesTo": [
+          "patients",
+          "government"
+        ],
+        "transferRatio": 0.8
+      },
+      "payers": {
+        "gainsFrom": [
+          "providers",
+          "suppliers"
+        ],
+        "losesTo": [
+          "patients",
+          "government"
+        ],
+        "transferRatio": 0.7
+      },
+      "government": {
+        "gainsFrom": [
+          "providers",
+          "payers"
+        ],
+        "losesTo": [
+          "providers",
+          "suppliers"
+        ],
+        "transferRatio": 0.9
+      },
+      "suppliers": {
+        "gainsFrom": [
+          "providers",
+          "government"
+        ],
+        "losesTo": [
+          "payers",
+          "government"
+        ],
+        "transferRatio": 0.6
+      }
+    }
+  }
+]
