@@ -577,7 +577,7 @@ export default function HomePage() {
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[360px] h-[240px] md:w-[900px] md:h-[600px] border-2 border-red-500"
+                      className="overflow-visible w-[360px] h-[240px] md:w-[900px] md:h-[600px]"
                       viewBox="0 0 900 600"
                       data-testid="starburst-svg"
                     >
