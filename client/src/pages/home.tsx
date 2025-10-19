@@ -212,9 +212,7 @@ export default function HomePage() {
     if (formData.description.length > 500) {
       validationErrors.push("Description must be less than 500 characters");
     }
-    if (formData.changeDrivers.length === 0) {
-      validationErrors.push("Select at least one change driver");
-    }
+    // Change drivers are now optional - description is the primary input
     if (validationErrors.length > 0) {
       setErrors(validationErrors);
       return;

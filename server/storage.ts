@@ -166,7 +166,7 @@ export class MemStorage implements IStorage {
         scenario.id,
         scenario.name,
         scenario.description,
-        scenario.changeType,
+        scenario.changeType || 'policy', // Default to 'policy' if not provided
         scenario.changeDrivers.join(';'),
         scenario.scope,
         scenario.confidenceLevel || null,
