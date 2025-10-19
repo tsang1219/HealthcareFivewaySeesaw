@@ -241,23 +241,23 @@ export function sanitizeAIResponse(data: any): any {
 
 export const SUB_STAKEHOLDER_CONFIG: Record<string, { keys: string[]; names: string[] }> = {
   patients: {
-    keys: ['commercial', 'medicare', 'medicaid', 'uninsured', 'advocacy'],
-    names: ['Commercial', 'Medicare', 'Medicaid', 'Uninsured', 'Advocacy']
+    keys: ['employerCommercial', 'medicare', 'medicaid', 'individualACA', 'uninsured'],
+    names: ['Commercial', 'Medicare', 'Medicaid', 'Individual', 'Uninsured']
   },
   providers: {
-    keys: ['hospitals', 'physicians', 'behavioral', 'postAcute', 'ambulatory'],
+    keys: ['hospitalSystems', 'independentPhysicians', 'behavioralHealth', 'postAcuteLTC', 'ambulatoryCenters'],
     names: ['Hospitals', 'Physicians', 'Behavioral', 'Post-Acute', 'Ambulatory']
   },
   payers: {
-    keys: ['insurers', 'employers', 'pbms', 'govPrograms', 'brokers'],
-    names: ['Insurers', 'Employers', 'PBMs', 'Gov Programs', 'Brokers']
+    keys: ['commercialInsurers', 'employerSelfInsured', 'pbms', 'medicareAdvantage', 'medicaidManagedCare'],
+    names: ['Insurers', 'Employers', 'PBMs', 'Medicare Adv', 'Medicaid MCO']
   },
   government: {
-    keys: ['programAdmin', 'regulatory', 'publicHealth', 'policy', 'stateLocal'],
-    names: ['Program Admin', 'Regulatory', 'Public Health', 'Policy', 'State/Local']
+    keys: ['federalExecutive', 'federalLegislative', 'stateGovernment', 'regulatoryBodies', 'publicHealth'],
+    names: ['Federal Exec', 'Congress', 'State Gov', 'Regulatory', 'Public Health']
   },
   suppliers: {
-    keys: ['pharma', 'devices', 'healthIT', 'digital', 'services'],
+    keys: ['pharmaBiotech', 'medicalDevices', 'healthIT', 'digitalHealth', 'businessServices'],
     names: ['Pharma', 'Devices', 'Health IT', 'Digital', 'Services']
   }
 };
