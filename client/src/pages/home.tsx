@@ -36,6 +36,7 @@ import {
   Laptop,
   Smartphone,
   Wrench,
+  Info,
 } from "lucide-react";
 import {
   formatChartData,
@@ -59,6 +60,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function HomePage() {
   const queryClient = useQueryClient();
@@ -968,7 +977,85 @@ export default function HomePage() {
                     );
                   })}
                 </div>
-                <div className="h-24"></div>
+                
+                {/* Legend Button - Positioned bottom-right below cards */}
+                <div className="h-24 relative">
+                  <div className="absolute bottom-0 right-0">
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <button 
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
+                          data-testid="button-legend"
+                        >
+                          <Info className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                          Legend
+                        </button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md md:max-w-lg">
+                        <DialogHeader>
+                          <DialogTitle>Visualization Legend</DialogTitle>
+                          <DialogDescription>
+                            Understanding the Healthcare Five-Way Seesaw visualization
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          {/* Dot Size */}
+                          <div className="flex items-start gap-3">
+                            <div className="text-muted-foreground flex-shrink-0">
+                              <svg width="40" height="40" className="opacity-60">
+                                <circle cx="20" cy="20" r="6" fill="currentColor" />
+                                <circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.4" />
+                              </svg>
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-sm mb-1">
+                                Dot Size = Stakeholder Power
+                              </h4>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying (e.g., Hospital systems with power 9-10). Smaller dots represent stakeholders with weak advocacy who cannot protect their interests (e.g., Individual patients with power 1-2).
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Color Gradient */}
+                          <div className="flex items-start gap-3">
+                            <div className="flex-shrink-0">
+                              <div className="w-10 h-10 rounded" style={{
+                                background: 'linear-gradient(to right, #DC2626, #6B7280, #047857)'
+                              }} />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-sm mb-1">
+                                Color = Impact Direction
+                              </h4>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                <span className="font-medium" style={{ color: '#DC2626' }}>Red</span> indicates negative impact (harm), <span className="font-medium" style={{ color: '#6B7280' }}>gray</span> indicates neutral/minimal impact, and <span className="font-medium" style={{ color: '#047857' }}>green</span> indicates positive impact (benefit).
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Seesaw Length */}
+                          <div className="flex items-start gap-3">
+                            <div className="flex-shrink-0">
+                              <svg width="40" height="40" viewBox="0 0 40 40">
+                                <line x1="20" y1="20" x2="35" y2="20" stroke="currentColor" strokeWidth="2" className="text-muted-foreground" />
+                                <circle cx="37" cy="20" r="3" fill="currentColor" className="text-muted-foreground" />
+                              </svg>
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-sm mb-1">
+                                Spoke Length = Impact Magnitude
+                              </h4>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                Longer spokes represent larger impacts (positive or negative). The length shows how much a policy change affects each stakeholder group, regardless of direction.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </div>
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
@@ -1000,49 +1087,6 @@ export default function HomePage() {
                       </div>
                     </div>
                   )}
-
-                {/* Power Legend - Bottom of page */}
-                <div className="mt-4 md:mt-8 border-t md:border-card-border pt-3 md:pt-6">
-                  <div className="p-2 md:p-4 bg-muted/50 rounded-lg md:border md:border-border">
-                    <div className="flex items-start gap-3">
-                      <div className="text-muted-foreground">
-                        <svg width="32" height="32" className="opacity-60 md:w-10 md:h-10">
-                          <circle cx="16" cy="16" r="5" fill="currentColor" className="md:hidden" />
-                          <circle cx="20" cy="20" r="6" fill="currentColor" className="hidden md:block" />
-                          <circle
-                            cx="16"
-                            cy="16"
-                            r="12"
-                            fill="currentColor"
-                            opacity="0.4"
-                            className="md:hidden"
-                          />
-                          <circle
-                            cx="20"
-                            cy="20"
-                            r="15"
-                            fill="currentColor"
-                            opacity="0.4"
-                            className="hidden md:block"
-                          />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-xs md:text-sm mb-0.5 md:mb-1">
-                          Dot Size = Stakeholder Power
-                        </h4>
-                        <p className="text-[11px] md:text-xs text-muted-foreground leading-relaxed">
-                          Larger dots represent stakeholders with high political
-                          power who can resist policy changes or capture
-                          benefits through lobbying (e.g., Hospital systems with
-                          power 9-10). Smaller dots represent stakeholders with
-                          weak advocacy who cannot protect their interests
-                          (e.g., Individual patients with power 1-2).
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
