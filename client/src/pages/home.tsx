@@ -83,6 +83,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+// Utility function to remove power number references from text
+const stripPowerReferences = (text: string): string => {
+  if (!text) return text;
+  
+  // Remove patterns like: "(3)", "(7)", "power (8)", "position (7)", etc.
+  return text
+    .replace(/\s*\([0-9]+\)/g, '') // Remove standalone numbers in parentheses like (3) or (7)
+    .replace(/\s*power\s+\([0-9]+\)/gi, '') // Remove "power (7)" patterns
+    .replace(/\s*position\s+\([0-9]+\)/gi, ''); // Remove "position (7)" patterns
+};
+
 export default function HomePage() {
   const queryClient = useQueryClient();
   const [currentScenarioId, setCurrentScenarioId] = useState("");
@@ -1432,7 +1443,7 @@ export default function HomePage() {
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">{justification}</p>
+                                <p className="text-xs">{stripPowerReferences(justification)}</p>
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -1468,7 +1479,7 @@ export default function HomePage() {
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">{justification}</p>
+                                <p className="text-xs">{stripPowerReferences(justification)}</p>
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -1478,7 +1489,7 @@ export default function HomePage() {
                           className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
                           data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                         >
-                          {justification}
+                          {stripPowerReferences(justification)}
                         </p>
 
                         {/* Power Bar UI */}
