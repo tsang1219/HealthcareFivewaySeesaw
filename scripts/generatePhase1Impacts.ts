@@ -175,7 +175,10 @@ Generate stakeholder impact analysis with:
    - Ten-year (8-15 years)
 
 2. JUSTIFICATIONS explaining why each stakeholder wins or loses in each timeframe.
-   Consider their power level when explaining outcomes.
+   - ULTRA-CONCISE: Max 150 characters per justification
+   - NO power references, scores, or power level mentions
+   - Focus only on direct impact explanation
+   - Example: "Higher premiums offset by better preventive care access and reduced costs for chronic conditions."
 
 3. CONFIDENCE LEVEL (low/medium/high) and reasoning for the overall scenario
 
