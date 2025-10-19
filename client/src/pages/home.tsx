@@ -978,24 +978,24 @@ export default function HomePage() {
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
-                    <div className="mt-8 border-t border-card-border pt-6">
-                      <h3 className="text-lg font-semibold mb-4 text-card-foreground">
+                    <div className={isMobile ? "mt-4 border-t pt-3" : "mt-8 border-t border-card-border pt-6"}>
+                      <h3 className={isMobile ? "text-base font-semibold mb-2 text-foreground" : "text-lg font-semibold mb-4 text-card-foreground"}>
                         Key Insights
                       </h3>
-                      <div className="space-y-3">
+                      <div className={isMobile ? "space-y-2" : "space-y-3"}>
                         {currentScenario.insights.map(
                           (insight: any, i: number) => (
                             <div
                               key={i}
-                              className="p-4 bg-muted rounded-lg"
+                              className={isMobile ? "p-2 bg-muted rounded-lg" : "p-4 bg-muted rounded-lg"}
                               data-testid={`insight-${i}`}
                             >
-                              <div className="flex items-start gap-3">
-                                <span className="text-xs font-semibold uppercase text-muted-foreground mt-1">
+                              <div className={isMobile ? "flex flex-col gap-1" : "flex items-start gap-3"}>
+                                <span className={isMobile ? "text-[10px] font-semibold uppercase text-muted-foreground" : "text-xs font-semibold uppercase text-muted-foreground mt-1"}>
                                   {insight.type.replace("_", " ")}
                                 </span>
                                 <div className="flex-1">
-                                  <p className="text-sm text-foreground">
+                                  <p className={isMobile ? "text-xs text-foreground" : "text-sm text-foreground"}>
                                     {insight.description}
                                   </p>
                                 </div>
@@ -1008,26 +1008,26 @@ export default function HomePage() {
                   )}
 
                 {/* Power Legend - Bottom of page */}
-                <div className="mt-8 border-t border-card-border pt-6">
-                  <div className="p-4 bg-muted/50 rounded-lg border border-border">
+                <div className={isMobile ? "mt-4 border-t pt-3" : "mt-8 border-t border-card-border pt-6"}>
+                  <div className={isMobile ? "p-2 bg-muted/50 rounded-lg" : "p-4 bg-muted/50 rounded-lg border border-border"}>
                     <div className="flex items-start gap-3">
                       <div className="text-muted-foreground">
-                        <svg width="40" height="40" className="opacity-60">
-                          <circle cx="20" cy="20" r="6" fill="currentColor" />
+                        <svg width={isMobile ? "32" : "40"} height={isMobile ? "32" : "40"} className="opacity-60">
+                          <circle cx={isMobile ? "16" : "20"} cy={isMobile ? "16" : "20"} r={isMobile ? "5" : "6"} fill="currentColor" />
                           <circle
-                            cx="20"
-                            cy="20"
-                            r="15"
+                            cx={isMobile ? "16" : "20"}
+                            cy={isMobile ? "16" : "20"}
+                            r={isMobile ? "12" : "15"}
                             fill="currentColor"
                             opacity="0.4"
                           />
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-semibold text-sm mb-1">
+                        <h4 className={isMobile ? "font-semibold text-xs mb-0.5" : "font-semibold text-sm mb-1"}>
                           Dot Size = Stakeholder Power
                         </h4>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
+                        <p className={isMobile ? "text-[11px] text-muted-foreground leading-relaxed" : "text-xs text-muted-foreground leading-relaxed"}>
                           Larger dots represent stakeholders with high political
                           power who can resist policy changes or capture
                           benefits through lobbying (e.g., Hospital systems with
