@@ -5,17 +5,26 @@ Healthcare Five-Way Seesaw v2 is an AI-powered policy analysis tool designed to 
 
 The form uses progressive disclosure with a responsive input/button split: 60/40 on mobile, 80/15 on desktop (Generate button narrowed from 20%). Advanced fields (Change Type and Change Drivers) appear when the user focuses on the input. A collapse button allows condensing the form back to minimal view. The "Show examples" link has been repositioned below the input/button row, appearing next to the character counter.
 
-The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (65/35 split on same line for mobile, max-w-md constrained on desktop to prevent overlap), then the visualization chart section. The scenario description now appears in a subtle card (bg-muted/30 with border) to emphasize its importance, separated from the visualization by a horizontal divider.
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (65/35 split on same line for mobile, flexible spacing on desktop for better horizontal space usage), then the visualization chart section. The scenario description appears with a subtle background (bg-muted/30) without borders for a cleaner appearance.
+
+**Desktop Layout Refinements (October 2025)**: The desktop view (≥768px) uses a borderless, clean design to reduce visual clutter and save vertical space:
+- **Borderless sections**: All card backgrounds and borders removed from Generate New Analysis, Saved Scenarios, and Chart sections on desktop
+- **Reduced vertical spacing**: Tightened gaps between sections (gap-2 vs gap-4), reduced padding and margins throughout
+- **No dividers**: Removed horizontal divider between scenario description and visualization
+- **Text-based impact scores**: Numeric scores (+8, -5, etc.) replaced with descriptive labels ("big win", "win", "minor win", "neutral", "minor loss", "loss", "big loss") while maintaining color gradients
+- **Hidden power values**: Power bar and numeric power display (P7, P9, etc.) removed from stakeholder cards; power still affects dot size in visualization
+- **Vertical Key Insights**: Headers appear above content (not side-by-side) on all viewports for cleaner readability
+- **Optimized horizontal space**: Saved Scenarios uses flex-1 to expand, Time Horizon uses flex-none for compact layout
 
 **Mobile Optimization (October 2025)**: The application uses Tailwind CSS responsive utilities (md: prefix for ≥768px breakpoints) for immediate mobile layout application without JavaScript delays. Key optimizations include:
-- **Aggressive space reduction**: 4px section gaps (gap-1) vs 16px desktop (gap-4), 12px page padding (p-3) vs 32px desktop (px-8 py-6)
-- **Borderless mobile design**: All card backgrounds/borders removed on mobile via md: prefixed classes (md:bg-card, md:border)
+- **Aggressive space reduction**: 4px section gaps (gap-1) vs 8px desktop (gap-2), 12px page padding (p-3) vs 32px desktop (px-8 py-6)
+- **Borderless design**: All card backgrounds/borders removed on both mobile and desktop
 - **Typography**: text-2xl title vs text-4xl desktop, text-xs labels vs text-sm desktop
 - **Form controls**: 60/40 input/button split (w-[60%]/w-[40%]), horizontal scrollable Change Drivers chips (overflow-x-auto)
 - **Saved Scenarios + Time Horizon**: Combined on single line with 65/35 width split on mobile
 - **Visualization**: 280x280px SVG (w-[280px] h-[280px]) vs 700x700px desktop, 450px min-height vs 700px
-- **Stakeholder cards**: 150px wide (170px for Patients) on mobile using JavaScript positioning
-- **Key Insights**: Vertical stack layout on mobile (flex-col) with text-[10px] labels vs horizontal desktop
+- **Stakeholder cards**: 150px wide (170px for Patients) on mobile using JavaScript positioning, text-based impact labels on all viewports
+- **Key Insights**: Vertical stack layout on all viewports (flex-col) with text-[10px] labels on mobile vs text-xs/sm on desktop
 - **Confidence badge**: "Conf:" on mobile vs "Confidence:" on desktop using show/hide spans
 
 The starburst features smooth 0.5-second CSS transitions when switching scenarios. Color gradient: red (#DC2626) negative, gray (#6B7280) neutral, dark green (#047857) positive. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.). A Legend button (bottom-right, below stakeholder cards) opens a dialog explaining dot size (stakeholder power), color gradients (impact direction), and spoke length (impact magnitude).
