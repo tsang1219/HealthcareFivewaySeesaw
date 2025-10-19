@@ -1,0 +1,2032 @@
+[
+  {
+    "id": "ps_001",
+    "name": "Current State (2025 Baseline)",
+    "description": "The world as it exists today",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 3,
+      "providers": 7,
+      "payers": 8,
+      "government": 9,
+      "suppliers": 7
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": -2,
+          "power": 3
+        },
+        "providers": {
+          "score": 3,
+          "power": 7
+        },
+        "payers": {
+          "score": 4,
+          "power": 8
+        },
+        "government": {
+          "score": 1,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -3,
+          "power": 3
+        },
+        "providers": {
+          "score": 5,
+          "power": 7
+        },
+        "payers": {
+          "score": 6,
+          "power": 8
+        },
+        "government": {
+          "score": 0,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 7
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -1,
+          "power": 3
+        },
+        "providers": {
+          "score": 4,
+          "power": 7
+        },
+        "payers": {
+          "score": 5,
+          "power": 8
+        },
+        "government": {
+          "score": -2,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": -2,
+          "power": 3
+        },
+        "providers": {
+          "score": 3,
+          "power": 7
+        },
+        "payers": {
+          "score": 4,
+          "power": 8
+        },
+        "government": {
+          "score": 1,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -3,
+          "power": 3
+        },
+        "providers": {
+          "score": 5,
+          "power": 7
+        },
+        "payers": {
+          "score": 6,
+          "power": 8
+        },
+        "government": {
+          "score": 0,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 7
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -1,
+          "power": 3
+        },
+        "providers": {
+          "score": 4,
+          "power": 7
+        },
+        "payers": {
+          "score": 5,
+          "power": 8
+        },
+        "government": {
+          "score": -2,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Despite low power (3), patients experience modest negative impact as consolidated hospitals and insurers maintain pricing power while government struggles to implement meaningful cost controls. Access remains stable but costs continue rising faster than wages.",
+        "providers": "Strong power position (7) enables providers to benefit from consolidated market structure. Hospital systems leverage 70% physician employment to negotiate favorable rates with insurers while maintaining operational efficiencies from scale.",
+        "payers": "High power (8) allows insurers to benefit from market concentration. Top 5 insurers use 50%+ market control to negotiate with providers while passing costs to patients through higher premiums and deductibles.",
+        "government": "Despite highest power (9), government faces immediate challenges balancing Medicare/Medicaid cost pressures with political constraints. CMS's 40% spending share creates fiscal strain without immediate relief mechanisms.",
+        "suppliers": "Moderate power (7) enables pharmaceutical and device companies to maintain profitable relationships with consolidated health systems. $300M+ lobbying spend protects against immediate regulatory threats while ensuring market access."
+      },
+      "fiveYear": {
+        "patients": "Low power (3) results in worsening position as consolidation effects compound. Fewer provider choices, higher out-of-pocket costs, and limited competition create mounting financial pressure despite some quality improvements from integrated care.",
+        "providers": "Power position (7) strengthens as consolidation reaches maturity. Integrated health systems achieve operational synergies, improved negotiating leverage, and enhanced ability to manage risk-based contracts, leading to sustained profitability growth.",
+        "payers": "Strong power (8) translates to improved performance as market concentration enables better cost management. Insurers leverage data analytics and provider partnerships to optimize networks while maintaining premium growth above medical cost inflation.",
+        "government": "High power (9) fails to translate to positive outcomes as political gridlock prevents major reforms. Rising Medicare costs strain federal budget while state Medicaid programs struggle with provider access and quality metrics.",
+        "suppliers": "Moderate power (7) maintains supplier advantages through continued innovation and strategic partnerships with consolidated health systems. Biosimilar competition increases but patent strategies and specialty drugs preserve margins."
+      },
+      "tenYear": {
+        "patients": "Low power (3) sees slight improvement as technology advances and alternative care models emerge. Price transparency requirements and consumer tools provide marginal benefits, but structural power imbalances persist.",
+        "providers": "Power (7) faces headwinds as government finally implements meaningful payment reforms and alternative care models gain traction. Consolidated systems adapt but face margin pressure from value-based care requirements and increased competition.",
+        "payers": "Strong power (8) continues to generate positive outcomes as insurers successfully navigate regulatory changes and leverage technology for cost management. Market position remains strong despite some government intervention.",
+        "government": "High power (9) generates negative outcomes as healthcare costs consume increasing budget share without proportional health improvements. Political pressure mounts but structural reforms remain elusive, creating fiscal sustainability concerns.",
+        "suppliers": "Moderate power (7) faces increasing pressure from biosimilar competition, price transparency initiatives, and government negotiations. Innovation pipeline maintains some advantages but overall margins compress under regulatory scrutiny."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "The current state scenario reflects well-established trends with clear data points. Market consolidation patterns, regulatory frameworks, and stakeholder behaviors are predictable based on existing power structures and incentives. Historical precedent strongly supports these trajectory projections.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Government paradox: highest power level fails to generate positive outcomes due to political constraints and competing priorities, while lower-power private stakeholders consistently benefit",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Payers emerge as consistent long-term winners despite public scrutiny, leveraging market concentration and regulatory capture to maintain profitability growth",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Provider benefits peak in the five-year timeframe as consolidation advantages mature, then decline as government pressure and alternative models create headwinds",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Patients show minimal improvement over time despite technological advances, demonstrating that innovation alone cannot overcome structural power imbalances",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_002",
+    "name": "Post-Merger Wave (Regional Monopolies)",
+    "description": "Continued hospital M&A creates 3-system markets in most metros",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 1,
+      "providers": 10,
+      "payers": 5,
+      "government": 4,
+      "suppliers": 5
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": -6,
+          "power": 1
+        },
+        "providers": {
+          "score": 8,
+          "power": 10
+        },
+        "payers": {
+          "score": -3,
+          "power": 5
+        },
+        "government": {
+          "score": -2,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 5
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -7,
+          "power": 1
+        },
+        "providers": {
+          "score": 9,
+          "power": 10
+        },
+        "payers": {
+          "score": -5,
+          "power": 5
+        },
+        "government": {
+          "score": -4,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 5
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -8,
+          "power": 1
+        },
+        "providers": {
+          "score": 7,
+          "power": 10
+        },
+        "payers": {
+          "score": -6,
+          "power": 5
+        },
+        "government": {
+          "score": -3,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 5
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": -6,
+          "power": 1
+        },
+        "providers": {
+          "score": 8,
+          "power": 10
+        },
+        "payers": {
+          "score": -3,
+          "power": 5
+        },
+        "government": {
+          "score": -2,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 5
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -7,
+          "power": 1
+        },
+        "providers": {
+          "score": 9,
+          "power": 10
+        },
+        "payers": {
+          "score": -5,
+          "power": 5
+        },
+        "government": {
+          "score": -4,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 5
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -8,
+          "power": 1
+        },
+        "providers": {
+          "score": 7,
+          "power": 10
+        },
+        "payers": {
+          "score": -6,
+          "power": 5
+        },
+        "government": {
+          "score": -3,
+          "power": 4
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 5
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "With minimal power (1), patients face immediate harm from reduced competition. Higher prices, longer wait times, and fewer service options emerge as mega-systems flex their market dominance. Emergency room closures begin as redundant facilities are eliminated.",
+        "providers": "At maximum power (10), health systems celebrate merger victories and begin aggressive price negotiations. Hospital executives see immediate stock gains and expanded territories. Employed physicians lose autonomy but gain job security in consolidated systems.",
+        "payers": "With moderate power (5), payers face immediate pressure from newly-empowered hospital systems demanding higher reimbursement rates. Unable to effectively resist due to lack of alternatives, they begin passing costs to employers and consumers through higher premiums.",
+        "government": "Limited power (4) means government officials can only watch as FTC losses embolden further consolidation. Political pressure mounts from constituents facing higher costs, but regulatory tools remain ineffective against accomplished mergers.",
+        "suppliers": "Moderate power (5) suppliers initially benefit as mega-systems standardize purchases and seek premium products. Large suppliers gain preferred vendor status while smaller ones struggle to meet enterprise-wide contract requirements."
+      },
+      "fiveYear": {
+        "patients": "Powerless patients (1) experience the full weight of regional monopolies. Price increases compound annually with no competitive alternatives. Rural hospital closures accelerate as systems optimize for profitable urban facilities, creating healthcare deserts.",
+        "providers": "Dominant providers (10) reach peak advantage, extracting maximum rents from their regional monopolies. Physician employment hits 85%+, eliminating independent practice competition. Health systems invest profits in non-healthcare ventures and executive compensation.",
+        "payers": "Squeezed payers (5) face relentless price increases with no negotiating leverage against 3-system markets. Double-digit annual increases force benefit cuts and higher deductibles. Some smaller insurers exit markets entirely, reducing competition further.",
+        "government": "Frustrated government (4) faces mounting healthcare inflation driving up Medicare/Medicaid costs and political heat. Limited regulatory power prevents effective intervention as Certificate of Need laws protect incumbent systems from new competition.",
+        "suppliers": "Suppliers (5) benefit from predictable, large-volume contracts with mega-systems but face intense price pressure. Innovation suffers as consolidated buyers demand standardization over breakthrough products. Market access becomes winner-take-all."
+      },
+      "tenYear": {
+        "patients": "Completely powerless patients (1) endure a mature oligopoly with entrenched pricing power. Healthcare becomes increasingly unaffordable despite insurance coverage. Quality improvements stagnate without competitive pressure, while access remains constrained by profit-driven capacity decisions.",
+        "providers": "Still-dominant providers (10) face some margin pressure from accumulated inefficiencies and reduced innovation, but maintain pricing power. Workforce shortages emerge as physician entrepreneurship is eliminated. Some systems become 'too big to manage' effectively.",
+        "payers": "Weakened payers (5) resort to extreme measures like narrow networks and aggressive utilization management to control costs, creating access barriers. Employer-sponsored insurance becomes unsustainable for smaller companies, forcing workers into individual markets.",
+        "government": "Constrained government (4) eventually responds with price transparency mandates and alternative payment models, but structural damage is done. Political pressure may build for utility-style regulation, but implementation faces fierce industry resistance.",
+        "suppliers": "Established suppliers (5) operate in a mature oligopoly-to-oligopoly marketplace with predictable but constrained returns. Innovation cycles lengthen as breakthrough products face longer adoption curves through bureaucratic health system committees."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "This scenario has strong historical precedent in other consolidated industries and aligns with observable healthcare market dynamics. The power imbalances are extreme and self-reinforcing, making outcomes highly predictable. Economic theory strongly supports these consolidation effects, and early indicators are already visible in current mega-mergers.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Maximum provider power (10) vs. minimum patient power (1) creates the most extreme stakeholder imbalance possible, leading to extractive rather than value-creating behaviors",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Suppliers emerge as unexpected medium-term winners despite lacking direct negotiating power, benefiting from consolidated purchasing and reduced sales complexity",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Provider dominance eventually becomes self-limiting as accumulated inefficiencies and regulatory backlash erode some advantages, though market power remains intact",
+        "significance": "medium"
+      },
+      {
+        "type": "time_dependent",
+        "description": "Patient outcomes deteriorate progressively over time as initial service disruptions compound into systemic access and affordability crises",
+        "significance": "high"
+      },
+      {
+        "type": "systemic_risk",
+        "description": "Government's persistent weakness (4) throughout all timeframes prevents course correction, allowing market failures to compound into potential healthcare system collapse",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_003",
+    "name": "Medicare Negotiation Expansion",
+    "description": "IRA drug pricing expanded to top 100 drugs + commercial spillover",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 4,
+      "providers": 7,
+      "payers": 8,
+      "government": 10,
+      "suppliers": 4
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": 6,
+          "power": 4
+        },
+        "providers": {
+          "score": -1,
+          "power": 7
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 7,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -8,
+          "power": 4
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 8,
+          "power": 4
+        },
+        "providers": {
+          "score": 2,
+          "power": 7
+        },
+        "payers": {
+          "score": 9,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -6,
+          "power": 4
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 4,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 7
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 3,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -3,
+          "power": 4
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": 6,
+          "power": 4
+        },
+        "providers": {
+          "score": -1,
+          "power": 7
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 7,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -8,
+          "power": 4
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 8,
+          "power": 4
+        },
+        "providers": {
+          "score": 2,
+          "power": 7
+        },
+        "payers": {
+          "score": 9,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -6,
+          "power": 4
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 4,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 7
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 3,
+          "power": 10
+        },
+        "suppliers": {
+          "score": -3,
+          "power": 4
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Patients benefit immediately from lower drug costs as 100 negotiated drugs create significant savings. Despite low power (4), they are direct beneficiaries of government's successful use of maximum power (10).",
+        "providers": "Providers face minor disruption from pricing changes and administrative adjustments but their high power (7) helps them maintain relatively stable position with minimal negative impact.",
+        "payers": "Payers experience major cost savings from negotiated Medicare prices and commercial spillover effects. Their high power (8) allows them to quickly implement these savings across their networks.",
+        "government": "Government achieves major policy victory demonstrating effective use of maximum power (10). Successfully overcomes PhRMA challenges and delivers on campaign promises for drug pricing reform.",
+        "suppliers": "Pharmaceutical companies face severe immediate revenue losses from expanded price negotiations. Their low power (4) leaves them unable to resist government's maximum power implementation."
+      },
+      "fiveYear": {
+        "patients": "Patients see maximum benefit as commercial spillover effects fully materialize and international reference pricing takes hold. Lower drug costs improve medication adherence and health outcomes.",
+        "providers": "Providers adapt to new pricing environment and begin seeing benefits from improved patient medication compliance due to affordability, though some disruption remains in specialty drug management.",
+        "payers": "Payers reach peak benefit as all negotiated prices are fully integrated across Medicare and commercial markets. Their high power (8) enables them to optimize these savings effectively.",
+        "government": "Government maintains solid positive impact from successful policy implementation but faces some political costs from industry pushback and concerns about innovation impacts.",
+        "suppliers": "Pharmaceutical companies adjust business models but still face significant revenue pressure. Some adaptation through international markets and pipeline adjustments, but fundamental profitability challenges remain."
+      },
+      "tenYear": {
+        "patients": "Patient benefits moderate as initial savings normalize and potential innovation slowdown begins affecting availability of new treatments for complex conditions.",
+        "providers": "Providers face growing challenges from reduced pharmaceutical innovation and fewer new treatment options, despite their moderate power (7) to influence prescribing patterns.",
+        "payers": "Payers maintain strong benefits from sustained lower drug costs, though their high power (8) is somewhat offset by managing reduced innovation pipeline and coverage decisions.",
+        "government": "Government faces mixed outcomes as initial policy success is balanced against industry concerns about innovation impacts and potential international competitiveness issues.",
+        "suppliers": "Pharmaceutical companies partially recover through international expansion, focus on unregulated markets, and adapted R&D strategies, though domestic profitability remains constrained."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "The scenario is highly predictable given the government's maximum power (10) and suppliers' minimal power (4). Historical precedent from other countries with drug price regulation provides clear outcomes patterns. The power imbalance is so significant that stakeholder responses are largely determined by their ability to adapt rather than resist.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Maximum government power (10) completely overwhelms pharmaceutical suppliers' minimal power (4), creating the most lopsided stakeholder outcome in healthcare policy",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Payers emerge as the biggest long-term winners, leveraging their high power (8) to capture and optimize savings from government action more effectively than patients",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Patient benefits peak at 5 years then decline as innovation impacts emerge, while providers shift from neutral to negative as treatment options diminish",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Despite being the policy's intended beneficiaries, patients' low power (4) prevents them from capturing as much long-term value as higher-powered stakeholders like payers",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_004",
+    "name": "PBM-Insurer Vertical Integration",
+    "description": "Top 3 PBMs fully merge with top 3 insurers, 90%+ market control",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 2,
+      "providers": 6,
+      "payers": 10,
+      "government": 7,
+      "suppliers": 4
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": -6,
+          "power": 2
+        },
+        "providers": {
+          "score": -4,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 10
+        },
+        "government": {
+          "score": -3,
+          "power": 6
+        },
+        "suppliers": {
+          "score": -5,
+          "power": 3
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -7,
+          "power": 2
+        },
+        "providers": {
+          "score": -6,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": -3,
+          "power": 3
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -5,
+          "power": 3
+        },
+        "providers": {
+          "score": -3,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 9
+        },
+        "government": {
+          "score": 2,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 0,
+          "power": 4
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": -6,
+          "power": 2
+        },
+        "providers": {
+          "score": -4,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 10
+        },
+        "government": {
+          "score": -3,
+          "power": 6
+        },
+        "suppliers": {
+          "score": -5,
+          "power": 3
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -7,
+          "power": 2
+        },
+        "providers": {
+          "score": -6,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": -3,
+          "power": 3
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -5,
+          "power": 3
+        },
+        "providers": {
+          "score": -3,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 9
+        },
+        "government": {
+          "score": 2,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 0,
+          "power": 4
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Limited power (2/10) leaves patients vulnerable to immediate harm from reduced pharmacy choice, higher copays, and formulary restrictions as PBM-insurer oligopoly optimizes profits over access. Spread pricing becomes invisible, eliminating transparency.",
+        "providers": "Moderate power (6/10 reduced to 5/10) provides some resistance but faces immediate pressure from narrowed networks, more restrictive prior authorizations, and reduced negotiating leverage as three giants control 90%+ of pharmacy benefits.",
+        "payers": "Maximum power (10/10) delivers immediate wins through elimination of PBM competition, hidden spread pricing profits, vertical integration synergies, and ability to extract maximum value from all other stakeholders without meaningful resistance.",
+        "government": "Moderate power (7/10 reduced to 6/10) faces immediate regulatory challenges as ERISA preemption blocks state oversight, antitrust enforcement becomes more complex with vertical integration, and reduced policy options due to oligopoly lobbying power.",
+        "suppliers": "Low power (4/10 reduced to 3/10) immediately faces consolidated buyer power, reduced rebate competition among PBMs, and pressure to accept unfavorable terms from three dominant purchasers controlling market access."
+      },
+      "fiveYear": {
+        "patients": "Persistently low power (2/10) leads to worsening outcomes as oligopoly matures - further formulary restrictions, higher out-of-pocket costs, reduced pharmacy access, and elimination of patient-friendly competition as market consolidation effects fully manifest.",
+        "providers": "Declining power (6/10 to 4/10) results in greater harm as providers face increasingly restrictive networks, complex prior authorization systems, delayed payments, and reduced ability to advocate for patients against three dominant payer-PBM entities.",
+        "payers": "Sustained maximum power (10/10) generates peak benefits through optimized vertical integration, elimination of inter-PBM competition, perfected spread pricing extraction, regulatory capture, and ability to set market terms unilaterally.",
+        "government": "Slightly recovering power (7/10) as regulatory responses develop, but still negative impact from reduced healthcare market competition, higher overall costs, and decreased policy effectiveness against consolidated industry opposition.",
+        "suppliers": "Persistent low power (3/10) with continued negative impacts from consolidated purchasing power, though some adaptation occurs through direct-to-consumer strategies and niche market development to bypass oligopoly control."
+      },
+      "tenYear": {
+        "patients": "Marginally improved power (2/10 to 3/10) as government intervention and market adaptations provide some relief, though still negative overall impact from permanently altered market structure favoring payer-PBM oligopoly over patient interests.",
+        "providers": "Slightly recovering power (4/10 to 5/10) through consolidation and adaptation strategies, but still facing negative impacts from permanently shifted market dynamics favoring integrated payer-PBM entities over provider autonomy.",
+        "payers": "Reduced but still high power (10/10 to 9/10) with strong positive impacts as oligopoly matures, though facing some government pushback and market adaptations that limit absolute dominance while maintaining substantial advantages.",
+        "government": "Recovering power (7/10 to 8/10) through developed regulatory responses, antitrust actions, and policy adaptations, leading to modestly positive outcomes as democratic institutions eventually respond to market concentration.",
+        "suppliers": "Stabilized power (3/10 to 4/10) reaching neutral impact through market adaptations, alternative distribution channels, direct-pay models, and policy interventions that create some competitive alternatives to oligopoly control."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "High confidence based on clear historical patterns of vertical integration outcomes in healthcare, well-established oligopoly theory, observable current trends in PBM-insurer consolidation, and predictable regulatory response patterns. The power imbalances and incentive structures create highly predictable stakeholder impacts.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Maximum power concentration (10/10) in payers enables extraction of value from all other stakeholders simultaneously, creating negative-sum outcomes for the healthcare system despite payer gains",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_loser",
+        "description": "Providers, despite moderate baseline power (6/10), become significant losers due to their dependence on payer networks and inability to bypass the consolidated oligopoly",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Government power initially declines due to regulatory complexity and ERISA preemption, but gradually recovers through democratic processes and policy adaptation over 10+ years",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Amazon's failure to disrupt demonstrates that even massive tech companies cannot overcome entrenched oligopoly power when regulatory barriers and network effects are maximized",
+        "significance": "high"
+      },
+      {
+        "type": "power_dynamic",
+        "description": "Vertical integration eliminates the only competitive dynamic (PBM vs insurer interests) that previously provided any constraint on pharmaceutical benefit extraction",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_005",
+    "name": "Public Option Launch (State-Federal Partnership)",
+    "description": "15 states launch public option, 20M enrollees in 3 years",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 5,
+      "providers": 6,
+      "payers": 5,
+      "government": 9,
+      "suppliers": 6
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 5
+        },
+        "providers": {
+          "score": -4,
+          "power": 6
+        },
+        "payers": {
+          "score": -7,
+          "power": 5
+        },
+        "government": {
+          "score": 2,
+          "power": 9
+        },
+        "suppliers": {
+          "score": -2,
+          "power": 6
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 5,
+          "power": 5
+        },
+        "providers": {
+          "score": -2,
+          "power": 6
+        },
+        "payers": {
+          "score": -5,
+          "power": 5
+        },
+        "government": {
+          "score": 4,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 1,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 5
+        },
+        "providers": {
+          "score": -1,
+          "power": 6
+        },
+        "payers": {
+          "score": -3,
+          "power": 5
+        },
+        "government": {
+          "score": 5,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 2,
+          "power": 6
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 5
+        },
+        "providers": {
+          "score": -4,
+          "power": 6
+        },
+        "payers": {
+          "score": -7,
+          "power": 5
+        },
+        "government": {
+          "score": 2,
+          "power": 9
+        },
+        "suppliers": {
+          "score": -2,
+          "power": 6
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 5,
+          "power": 5
+        },
+        "providers": {
+          "score": -2,
+          "power": 6
+        },
+        "payers": {
+          "score": -5,
+          "power": 5
+        },
+        "government": {
+          "score": 4,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 1,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 5
+        },
+        "providers": {
+          "score": -1,
+          "power": 6
+        },
+        "payers": {
+          "score": -3,
+          "power": 5
+        },
+        "government": {
+          "score": 5,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 2,
+          "power": 6
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Immediate access to more affordable coverage options through public option with lower premiums. However, limited power means they experience some network disruption and uncertainty during transition period.",
+        "providers": "Face significant payment rate pressure from Medicare Advantage-style rates which are typically 15-20% below commercial rates. Their moderate power provides some negotiating leverage but cannot prevent initial revenue decline as 20M enrollees shift to lower-paying public option.",
+        "payers": "Suffer major market share losses (20% of commercial market) with limited ability to compete on price against subsidized public option. Despite established market position, cannot match government's pricing advantage in short term.",
+        "government": "Achieves policy goal of expanding coverage but faces enormous implementation challenges, political backlash, and higher-than-expected enrollment costs. High power enables passage but creates execution burden.",
+        "suppliers": "Experience mixed impacts as public option's formulary restrictions and pricing pressure reduce pharmaceutical revenues, while increased enrollment partially offsets losses. Limited immediate leverage to influence new public program terms."
+      },
+      "fiveYear": {
+        "patients": "Benefit from sustained lower premiums and increased coverage stability. Public option networks mature, reducing access issues. Growing political constituency strengthens their voice in healthcare policy decisions.",
+        "providers": "Adapt operations to lower payment rates through efficiency gains and consolidated care models. Provider consolidation accelerates as smaller practices struggle with reduced margins, but survivors achieve economies of scale.",
+        "payers": "Continue losing market share but develop niche strategies focusing on premium employer segments and supplemental coverage. Competitive pressure forces innovation in care management and member experience.",
+        "government": "Public option demonstrates cost control success, building political support. Administrative systems stabilize and per-member costs decline. Success creates momentum for potential expansion to additional states.",
+        "suppliers": "Pharmaceutical and device companies adapt to public option's negotiated pricing power. Some revenue recovery through volume increases, but margins remain compressed. Innovation in cost-effective treatments emerges."
+      },
+      "tenYear": {
+        "patients": "Realize sustained benefits from competitive healthcare market with multiple affordable options. Public option's success creates pricing discipline across entire market, benefiting all consumers regardless of coverage type.",
+        "providers": "Achieve new equilibrium with consolidated, efficient delivery systems. Those surviving payment rate pressures emerge stronger with improved care coordination capabilities and technology integration.",
+        "payers": "Private insurers find stable market position in transformed landscape, focusing on value-added services and employer partnerships. Market bifurcates between public option and premium private coverage.",
+        "government": "Public option becomes established part of healthcare system with proven track record of cost control and access expansion. Political sustainability achieved through demonstrated results and beneficiary satisfaction.",
+        "suppliers": "Adapt business models to new pricing reality with focus on value-based contracts and population health outcomes. Innovation shifts toward cost-effective solutions that demonstrate clear ROI in competitive environment."
+      }
+    },
+    "confidenceLevel": "medium",
+    "confidenceReasoning": "Historical precedent from Medicare Advantage and ACA marketplaces provides good baseline for predicting market dynamics and stakeholder responses. However, significant uncertainty exists around political sustainability, state implementation variations, and private market competitive responses. Federal-state partnership complexity adds implementation risk not seen in purely federal programs.",
+    "insights": [
+      {
+        "type": "surprising_winner",
+        "description": "Patients emerge as the biggest long-term winners despite having the lowest power, as government's high power creates sustainable competitive pressure that benefits all consumers",
+        "significance": "high"
+      },
+      {
+        "type": "power_dynamic",
+        "description": "Government's overwhelming power advantage (9/10) enables policy implementation but creates political vulnerability if execution fails, making sustained success dependent on operational competence rather than just political will",
+        "significance": "high"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Private payers' losses stabilize over time as market segments rather than collapses - their moderate power enables adaptation to coexistence with public option rather than elimination",
+        "significance": "medium"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Provider impacts reverse from strongly negative to neutral as consolidation and efficiency gains offset payment rate reductions, demonstrating healthcare system's adaptive capacity",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_006",
+    "name": "Employer Direct Contracting",
+    "description": "Fortune 500 coalition contracts directly with provider systems",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 4,
+      "providers": 6,
+      "payers": 4,
+      "government": 7,
+      "suppliers": 6
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": 2,
+          "power": 4
+        },
+        "providers": {
+          "score": 7,
+          "power": 6
+        },
+        "payers": {
+          "score": -8,
+          "power": 4
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 6
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 4,
+          "power": 4
+        },
+        "providers": {
+          "score": 5,
+          "power": 6
+        },
+        "payers": {
+          "score": -4,
+          "power": 4
+        },
+        "government": {
+          "score": 2,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 4
+        },
+        "providers": {
+          "score": 3,
+          "power": 6
+        },
+        "payers": {
+          "score": 1,
+          "power": 4
+        },
+        "government": {
+          "score": 4,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 6
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": 2,
+          "power": 4
+        },
+        "providers": {
+          "score": 7,
+          "power": 6
+        },
+        "payers": {
+          "score": -8,
+          "power": 4
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 6
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 4,
+          "power": 4
+        },
+        "providers": {
+          "score": 5,
+          "power": 6
+        },
+        "payers": {
+          "score": -4,
+          "power": 4
+        },
+        "government": {
+          "score": 2,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 4
+        },
+        "providers": {
+          "score": 3,
+          "power": 6
+        },
+        "payers": {
+          "score": 1,
+          "power": 4
+        },
+        "government": {
+          "score": 4,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 6
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Employed patients gain access to simplified, integrated care with reduced administrative friction and potentially lower out-of-pocket costs. However, choice may be limited to contracted providers, and access depends entirely on employer participation.",
+        "providers": "Provider systems with moderate power secure guaranteed volume and predictable revenue streams at 150% Medicare rates, which is often higher than current negotiated rates. They gain leverage by contracting directly with large purchasers, bypassing insurer intermediaries.",
+        "payers": "Traditional insurers face severe revenue loss as their core business is disintermediated. Despite their existing power base, they're reduced to stop-loss functions only, losing premium revenue and medical management control over large employer segments.",
+        "government": "Government sees mixed immediate effects - potential Medicare cost pressure from reference pricing but reduced regulatory burden from direct contracting. Their substantial power allows them to monitor without immediate intervention.",
+        "suppliers": "Medical device and pharmaceutical companies benefit from streamlined contracting processes and potentially more predictable demand forecasting, though volume guarantees remain uncertain in early implementation."
+      },
+      "fiveYear": {
+        "patients": "Patient benefits become more established with improved care coordination and cost transparency. Employer-sponsored care delivery matures, offering more comprehensive services and potentially better health outcomes through integrated models.",
+        "providers": "Providers maintain strong position but face increased scrutiny on outcomes and efficiency. The initial revenue boost stabilizes, but they must demonstrate value through improved quality metrics and cost management to maintain contracts.",
+        "payers": "Insurers begin adapting by developing new service models, risk management products, and potentially acquiring or partnering with provider systems. Their traditional power base helps them pivot, though at reduced market share.",
+        "government": "Government benefits from natural market-based cost control mechanisms and reduced administrative complexity. The success of direct contracting models may inform broader policy approaches and reduce pressure for dramatic healthcare reform.",
+        "suppliers": "Suppliers benefit from more direct relationships with integrated delivery systems and employers, enabling better product development alignment and more efficient distribution channels. Innovation partnerships with employers emerge."
+      },
+      "tenYear": {
+        "patients": "Long-term patient benefits solidify through mature integrated care systems, better prevention programs, and significant cost savings. However, market consolidation may eventually limit choice and create new dependencies on employer-sponsored systems.",
+        "providers": "Providers face margin pressure as the model matures and employers become more sophisticated purchasers. Competition intensifies, and only the most efficient systems maintain strong positions. Consolidation accelerates among providers.",
+        "payers": "Insurers complete their transformation into specialized risk management and analytics companies, potentially recovering market position through new value propositions. Some successfully integrate vertically with providers or employers.",
+        "government": "Government realizes substantial benefits from reduced healthcare cost inflation and administrative simplification. The model's success may reduce Medicare cost pressures and provide a template for broader healthcare delivery reform.",
+        "suppliers": "Suppliers achieve strong positions in the evolved ecosystem through direct partnerships with integrated employer-provider networks, enabling more targeted innovation and efficient resource allocation across consolidated purchasing entities."
+      }
+    },
+    "confidenceLevel": "medium",
+    "confidenceReasoning": "While direct contracting trends are well-established with clear precedents (Amazon, Berkshire Hathaway healthcare initiatives), the scale and coalition effects create uncertainty. Regulatory responses, market consolidation dynamics, and the actual sustainability of 150% Medicare pricing remain variable factors that could significantly alter outcomes.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Payers experience the most dramatic power shift, losing their traditional intermediary role despite initially moderate power, while providers gain leverage by becoming direct partners with large purchasers",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Suppliers emerge as unexpected winners by gaining more direct, strategic relationships with consolidated purchasers, enabling better innovation alignment and reduced transaction costs",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Provider benefits peak immediately then gradually decline as employers become sophisticated healthcare purchasers and competition intensifies, demonstrating the temporary nature of early-mover advantages",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Government benefits significantly despite reduced direct control, as market-based cost control mechanisms achieve policy objectives more efficiently than regulatory approaches",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_007",
+    "name": "Site-Neutral Payment Implementation",
+    "description": "All services paid at ASC rates regardless of location",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 4,
+      "providers": 5,
+      "payers": 8,
+      "government": 9,
+      "suppliers": 7
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": -2,
+          "power": 4
+        },
+        "providers": {
+          "score": -4,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 3,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 6,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 5,
+          "power": 7
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 5,
+          "power": 4
+        },
+        "providers": {
+          "score": 2,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 7,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": -2,
+          "power": 4
+        },
+        "providers": {
+          "score": -4,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 3,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 3,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 6,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 5,
+          "power": 7
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 5,
+          "power": 4
+        },
+        "providers": {
+          "score": 2,
+          "power": 5
+        },
+        "payers": {
+          "score": 7,
+          "power": 8
+        },
+        "government": {
+          "score": 7,
+          "power": 9
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Short-term disruption as hospitals reduce services and ASCs face capacity constraints. Limited patient power (4) means they absorb immediate access issues and potential quality variations during transition period.",
+        "providers": "Hospitals face severe revenue shock with 30% outpatient revenue drop, forcing immediate cost-cutting and service reductions. ASCs benefit but can't immediately absorb full demand. Provider power (5) insufficient to resist government mandate.",
+        "payers": "Immediate substantial cost savings from elimination of hospital facility fees. High payer power (8) allows them to quickly implement changes and capture savings while maintaining network adequacy through ASC partnerships.",
+        "government": "Achieves primary policy objective of cost reduction while demonstrating regulatory authority. High government power (9) enables successful implementation despite provider resistance, showing effectiveness of site-neutral payment policy.",
+        "suppliers": "Mixed immediate impact as hospital purchasing declines but ASC demand increases. Supplier power (7) allows for some price negotiations with expanding ASCs, though overall market disruption creates uncertainty."
+      },
+      "fiveYear": {
+        "patients": "Access improves as ASC capacity expands and competition increases. Lower costs and more convenient outpatient options emerge. Patients begin benefiting from efficiency gains despite limited direct power in system.",
+        "providers": "Hospitals complete painful restructuring but struggle with reduced margins. ASCs thrive with doubled market share, creating new provider winners. Overall provider impact remains negative due to hospital dominance in current system.",
+        "payers": "Sustained cost savings compound over time. High payer power allows them to shape new market dynamics, negotiating favorable rates with expanded ASC networks while maintaining pressure on hospital pricing.",
+        "government": "Policy success becomes evident through sustained cost reductions and improved market efficiency. High government power enables fine-tuning of regulations and resistance to reversal attempts by affected hospital systems.",
+        "suppliers": "Adapt to new market structure with stronger ASC relationships. Equipment manufacturers benefit from ASC expansion while pharmaceutical companies adjust to new purchasing patterns. Supplier power enables successful market repositioning."
+      },
+      "tenYear": {
+        "patients": "Full benefits realized through lower costs, improved access, and quality competition between settings. Market maturity provides patients with optimal outcomes despite their limited direct power in healthcare decisions.",
+        "providers": "New equilibrium emerges with lean hospital operations focused on complex care and thriving ASC sector. Hospitals that successfully adapted show recovery, while ASCs become established major players in healthcare delivery.",
+        "payers": "Long-term cost containment achieved with mature competitive market. Payers maintain strong position through sustained savings and ability to direct patients to most efficient settings based on clinical appropriateness.",
+        "government": "Policy demonstrates long-term healthcare cost control success, potentially serving as model for other reforms. Government power validated through sustained market transformation and improved healthcare economics.",
+        "suppliers": "Fully adapted to bifurcated market with specialized strategies for hospital vs. ASC segments. Innovation driven by competitive pressures creates new opportunities, with supplier power enabling market leadership positions."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "Site-neutral payment has clear precedent in Medicare policy and measurable financial impacts. The 30% hospital revenue reduction and ASC market doubling provide concrete parameters for analysis. Government's high power (9) and payers' strong position (8) make successful implementation highly likely, while provider power (5) is insufficient to prevent change.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Government's superior power (9) successfully overrides provider resistance (5), demonstrating how regulatory authority can reshape healthcare markets despite industry opposition",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Patients become long-term winners despite lowest power (4), benefiting from improved access and lower costs as market forces align in their favor",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Providers shift from immediate losers (-4) to long-term modest winners (+2) as ASC growth compensates for hospital losses and new equilibrium emerges",
+        "significance": "medium"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Suppliers benefit despite provider sector disruption due to ASC expansion driving equipment demand and creating new market opportunities",
+        "significance": "medium"
+      },
+      {
+        "type": "power_dynamic",
+        "description": "Payers' high power (8) enables them to be consistent winners across all timeframes, leveraging policy change to achieve sustained cost advantages",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_008",
+    "name": "Tech Platform Market Entry",
+    "description": "Amazon, Apple, CVS build integrated primary care networks",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 5,
+      "providers": 5,
+      "payers": 6,
+      "government": 7,
+      "suppliers": 9
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 5
+        },
+        "providers": {
+          "score": -6,
+          "power": 4
+        },
+        "payers": {
+          "score": -2,
+          "power": 6
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 9
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 6,
+          "power": 6
+        },
+        "providers": {
+          "score": -4,
+          "power": 3
+        },
+        "payers": {
+          "score": 2,
+          "power": 5
+        },
+        "government": {
+          "score": 1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 8,
+          "power": 10
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 5,
+          "power": 7
+        },
+        "providers": {
+          "score": -2,
+          "power": 3
+        },
+        "payers": {
+          "score": 4,
+          "power": 4
+        },
+        "government": {
+          "score": 3,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 9,
+          "power": 10
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 5
+        },
+        "providers": {
+          "score": -6,
+          "power": 4
+        },
+        "payers": {
+          "score": -2,
+          "power": 6
+        },
+        "government": {
+          "score": -1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 9
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 6,
+          "power": 6
+        },
+        "providers": {
+          "score": -4,
+          "power": 3
+        },
+        "payers": {
+          "score": 2,
+          "power": 5
+        },
+        "government": {
+          "score": 1,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 8,
+          "power": 10
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 5,
+          "power": 7
+        },
+        "providers": {
+          "score": -2,
+          "power": 3
+        },
+        "payers": {
+          "score": 4,
+          "power": 4
+        },
+        "government": {
+          "score": 3,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 9,
+          "power": 10
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Patients gain immediate access to convenient, tech-enabled care with better scheduling and user experience. However, their moderate power level (5) limits their ability to demand specific features or pricing. Early benefits include 24/7 virtual access and integrated health data.",
+        "providers": "Traditional providers face significant disruption as tech platforms capture market share with superior capital and technology. Their moderate power (4) proves insufficient against tech giants' resources. Revenue drops as patient volume shifts to tech-enabled competitors.",
+        "payers": "Payers face mixed immediate impacts - potential cost savings from tech efficiency but loss of negotiating power against Amazon/Apple. Their moderate-high power (6) helps maintain some influence, but new entrants disrupt established relationships.",
+        "government": "Government experiences regulatory uncertainty and concerns about market concentration. Their high power (7) provides oversight capability, but immediate response is cautious as they assess antitrust implications and patient safety in new care models.",
+        "suppliers": "Tech platforms represent massive new customers with deep pockets. Suppliers' highest power level (9) allows them to capitalize immediately, securing favorable contracts with Amazon, Apple, CVS while maintaining existing relationships."
+      },
+      "fiveYear": {
+        "patients": "Patient experience significantly improves through integrated health ecosystems, AI-driven insights, and seamless care coordination. Their growing power (6) reflects increased choice and tech platforms competing for their loyalty with enhanced services and lower costs.",
+        "providers": "Traditional providers continue losing market share but those who adapt survive by partnering with tech platforms or specializing. Reduced power (3) forces consolidation and transformation. Some find niches in complex care that tech platforms haven't mastered.",
+        "payers": "Payers adapt by partnering with tech platforms and leveraging new data streams for better risk assessment. Reduced power (5) as tech companies potentially integrate insurance functions, but collaboration opportunities emerge for mutual benefit.",
+        "government": "Government establishes clearer regulatory frameworks for tech healthcare platforms. Maintained power (7) enables effective oversight while benefiting from innovation that could reduce Medicare/Medicaid costs and improve population health outcomes.",
+        "suppliers": "Suppliers thrive as tech platforms scale operations and demand advanced technologies. Maximum power (10) allows them to command premium pricing for AI, cloud infrastructure, and specialized medical devices as the market expands rapidly."
+      },
+      "tenYear": {
+        "patients": "Patients enjoy mature, highly personalized healthcare ecosystems with predictive care and seamless integration across services. Increased power (7) from multiple competing platforms gives them unprecedented choice and influence over their care experience.",
+        "providers": "Surviving providers have found sustainable niches in specialized care or successful tech partnerships. Reduced power (3) but stabilized position as the market reaches equilibrium between tech-enabled and traditional care delivery models.",
+        "payers": "Traditional payers consolidate or transform into technology-enabled entities. Reduced power (4) as tech platforms capture more of the value chain, but successful adaptation leads to new revenue models and improved efficiency.",
+        "government": "Government benefits from improved population health data and potentially lower healthcare costs. Increased power (8) through refined regulatory frameworks and successful integration of innovation with public health goals and safety standards.",
+        "suppliers": "Suppliers dominate as healthcare becomes increasingly technology-dependent. Maximum power (10) with established partnerships across all major platforms, driving continuous innovation and commanding premium valuations in the evolved healthcare ecosystem."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "High confidence based on clear precedents of tech platform market entry in other industries, substantial capital backing of named companies, demonstrated consumer preference for integrated digital experiences, and observable early-stage execution of these strategies. The direction and magnitude of disruption follows predictable patterns from retail, finance, and media sectors.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Suppliers emerge as the ultimate winners, leveraging their essential technology position to gain power and profits across all market entrants",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Patients unexpectedly gain significant power over time as tech platforms compete intensely for their loyalty, reversing traditional healthcare power dynamics",
+        "significance": "high"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Government power increases long-term despite initial disruption, as tech platforms require regulatory legitimacy and data creates new oversight opportunities",
+        "significance": "medium"
+      },
+      {
+        "type": "time_dependent",
+        "description": "Provider losses moderate over time as market stabilizes and specialization opportunities emerge, demonstrating adaptation rather than elimination",
+        "significance": "medium"
+      },
+      {
+        "type": "power_dynamic",
+        "description": "Payers face the most sustained power erosion as tech platforms threaten to integrate their functions while providing superior data and user experience",
+        "significance": "high"
+      }
+    ]
+  },
+  {
+    "id": "ps_009",
+    "name": "Medicare Advantage Becomes Dominant",
+    "description": "MA reaches 75% of Medicare, managed care spreads to traditional",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 2,
+      "providers": 6,
+      "payers": 9,
+      "government": 8,
+      "suppliers": 5
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": -4,
+          "power": 2
+        },
+        "providers": {
+          "score": -3,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 10
+        },
+        "government": {
+          "score": 3,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 2,
+          "power": 4
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -2,
+          "power": 2
+        },
+        "providers": {
+          "score": 1,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": 1,
+          "power": 6
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -1,
+          "power": 2
+        },
+        "providers": {
+          "score": 3,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": -2,
+          "power": 5
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": -4,
+          "power": 2
+        },
+        "providers": {
+          "score": -3,
+          "power": 5
+        },
+        "payers": {
+          "score": 8,
+          "power": 10
+        },
+        "government": {
+          "score": 3,
+          "power": 7
+        },
+        "suppliers": {
+          "score": 2,
+          "power": 4
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": -2,
+          "power": 2
+        },
+        "providers": {
+          "score": 1,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": 1,
+          "power": 6
+        },
+        "suppliers": {
+          "score": 4,
+          "power": 6
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": -1,
+          "power": 2
+        },
+        "providers": {
+          "score": 3,
+          "power": 4
+        },
+        "payers": {
+          "score": 9,
+          "power": 10
+        },
+        "government": {
+          "score": -2,
+          "power": 5
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Face immediate access restrictions through universal prior authorization and network limitations. Low power (2) means inability to resist these changes despite negative impacts on care access.",
+        "providers": "Experience administrative burden increases and reduced autonomy under MA-style management. Moderate power (6 reduced to 5) allows some resistance but cannot prevent immediate workflow disruptions.",
+        "payers": "Massive revenue opportunity managing 75% of Medicare with normalized risk adjustment gaming. High power (9 increased to 10) enables capture of management fees and favorable contract terms.",
+        "government": "Achieves cost control objectives through private management but loses some direct oversight. High power (8 reduced to 7) reflects shared control with private payers.",
+        "suppliers": "Mixed impact as MA plans negotiate harder on pricing but volume increases significantly. Power decreases from 5 to 4 as payers gain leverage in consolidated market."
+      },
+      "fiveYear": {
+        "patients": "Access issues persist but some adaptation occurs. Care coordination may improve in some MA plans. Power remains low (2) with minimal ability to influence system design.",
+        "providers": "Begin adapting to managed care requirements, some benefit from care coordination tools. Power further erodes to 4 as employment by health systems increases under MA pressure.",
+        "payers": "Optimize risk adjustment and prior authorization systems, achieving maximum profitability. Power solidifies at 10 as they become indispensable to Medicare operations.",
+        "government": "Realizes some cost savings but faces growing concerns about access and quality. Power continues declining to 6 as dependence on private management grows.",
+        "suppliers": "Adapt business models to MA requirements, some benefit from integrated delivery partnerships. Power increases to 6 as successful adaptation creates new opportunities."
+      },
+      "tenYear": {
+        "patients": "System stabilizes with mixed outcomes - some benefit from coordination, others face persistent access barriers. Power remains minimal (2) in increasingly corporate healthcare system.",
+        "providers": "Those who adapt to value-based care models see benefits, others struggle. Power stabilizes at low level (4) in consolidated, managed care-dominated environment.",
+        "payers": "Achieve dominant position in Medicare with optimized profit extraction. Power peaks at 10 as they become the primary interface between government and healthcare delivery.",
+        "government": "Faces political pressure over access issues and profit extraction from public programs. Power erodes to 5 as policy options become limited by system dependence on private management.",
+        "suppliers": "Winners and losers emerge based on ability to integrate with MA plans and demonstrate value. Power increases to 7 for successful companies in consolidated market."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "Strong historical precedent from commercial managed care expansion and current MA growth trends. Clear financial incentives and power dynamics make outcomes highly predictable. Regulatory capture patterns are well-documented in healthcare policy.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Payers achieve unprecedented dominance by becoming indispensable intermediaries between government and healthcare delivery, essentially privatizing Medicare administration",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Government initially benefits from cost control but becomes trapped in system dependence, ultimately losing significant policy flexibility and oversight capability",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent_shift",
+        "description": "Provider power erodes progressively as managed care tools force consolidation and employment relationships, fundamentally altering the physician-patient relationship",
+        "significance": "high"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Patients show slight improvement over time not through empowerment but through system adaptation and lowered expectations, masking underlying access restrictions",
+        "significance": "medium"
+      },
+      {
+        "type": "market_transformation",
+        "description": "Suppliers face a bifurcated outcome where scale and integration capability determine survival, accelerating healthcare industry consolidation",
+        "significance": "medium"
+      }
+    ]
+  },
+  {
+    "id": "ps_010",
+    "name": "Scope of Practice Expansion",
+    "description": "NPs/PAs gain full practice authority in 40+ states",
+    "changeType": "policy",
+    "changeDrivers": [
+      "market-dynamics",
+      "regulation"
+    ],
+    "defaultPower": {
+      "patients": 4,
+      "providers": 6,
+      "payers": 7,
+      "government": 8,
+      "suppliers": 7
+    },
+    "theoreticalImpacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 6
+        },
+        "payers": {
+          "score": 4,
+          "power": 7
+        },
+        "government": {
+          "score": 2,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 5,
+          "power": 5
+        },
+        "providers": {
+          "score": -1,
+          "power": 5
+        },
+        "payers": {
+          "score": 6,
+          "power": 7
+        },
+        "government": {
+          "score": 4,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 8
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 6
+        },
+        "providers": {
+          "score": 2,
+          "power": 4
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 8,
+          "power": 8
+        }
+      }
+    },
+    "impacts": {
+      "immediate": {
+        "patients": {
+          "score": 3,
+          "power": 4
+        },
+        "providers": {
+          "score": -2,
+          "power": 6
+        },
+        "payers": {
+          "score": 4,
+          "power": 7
+        },
+        "government": {
+          "score": 2,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 6,
+          "power": 7
+        }
+      },
+      "fiveYear": {
+        "patients": {
+          "score": 5,
+          "power": 5
+        },
+        "providers": {
+          "score": -1,
+          "power": 5
+        },
+        "payers": {
+          "score": 6,
+          "power": 7
+        },
+        "government": {
+          "score": 4,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 7,
+          "power": 8
+        }
+      },
+      "tenYear": {
+        "patients": {
+          "score": 6,
+          "power": 6
+        },
+        "providers": {
+          "score": 2,
+          "power": 4
+        },
+        "payers": {
+          "score": 8,
+          "power": 8
+        },
+        "government": {
+          "score": 5,
+          "power": 8
+        },
+        "suppliers": {
+          "score": 8,
+          "power": 8
+        }
+      }
+    },
+    "justifications": {
+      "immediate": {
+        "patients": "Patients gain improved access to care through expanded NP/PA services and retail health locations, reducing wait times. However, their moderate power limits ability to influence quality standards or push for additional benefits beyond basic access improvements.",
+        "providers": "Physicians face immediate disruption to traditional employment models and income potential as NPs/PAs gain independence. Their moderate power allows some resistance through professional organizations, but cannot stop the regulatory changes already implemented. NPs/PAs benefit but physician losses outweigh gains initially.",
+        "payers": "Payers benefit from lower reimbursement rates for NP/PA services compared to physicians, reducing costs. Their strong power position allows them to rapidly adjust networks and contracts to favor lower-cost providers while maintaining coverage.",
+        "government": "Government achieves policy goal of addressing physician shortages through scope expansion. Their high power enabled the regulatory changes, though immediate implementation costs and political pushback from physician groups create some challenges.",
+        "suppliers": "Retail health chains and technology companies benefit significantly from rapid expansion opportunities. Their strong market position allows them to quickly scale NP-staffed locations and capture market share from traditional physician practices."
+      },
+      "fiveYear": {
+        "patients": "Patients see sustained access improvements with more convenient care locations and reduced costs. Growing patient satisfaction with NP/PA care increases their collective power to demand continued expansion and quality improvements.",
+        "providers": "Provider power diminishes as the market adjusts to new workforce models. Physicians adapt through specialization and collaborative care models, while NPs/PAs establish independent practices. Overall provider fragmentation reduces collective bargaining power.",
+        "payers": "Payers continue benefiting from cost savings and gain more leverage over provider networks. Their strong position allows them to shape new payment models that favor mid-level providers for routine care.",
+        "government": "Government sees positive outcomes from policy changes with improved access metrics and cost containment. Political support grows as shortages are addressed, though ongoing regulatory refinement requires continued attention.",
+        "suppliers": "Suppliers significantly expand market presence through retail health networks and technology platforms supporting independent NP/PA practices. Their enhanced power comes from controlling key distribution channels and practice management systems."
+      },
+      "tenYear": {
+        "patients": "Patients emerge as clear winners with substantially improved access, lower costs, and more convenient care options. Their increased power stems from demonstrated satisfaction with expanded scope models and ability to choose among diverse provider types.",
+        "providers": "Physician power significantly erodes as NPs/PAs establish independent market presence and retail chains dominate routine care. However, physicians find stability in specialized roles and complex care management, creating a more stratified but balanced provider ecosystem.",
+        "payers": "Payers achieve maximum benefit from permanently lower cost structure and increased leverage over fragmented provider market. Their strong position allows them to dictate terms across the new multi-tiered provider landscape.",
+        "government": "Government claims long-term policy success with resolved workforce shortages and improved population health metrics. Sustained positive outcomes strengthen their position for future healthcare workforce interventions.",
+        "suppliers": "Suppliers reach dominant position as retail health becomes standard care delivery model. Their control over technology platforms, practice management, and care delivery locations gives them unprecedented power in the healthcare ecosystem."
+      }
+    },
+    "confidenceLevel": "high",
+    "confidenceReasoning": "This scenario builds on well-established trends already occurring across multiple states. Historical precedent from states with full practice authority provides clear evidence of outcomes. The economic incentives strongly favor expansion, and regulatory momentum is clearly established. Market forces and stakeholder positions are well-defined with predictable responses.",
+    "insights": [
+      {
+        "type": "power_dynamic",
+        "description": "Traditional physician power erodes dramatically as scope expansion fragments the provider market and eliminates physician gatekeeping role",
+        "significance": "high"
+      },
+      {
+        "type": "surprising_winner",
+        "description": "Patients emerge as the biggest long-term winners, gaining both better access and increased power to shape care delivery models",
+        "significance": "high"
+      },
+      {
+        "type": "counter_intuitive",
+        "description": "Suppliers become the most powerful stakeholder by controlling the infrastructure that enables NP/PA independence, rather than just supplying traditional practices",
+        "significance": "high"
+      },
+      {
+        "type": "time_dependent",
+        "description": "Provider impacts shift from negative disruption to positive adaptation as the market stratifies between routine care (NP/PA) and complex care (physicians)",
+        "significance": "medium"
+      },
+      {
+        "type": "power_dynamic",
+        "description": "Payers gain unprecedented leverage as provider fragmentation eliminates unified resistance to contract terms and payment models",
+        "significance": "high"
+      }
+    ]
+  }
+]
