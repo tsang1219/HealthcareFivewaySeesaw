@@ -427,7 +427,6 @@ export default function HomePage() {
       
       // Apply zero-sum rebalancing if we have power relationships
       if (powerRelationships) {
-        console.log('[DEBUG] Zero-sum rebalancing ENABLED - powerRelationships:', powerRelationships);
         try {
           const currentPowerLevels: PowerLevels = {
             patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
@@ -437,18 +436,12 @@ export default function HomePage() {
             suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
           };
           
-          console.log('[DEBUG] Applying rebalancing for', stakeholder, 'from', currentPowerLevels[stakeholder as StakeholderId], 'to', newValue);
-          console.log('[DEBUG] Current power levels:', currentPowerLevels);
-          
           const { newPowerLevels, affected } = applyPowerRebalancing(
             stakeholder as StakeholderId,
             newValue,
             currentPowerLevels,
             powerRelationships
           );
-          
-          console.log('[DEBUG] Rebalancing result - newPowerLevels:', newPowerLevels);
-          console.log('[DEBUG] Affected stakeholders:', affected);
           
           // Update all affected power levels
           setCurrentPower(newPowerLevels as Record<string, number>);
@@ -480,8 +473,6 @@ export default function HomePage() {
         }
       } else {
         // Fallback to simple power adjustment without rebalancing
-        console.log('[DEBUG] Zero-sum rebalancing DISABLED - powerRelationships is null, using simple scaling');
-        console.log('[DEBUG] Scenario powerScenarioId:', (currentScenario as any).powerScenarioId);
         setCurrentPower(prev => ({
           ...prev,
           [stakeholder]: newValue
