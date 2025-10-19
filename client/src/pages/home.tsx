@@ -11,6 +11,7 @@ import {
   Trash2,
   AlertCircle,
   ChevronDown,
+  ChevronUp,
   Briefcase,
   Heart,
   UserCheck,
