@@ -569,10 +569,10 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[450px]">
-                  {/* SVG Chart - centered with z-index to ensure lines are visible */}
+                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[450px] pb-20">
+                  {/* SVG Chart - centered */}
                   <div
-                    className="flex justify-center relative z-10 pointer-events-none"
+                    className="flex justify-center overflow-visible"
                     data-testid="starburst-chart"
                   >
                     <svg
@@ -738,7 +738,6 @@ export default function HomePage() {
                   </div>
 
                   {/* Cards with absolute positioning around the SVG */}
-                  <div className="relative z-20 pointer-events-none">
                   {chartData.map((item: any, index: number) => {
                     const stakeholderId =
                       viewMode === "main"
@@ -756,9 +755,9 @@ export default function HomePage() {
 
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
-                      // Responsive values - mobile vs desktop (moved closer to SVG edges, patient card raised)
+                      // Responsive values - mobile vs desktop (moved closer to SVG edges)
                       const topBottomPos = isMobile ? '4px' : '10px';
-                      const centerBottom = isMobile ? '-30px' : '-40px';
+                      const centerBottom = isMobile ? '-50px' : '-70px';
                       const cardWidth = isMobile ? '150px' : '220px';
                       const centerWidth = isMobile ? '170px' : '240px';
                       const leftRightPos = isMobile ? '4px' : '10px';
@@ -865,7 +864,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent pointer-events-auto ${positioning.textAlign}`}
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent ${positioning.textAlign}`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
@@ -950,7 +949,6 @@ export default function HomePage() {
                       </div>
                     );
                   })}
-                  </div>
                 </div>
                 
                 {/* Legend Button - Positioned bottom-right below cards */}
