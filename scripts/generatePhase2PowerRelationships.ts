@@ -59,22 +59,21 @@ RELATIONSHIP RULES:
 - transferRatio: Proportion of the power change that gets redistributed (0.0-1.0)
 
 POWER JUSTIFICATIONS:
-Explain why each stakeholder has their specific power level in this scenario. Focus on:
-- Market structure and concentration
-- Regulatory framework
-- Political influence and lobbying
-- Information asymmetries
-- Collective action capabilities
+Explain why each stakeholder has their specific power level in this scenario.
+- ULTRA-CONCISE: Max 150 characters per justification
+- NO power scores or numeric references
+- Focus on structural/political factors
+- Example: "Consolidated hospital systems control 70% of physician employment and dominate metro markets."
 
 Return ONLY valid JSON matching this structure:
 {
   "powerScenarioId": "${scenario.id}",
   "powerJustifications": {
-    "patients": "Explanation of why patients have power ${scenario.defaultPower.patients}/10...",
-    "providers": "Explanation of why providers have power ${scenario.defaultPower.providers}/10...",
-    "payers": "Explanation of why payers have power ${scenario.defaultPower.payers}/10...",
-    "government": "Explanation of why government has power ${scenario.defaultPower.government}/10...",
-    "suppliers": "Explanation of why suppliers have power ${scenario.defaultPower.suppliers}/10..."
+    "patients": "Max 150 char explanation - NO power scores...",
+    "providers": "Max 150 char explanation - NO power scores...",
+    "payers": "Max 150 char explanation - NO power scores...",
+    "government": "Max 150 char explanation - NO power scores...",
+    "suppliers": "Max 150 char explanation - NO power scores..."
   },
   "relationships": {
     "patients": {
