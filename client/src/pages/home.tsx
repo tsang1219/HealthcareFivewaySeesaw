@@ -551,7 +551,7 @@ export default function HomePage() {
           )}
 
           {/* Chart section - Always visible */}
-          <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:p-6">
+          <div className="md:p-6">
             {currentScenario ? (
               <>
                 <div className="mb-2 md:mb-6">
@@ -569,7 +569,7 @@ export default function HomePage() {
                       </div>
                     )}
                   </div>
-                  <div className="p-2 md:p-3 bg-muted/30 rounded-md border border-border/50">
+                  <div className="p-2 md:p-3 bg-muted/30 rounded-md">
                     <p
                       className="text-sm md:text-base text-foreground"
                       data-testid="scenario-description"
