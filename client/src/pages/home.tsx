@@ -92,7 +92,7 @@ export default function HomePage() {
   >(null);
   const [isMobile, setIsMobile] = useState(() => {
     // Initialize on mount
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       return window.innerWidth < 768;
     }
     return false;
@@ -104,8 +104,8 @@ export default function HomePage() {
       setIsMobile(window.innerWidth < 768);
     };
     checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   const { data: scenarios = [] } = useQuery({
@@ -321,9 +321,7 @@ export default function HomePage() {
                       {generateMutation.isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>
-                            {Math.round(loadingProgress)}%
-                          </span>
+                          <span>{Math.round(loadingProgress)}%</span>
                         </>
                       ) : (
                         <span>Generate</span>
@@ -543,7 +541,10 @@ export default function HomePage() {
                     </h2>
                     {currentScenario.confidenceLevel && (
                       <div className="inline-block px-1.5 md:px-2 py-0.5 bg-muted rounded text-xs flex-shrink-0">
-                        <span className="font-medium"><span className="md:hidden">Conf:</span><span className="hidden md:inline">Confidence:</span></span>{" "}
+                        <span className="font-medium">
+                          <span className="md:hidden">Conf:</span>
+                          <span className="hidden md:inline">Confidence:</span>
+                        </span>{" "}
                         {currentScenario.confidenceLevel}
                       </div>
                     )}
@@ -582,11 +583,33 @@ export default function HomePage() {
                     >
                       {/* Define drop shadow filter for icons */}
                       <defs>
-                        <filter id="iconShadow" x="-50%" y="-50%" width="200%" height="200%">
-                          <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
+                        <filter
+                          id="iconShadow"
+                          x="-50%"
+                          y="-50%"
+                          width="200%"
+                          height="200%"
+                        >
+                          <feDropShadow
+                            dx="0"
+                            dy="2"
+                            stdDeviation="3"
+                            floodOpacity="0.3"
+                          />
                         </filter>
-                        <filter id="spokeShadow" x="-100%" y="-100%" width="300%" height="300%">
-                          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodOpacity="0.15"/>
+                        <filter
+                          id="spokeShadow"
+                          x="-100%"
+                          y="-100%"
+                          width="300%"
+                          height="300%"
+                        >
+                          <feDropShadow
+                            dx="0"
+                            dy="1"
+                            stdDeviation="1.5"
+                            floodOpacity="0.15"
+                          />
                         </filter>
                       </defs>
                       {chartData.map((item: any, index: number) => {
@@ -632,29 +655,48 @@ export default function HomePage() {
 
                         // Icon mapping for sub-stakeholders in SVG
                         const getSvgIcon = (stakeholder: string) => {
-                          if (viewMode === 'main') {
-                            return stakeholder === "Patients" ? Users
-                              : stakeholder === "Providers" ? Building2
-                              : stakeholder === "Payers" ? CreditCard
-                              : stakeholder === "Government" ? Landmark
-                              : Package;
+                          if (viewMode === "main") {
+                            return stakeholder === "Patients"
+                              ? Users
+                              : stakeholder === "Providers"
+                                ? Building2
+                                : stakeholder === "Payers"
+                                  ? CreditCard
+                                  : stakeholder === "Government"
+                                    ? Landmark
+                                    : Package;
                           }
-                          
+
                           const iconMap: Record<string, any> = {
-                            'Commercial': Briefcase, 'Medicare': Heart, 'Medicaid': UserCheck,
-                            'Uninsured': UserX, 'Advocacy': Megaphone,
-                            'Hospitals': Hospital, 'Physicians': Stethoscope, 'Behavioral': Brain,
-                            'Post-Acute': Bed, 'Ambulatory': Activity,
-                            'Insurers': Shield, 'Employers': Building, 'PBMs': Pill,
-                            'Gov Programs': BadgeDollarSign, 'Brokers': Handshake,
-                            'Program Admin': FileText, 'Regulatory': Scale, 'Public Health': HeartPulse,
-                            'Policy': BookOpen, 'State/Local': MapPin,
-                            'Pharma': Tablets, 'Devices': Syringe, 'Health IT': Laptop,
-                            'Digital': Smartphone, 'Services': Wrench,
+                            Commercial: Briefcase,
+                            Medicare: Heart,
+                            Medicaid: UserCheck,
+                            Uninsured: UserX,
+                            Advocacy: Megaphone,
+                            Hospitals: Hospital,
+                            Physicians: Stethoscope,
+                            Behavioral: Brain,
+                            "Post-Acute": Bed,
+                            Ambulatory: Activity,
+                            Insurers: Shield,
+                            Employers: Building,
+                            PBMs: Pill,
+                            "Gov Programs": BadgeDollarSign,
+                            Brokers: Handshake,
+                            "Program Admin": FileText,
+                            Regulatory: Scale,
+                            "Public Health": HeartPulse,
+                            Policy: BookOpen,
+                            "State/Local": MapPin,
+                            Pharma: Tablets,
+                            Devices: Syringe,
+                            "Health IT": Laptop,
+                            Digital: Smartphone,
+                            Services: Wrench,
                           };
                           return iconMap[stakeholder] || Package;
                         };
-                        
+
                         const IconComponent = getSvgIcon(item.stakeholder);
 
                         // Icon size proportional to circle radius
@@ -674,7 +716,10 @@ export default function HomePage() {
                               strokeWidth={5}
                               strokeLinecap="round"
                               opacity={0.95}
-                              style={{ transition: 'x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease' }}
+                              style={{
+                                transition:
+                                  "x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease",
+                              }}
                             />
 
                             {/* Circle at endpoint */}
@@ -685,7 +730,10 @@ export default function HomePage() {
                               fill={color}
                               opacity={0.9}
                               filter="url(#iconShadow)"
-                              style={{ transition: 'cx 0.5s ease, cy 0.5s ease, r 0.5s ease, fill 0.5s ease' }}
+                              style={{
+                                transition:
+                                  "cx 0.5s ease, cy 0.5s ease, r 0.5s ease, fill 0.5s ease",
+                              }}
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
@@ -753,112 +801,180 @@ export default function HomePage() {
                           ].justifications[timeframe][stakeholderId];
 
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
-                    const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
+                    const getCardPositioning = (
+                      stakeholder: string,
+                      itemIndex: number,
+                      isSubView: boolean,
+                    ) => {
                       // Responsive values - mobile vs desktop (moved closer to SVG edges)
-                      const topBottomPos = isMobile ? '4px' : '10px';
-                      const centerBottom = isMobile ? '-50px' : '-70px';
-                      const cardWidth = isMobile ? '150px' : '220px';
-                      const centerWidth = isMobile ? '170px' : '240px';
-                      const leftRightPos = isMobile ? '4px' : '10px';
-                      
+                      const topBottomPos = isMobile ? "4px" : "10px";
+                      const centerBottom = isMobile ? "-50px" : "-70px";
+                      const cardWidth = isMobile ? "150px" : "220px";
+                      const centerWidth = isMobile ? "170px" : "240px";
+                      const leftRightPos = isMobile ? "4px" : "10px";
+
                       // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
                         const positions = [
-                          { position: { top: topBottomPos, left: leftRightPos }, width: cardWidth, textAlign: 'text-left' },      // 0: top-left
-                          { position: { top: topBottomPos, right: leftRightPos }, width: cardWidth, textAlign: 'text-right' },    // 1: top-right
-                          { position: { bottom: topBottomPos, left: leftRightPos }, width: cardWidth, textAlign: 'text-left' },   // 2: bottom-left
-                          { position: { bottom: topBottomPos, right: leftRightPos }, width: cardWidth, textAlign: 'text-right' }, // 3: bottom-right
-                          { position: { bottom: centerBottom, left: '50%', transform: 'translateX(-50%)' }, width: centerWidth, textAlign: 'text-center' }, // 4: bottom-center
+                          {
+                            position: { top: topBottomPos, left: leftRightPos },
+                            width: cardWidth,
+                            textAlign: "text-left",
+                          }, // 0: top-left
+                          {
+                            position: {
+                              top: topBottomPos,
+                              right: leftRightPos,
+                            },
+                            width: cardWidth,
+                            textAlign: "text-right",
+                          }, // 1: top-right
+                          {
+                            position: {
+                              bottom: topBottomPos,
+                              left: leftRightPos,
+                            },
+                            width: cardWidth,
+                            textAlign: "text-left",
+                          }, // 2: bottom-left
+                          {
+                            position: {
+                              bottom: topBottomPos,
+                              right: leftRightPos,
+                            },
+                            width: cardWidth,
+                            textAlign: "text-right",
+                          }, // 3: bottom-right
+                          {
+                            position: {
+                              bottom: centerBottom,
+                              left: "50%",
+                              transform: "translateX(-50%)",
+                            },
+                            width: centerWidth,
+                            textAlign: "text-center",
+                          }, // 4: bottom-center
                         ];
                         // Remap indices: 0→bottom-center, 1→bottom-left, 2→top-left, 3→top-right, 4→bottom-right
                         const indexMapping = [4, 2, 0, 1, 3];
                         const mappedIndex = indexMapping[itemIndex] ?? 4;
                         return positions[mappedIndex];
                       }
-                      
+
                       // For main view, use name-based positioning
                       const name = stakeholder.toLowerCase();
-                      
-                      if (name.includes("government") || name.includes("program")) {
+
+                      if (
+                        name.includes("government") ||
+                        name.includes("program")
+                      ) {
                         return {
                           position: { top: topBottomPos, right: leftRightPos },
                           width: cardWidth,
-                          textAlign: 'text-right'
+                          textAlign: "text-right",
                         };
-                      } else if (name.includes("payer") || name.includes("insurer")) {
+                      } else if (
+                        name.includes("payer") ||
+                        name.includes("insurer")
+                      ) {
                         return {
                           position: { top: topBottomPos, left: leftRightPos },
                           width: cardWidth,
-                          textAlign: 'text-left'
+                          textAlign: "text-left",
                         };
-                      } else if (name.includes("provider") || name.includes("hospital")) {
+                      } else if (
+                        name.includes("provider") ||
+                        name.includes("hospital")
+                      ) {
                         return {
-                          position: { bottom: topBottomPos, left: leftRightPos },
+                          position: {
+                            bottom: topBottomPos,
+                            left: leftRightPos,
+                          },
                           width: cardWidth,
-                          textAlign: 'text-left'
+                          textAlign: "text-left",
                         };
-                      } else if (name.includes("patient") || name.includes("commercial")) {
+                      } else if (
+                        name.includes("patient") ||
+                        name.includes("commercial")
+                      ) {
                         return {
-                          position: { bottom: centerBottom, left: '50%', transform: 'translateX(-50%)' },
+                          position: {
+                            bottom: centerBottom,
+                            left: "50%",
+                            transform: "translateX(-50%)",
+                          },
                           width: centerWidth,
-                          textAlign: 'text-center'
+                          textAlign: "text-center",
                         };
                       } else {
                         // Suppliers or others - bottom right
                         return {
-                          position: { bottom: topBottomPos, right: leftRightPos },
+                          position: {
+                            bottom: topBottomPos,
+                            right: leftRightPos,
+                          },
                           width: cardWidth,
-                          textAlign: 'text-right'
+                          textAlign: "text-right",
                         };
                       }
                     };
 
-                    const positioning = getCardPositioning(item.stakeholder, index, viewMode !== "main");
-                    
+                    const positioning = getCardPositioning(
+                      item.stakeholder,
+                      index,
+                      viewMode !== "main",
+                    );
+
                     // Icon mapping for sub-stakeholders
                     const getSubStakeholderIcon = (stakeholder: string) => {
                       const iconMap: Record<string, any> = {
                         // Patients sub-stakeholders (Coverage Model Focus)
-                        'Commercial': Briefcase,
-                        'Medicare': Users,
-                        'Medicaid': Heart,
-                        'Individual': UserCheck,
-                        'Uninsured': UserX,
+                        Commercial: Briefcase,
+                        Medicare: Users,
+                        Medicaid: Heart,
+                        Individual: UserCheck,
+                        Uninsured: UserX,
                         // Providers sub-stakeholders (Economic/Organizational Model Focus)
-                        'Hospitals': Hospital,
-                        'Physicians': Stethoscope,
-                        'Behavioral': Brain,
-                        'Post-Acute': Bed,
-                        'Ambulatory': Activity,
+                        Hospitals: Hospital,
+                        Physicians: Stethoscope,
+                        Behavioral: Brain,
+                        "Post-Acute": Bed,
+                        Ambulatory: Activity,
                         // Payers sub-stakeholders (Risk-Bearing Model Focus)
-                        'Insurers': Shield,
-                        'Employers': Building2,
-                        'PBMs': Pill,
-                        'Medicare Adv': Users,
-                        'Medicaid MCO': Heart,
+                        Insurers: Shield,
+                        Employers: Building2,
+                        PBMs: Pill,
+                        "Medicare Adv": Users,
+                        "Medicaid MCO": Heart,
                         // Government sub-stakeholders (Political Entity + Function Focus)
-                        'Federal Exec': Building,
-                        'Congress': Landmark,
-                        'State Gov': MapPin,
-                        'Regulatory': Scale,
-                        'Public Health': HeartPulse,
+                        "Federal Exec": Building,
+                        Congress: Landmark,
+                        "State Gov": MapPin,
+                        Regulatory: Scale,
+                        "Public Health": HeartPulse,
                         // Suppliers sub-stakeholders (Product/Service Type Focus)
-                        'Pharma': Tablets,
-                        'Devices': Wrench,
-                        'Health IT': Laptop,
-                        'Digital': Smartphone,
-                        'Services': Briefcase,
+                        Pharma: Tablets,
+                        Devices: Wrench,
+                        "Health IT": Laptop,
+                        Digital: Smartphone,
+                        Services: Briefcase,
                       };
                       return iconMap[stakeholder] || Package;
                     };
-                    
-                    const IconComponent = viewMode === 'main'
-                      ? (item.stakeholder === "Patients" ? Users
-                          : item.stakeholder === "Providers" ? Building2
-                          : item.stakeholder === "Payers" ? CreditCard
-                          : item.stakeholder === "Government" ? Landmark
-                          : Package)
-                      : getSubStakeholderIcon(item.stakeholder);
+
+                    const IconComponent =
+                      viewMode === "main"
+                        ? item.stakeholder === "Patients"
+                          ? Users
+                          : item.stakeholder === "Providers"
+                            ? Building2
+                            : item.stakeholder === "Payers"
+                              ? CreditCard
+                              : item.stakeholder === "Government"
+                                ? Landmark
+                                : Package
+                        : getSubStakeholderIcon(item.stakeholder);
 
                     return (
                       <div
@@ -870,16 +986,19 @@ export default function HomePage() {
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
-                        <div className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === 'text-right' ? 'justify-end' : positioning.textAlign === 'text-center' ? 'justify-center' : 'justify-start'} gap-1`}>
-                          {positioning.textAlign !== 'text-right' && (
+                        <div
+                          className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
+                        >
+                          {positioning.textAlign !== "text-right" && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <div>
-                                  <IconComponent 
-                                    className="w-3 h-3" 
-                                    style={{ 
+                                  <IconComponent
+                                    className="w-3 h-3"
+                                    style={{
                                       color: getScoreGradientColor(item.score),
-                                      filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))'
+                                      filter:
+                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
                                     }}
                                   />
                                 </div>
@@ -889,28 +1008,33 @@ export default function HomePage() {
                               </TooltipContent>
                             </Tooltip>
                           )}
-                          <span 
+                          <span
                             className="font-semibold text-xs"
                             data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {item.stakeholder}
                           </span>
-                          <span 
+                          <span
                             className="text-xs px-1 py-0.5 rounded text-white"
-                            style={{ backgroundColor: getScoreGradientColor(item.score) }}
+                            style={{
+                              backgroundColor: getScoreGradientColor(
+                                item.score,
+                              ),
+                            }}
                             data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {getImpactLabel(item.score)}
                           </span>
-                          {positioning.textAlign === 'text-right' && (
+                          {positioning.textAlign === "text-right" && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <div>
-                                  <IconComponent 
-                                    className="w-3 h-3" 
-                                    style={{ 
+                                  <IconComponent
+                                    className="w-3 h-3"
+                                    style={{
                                       color: getScoreGradientColor(item.score),
-                                      filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))'
+                                      filter:
+                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
                                     }}
                                   />
                                 </div>
@@ -921,8 +1045,8 @@ export default function HomePage() {
                             </Tooltip>
                           )}
                         </div>
-                        
-                        <p 
+
+                        <p
                           className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
                           data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                         >
@@ -949,13 +1073,13 @@ export default function HomePage() {
                     );
                   })}
                 </div>
-                
+
                 {/* Legend Button - Positioned bottom-right below cards */}
                 <div className="h-24 relative">
                   <div className="absolute bottom-0 right-0">
                     <Dialog>
                       <DialogTrigger asChild>
-                        <button 
+                        <button
                           className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
                           data-testid="button-legend"
                         >
@@ -967,16 +1091,32 @@ export default function HomePage() {
                         <DialogHeader>
                           <DialogTitle>Visualization Legend</DialogTitle>
                           <DialogDescription>
-                            Understanding the Healthcare Five-Way Seesaw visualization
+                            Understanding the Healthcare Five-Way Seesaw
+                            visualization
                           </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4">
                           {/* Dot Size */}
                           <div className="flex items-start gap-3">
                             <div className="text-muted-foreground flex-shrink-0">
-                              <svg width="40" height="40" className="opacity-60">
-                                <circle cx="20" cy="20" r="6" fill="currentColor" />
-                                <circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.4" />
+                              <svg
+                                width="40"
+                                height="40"
+                                className="opacity-60"
+                              >
+                                <circle
+                                  cx="20"
+                                  cy="20"
+                                  r="6"
+                                  fill="currentColor"
+                                />
+                                <circle
+                                  cx="20"
+                                  cy="20"
+                                  r="15"
+                                  fill="currentColor"
+                                  opacity="0.4"
+                                />
                               </svg>
                             </div>
                             <div className="flex-1">
@@ -984,7 +1124,13 @@ export default function HomePage() {
                                 Dot Size = Stakeholder Power
                               </h4>
                               <p className="text-xs text-muted-foreground leading-relaxed">
-                                Larger dots represent stakeholders with high political power who can resist policy changes or capture benefits through lobbying (e.g., Hospital systems with power 9-10). Smaller dots represent stakeholders with weak advocacy who cannot protect their interests (e.g., Individual patients with power 1-2).
+                                Larger dots represent stakeholders with high
+                                political power who can resist policy changes or
+                                capture benefits through lobbying (e.g.,
+                                Hospital systems with power 9-10). Smaller dots
+                                represent stakeholders with weak advocacy who
+                                cannot protect their interests (e.g., Individual
+                                patients with power 1-2).
                               </p>
                             </div>
                           </div>
@@ -992,16 +1138,40 @@ export default function HomePage() {
                           {/* Color Gradient */}
                           <div className="flex items-start gap-3">
                             <div className="flex-shrink-0">
-                              <div className="w-10 h-10 rounded" style={{
-                                background: 'linear-gradient(to right, #DC2626, #6B7280, #047857)'
-                              }} />
+                              <div
+                                className="w-10 h-10 rounded"
+                                style={{
+                                  background:
+                                    "linear-gradient(to right, #DC2626, #6B7280, #047857)",
+                                }}
+                              />
                             </div>
                             <div className="flex-1">
                               <h4 className="font-semibold text-sm mb-1">
                                 Color = Impact Direction
                               </h4>
                               <p className="text-xs text-muted-foreground leading-relaxed">
-                                <span className="font-medium" style={{ color: '#DC2626' }}>Red</span> indicates negative impact (harm), <span className="font-medium" style={{ color: '#6B7280' }}>gray</span> indicates neutral/minimal impact, and <span className="font-medium" style={{ color: '#047857' }}>green</span> indicates positive impact (benefit).
+                                <span
+                                  className="font-medium"
+                                  style={{ color: "#DC2626" }}
+                                >
+                                  Red
+                                </span>{" "}
+                                indicates negative impact (harm),{" "}
+                                <span
+                                  className="font-medium"
+                                  style={{ color: "#6B7280" }}
+                                >
+                                  gray
+                                </span>{" "}
+                                indicates neutral/minimal impact, and{" "}
+                                <span
+                                  className="font-medium"
+                                  style={{ color: "#047857" }}
+                                >
+                                  green
+                                </span>{" "}
+                                indicates positive impact (benefit).
                               </p>
                             </div>
                           </div>
@@ -1010,8 +1180,22 @@ export default function HomePage() {
                           <div className="flex items-start gap-3">
                             <div className="flex-shrink-0">
                               <svg width="40" height="40" viewBox="0 0 40 40">
-                                <line x1="20" y1="20" x2="35" y2="20" stroke="currentColor" strokeWidth="2" className="text-muted-foreground" />
-                                <circle cx="37" cy="20" r="3" fill="currentColor" className="text-muted-foreground" />
+                                <line
+                                  x1="20"
+                                  y1="20"
+                                  x2="35"
+                                  y2="20"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  className="text-muted-foreground"
+                                />
+                                <circle
+                                  cx="37"
+                                  cy="20"
+                                  r="3"
+                                  fill="currentColor"
+                                  className="text-muted-foreground"
+                                />
                               </svg>
                             </div>
                             <div className="flex-1">
@@ -1019,7 +1203,10 @@ export default function HomePage() {
                                 Spoke Length = Impact Magnitude
                               </h4>
                               <p className="text-xs text-muted-foreground leading-relaxed">
-                                Longer spokes represent larger impacts (positive or negative). The length shows how much a policy change affects each stakeholder group, regardless of direction.
+                                Longer spokes represent larger impacts (positive
+                                or negative). The length shows how much a policy
+                                change affects each stakeholder group,
+                                regardless of direction.
                               </p>
                             </div>
                           </div>
@@ -1073,11 +1260,16 @@ export default function HomePage() {
       </div>
 
       {/* Loading Modal - shows during generation or sub-stakeholder loading */}
-      <Dialog open={generateMutation.isPending || !!loadingSubStakeholder} onOpenChange={() => {}}>
+      <Dialog
+        open={generateMutation.isPending || !!loadingSubStakeholder}
+        onOpenChange={() => {}}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-center">
-              {loadingSubStakeholder ? "Loading Sub-Categories" : "Generating Analysis"}
+              {loadingSubStakeholder
+                ? "Loading Sub-Categories"
+                : "Generating Analysis"}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 text-center">
