@@ -1,0 +1,210 @@
+1. Current State (2025 Baseline)
+The world as it exists today
+What happened:
+
+Hospital consolidation at ~70% employment of physicians
+Top 5 insurers control 50%+ market
+CMS administers 40%+ of healthcare spending
+PhRMA spending $300M+/year on lobbying
+
+Power distribution:
+
+Patients: 3
+Providers: 7
+Payers: 8
+Government: 9
+Suppliers: 7
+
+Key characteristic: Status quo - established power structures
+
+2. Post-Merger Wave (Regional Monopolies)
+Continued hospital M&A creates 3-system markets in most metros
+What happened:
+
+FTC loses major merger challenges
+Top 10 health systems control 60%+ of urban markets
+Certificate of Need laws prevent new hospital entry
+Employed physician rate reaches 85%+
+
+Power distribution:
+
+Patients: 1
+Providers: 10
+Payers: 5
+Government: 4
+Suppliers: 5
+
+Key characteristic: Unchecked hospital consolidation wins
+
+3. Medicare Negotiation Expansion
+IRA drug pricing expanded to top 100 drugs + commercial spillover
+What happened:
+
+Congress expands Medicare negotiation from 10 to 100 drugs
+Commercial insurers use Medicare prices as benchmark
+PhRMA legal challenges fail
+International reference pricing implemented
+
+Power distribution:
+
+Patients: 4
+Providers: 7
+Payers: 8
+Government: 10
+Suppliers: 4
+
+Key characteristic: Government successfully regulates drug pricing
+
+4. PBM-Insurer Vertical Integration
+Top 3 PBMs fully merge with top 3 insurers, 90%+ market control
+What happened:
+
+CVS-Aetna, Cigna-Express Scripts, UHG-OptumRx consolidate
+Amazon-PillPack fails to disrupt
+Spread pricing hidden in vertical integration
+State-level PBM regulation preempted by ERISA
+
+Power distribution:
+
+Patients: 2
+Providers: 6
+Payers: 10
+Government: 7
+Suppliers: 4
+
+Key characteristic: Payer-PBM oligopoly achieves maximum power
+
+5. Public Option Launch (State-Federal Partnership)
+15 states launch public option, 20M enrollees in 3 years
+What happened:
+
+Public option passed via budget reconciliation
+Medicare Advantage-style payment rates
+Significant employer uptake (cheaper premiums)
+Private insurers lose 20% commercial market share
+
+Power distribution:
+
+Patients: 5
+Providers: 6
+Payers: 5
+Government: 9
+Suppliers: 6
+
+Key characteristic: Government competes with private insurance
+
+6. Employer Direct Contracting
+Fortune 500 coalition contracts directly with provider systems
+What happened:
+
+Major employers bypass insurers for primary/specialty care
+Amazon, Walmart, GM form purchasing coalition
+Reference-based pricing at 150% of Medicare
+Insurers reduced to stop-loss only
+
+Power distribution:
+
+Patients: 4
+Providers: 6
+Payers: 4
+Government: 7
+Suppliers: 6
+
+Key characteristic: Employers disintermediate insurers
+
+7. Site-Neutral Payment Implementation
+All services paid at ASC rates regardless of location
+What happened:
+
+CMS implements site-neutral payment across the board
+Private insurers follow Medicare lead
+Hospital outpatient revenue drops 30%
+ASC market share doubles
+
+Power distribution:
+
+Patients: 4
+Providers: 5
+Payers: 8
+Government: 9
+Suppliers: 7
+
+Key characteristic: Government checks hospital facility fees
+
+8. Tech Platform Market Entry
+Amazon, Apple, CVS build integrated primary care networks
+What happened:
+
+Amazon Clinic + One Medical reaches 10M members
+Apple Health integrates with EHR, launches virtual care
+CVS-MinuteClinic expands to full primary care
+Traditional primary care loses 25% market share
+
+Power distribution:
+
+Patients: 5
+Providers: 5
+Payers: 6
+Government: 7
+Suppliers: 9
+
+Key characteristic: Tech disruption shifts power to new entrants
+
+9. Medicare Advantage Becomes Dominant
+MA reaches 75% of Medicare, managed care spreads to traditional
+What happened:
+
+MA enrollment hits 50M (75% of Medicare)
+Congress applies MA-style management to Traditional Medicare
+Risk adjustment gaming normalized
+Prior authorization becomes universal
+
+Power distribution:
+
+Patients: 2
+Providers: 6
+Payers: 9
+Government: 8
+Suppliers: 5
+
+Key characteristic: Private management of public dollars
+
+10. Scope of Practice Expansion
+NPs/PAs gain full practice authority in 40+ states
+What happened:
+
+Physician shortage crisis forces scope expansion
+NPs/PAs gain independent practice in majority of states
+Retail health (CVS, Walgreens) expands via NP staffing
+Physician employment model disrupted
+
+Power distribution:
+
+Patients: 4
+Providers: 6
+Payers: 7
+Government: 8
+Suppliers: 7
+
+Key characteristic: Workforce model shifts provider power dynamics
+
+Why These 10?
+Policy Domains Covered:
+
+Consolidation: Hospital mergers, PBM-insurer integration, MA dominance
+Government intervention: Drug pricing, public option, site-neutral payment
+Market disruption: Employer direct contracting, tech entry, scope expansion
+
+Power Dynamics Represented:
+
+Hospital max power: Post-Merger Wave
+Payer max power: PBM-Insurer Integration, MA Dominance
+Government max power: Medicare Negotiation Expansion
+Distributed power: Employer Direct Contracting, Tech Platform Entry
+Provider model shifts: Site-Neutral Payment, Scope Expansion
+
+Reality Check:
+✅ All have precedent or active policy debates
+✅ All represent plausible 5-10 year trajectories
+✅ All create distinct power distributions
+✅ All affect different parts of the system
