@@ -570,15 +570,15 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[450px] pb-20">
+                <div className="relative max-w-6xl mx-auto min-h-[320px] md:min-h-[360px] pb-20">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center overflow-visible"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[280px] h-[280px] md:w-[700px] md:h-[700px] border-2 border-red-500"
-                      viewBox="0 0 700 700"
+                      className="overflow-visible w-[360px] h-[240px] md:w-[900px] md:h-[600px] border-2 border-red-500"
+                      viewBox="0 0 900 600"
                       data-testid="starburst-svg"
                     >
                       {/* Define drop shadow filter for icons */}
@@ -617,12 +617,12 @@ export default function HomePage() {
                         const angle =
                           (Math.PI * 2 * index) / chartData.length +
                           Math.PI / 2;
-                        const centerX = 350;
-                        const centerY = 350;
+                        const centerX = 450;
+                        const centerY = 300;
 
                         // Calculate line length with baseline positioning
                         // Score = 0 stays at baseline, negative moves toward center, positive moves away
-                        const maxRadius = 700 / 2 - 150;
+                        const maxRadius = 250;
                         const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
 
                         // Clamp score to valid range and calculate line length
@@ -775,8 +775,8 @@ export default function HomePage() {
 
                       {/* Center dot */}
                       <circle
-                        cx={200}
-                        cy={200}
+                        cx={450}
+                        cy={300}
                         r={4}
                         fill="hsl(var(--muted-foreground))"
                         opacity={0.5}
