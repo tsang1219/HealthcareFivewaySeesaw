@@ -13,6 +13,8 @@ db.exec(`
     scope TEXT NOT NULL,
     confidence_level TEXT,
     confidence_reasoning TEXT,
+    theoretical_impacts TEXT,
+    default_power TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
   
@@ -72,6 +74,19 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sub_justifications_scenario ON sub_justifications(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_insights_scenario ON insights(scenario_id);
 `);
+
+// Migration: Add theoretical_impacts and default_power columns if they don't exist
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN theoretical_impacts TEXT`).run();
+} catch (e) {
+  // Column already exists
+}
+
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN default_power TEXT`).run();
+} catch (e) {
+  // Column already exists
+}
 
 export interface IStorage {
   listScenarios(): any[];
@@ -145,6 +160,8 @@ export class MemStorage implements IStorage {
       scope: scenario.scope,
       confidenceLevel: scenario.confidence_level,
       confidenceReasoning: scenario.confidence_reasoning,
+      theoreticalImpacts: scenario.theoretical_impacts ? JSON.parse(scenario.theoretical_impacts) : null,
+      defaultPower: scenario.default_power ? JSON.parse(scenario.default_power) : null,
       impacts,
       justifications,
       subStakeholders,
@@ -160,8 +177,8 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
         scenario.name,
@@ -170,7 +187,9 @@ export class MemStorage implements IStorage {
         scenario.changeDrivers.join(';'),
         scenario.scope,
         scenario.confidenceLevel || null,
-        scenario.confidenceReasoning || null
+        scenario.confidenceReasoning || null,
+        scenario.theoreticalImpacts ? JSON.stringify(scenario.theoreticalImpacts) : null,
+        scenario.defaultPower ? JSON.stringify(scenario.defaultPower) : null
       );
       
       db.prepare('DELETE FROM main_impacts WHERE scenario_id = ?').run(scenario.id);
