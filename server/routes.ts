@@ -328,6 +328,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: parsedData.scenarioDescription,
         changeType: formData.changeType,
         changeDrivers: formData.changeDrivers,
+        scope: 'national', // Default scope
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
         impacts: parsedData.impacts,
