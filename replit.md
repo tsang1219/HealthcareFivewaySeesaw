@@ -10,7 +10,7 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 **Desktop Layout Refinements (October 2025)**: The desktop view (≥768px) prioritizes vertical space efficiency and visual polish:
 - **Card backgrounds**: Generate New Analysis and Saved Scenarios sections have card backgrounds (bg-card, border-card-border) for better visual structure and alignment; Chart section remains borderless
 - **Aggressive vertical space reduction**: Page padding reduced to py-4, title margin mb-4, section gaps gap-2, visualization margin mb-3 - designed so full desktop viewport shows visualization without scrolling
-- **Condensed visualization**: Container height reduced to min-h-[550px] (from 700px), stakeholder cards positioned 10px from SVG edges (from 30px)
+- **Condensed visualization**: Rectangular SVG (900x600, 3:2 ratio) with container height reduced to min-h-[360px] (from 700px), stakeholder cards positioned 10px from SVG edges (from 30px), maxRadius 250px fills much more space
 - **Text-based impact scores**: Numeric scores (+8, -5, etc.) replaced with descriptive labels ("big win", "win", "minor win", "neutral", "minor loss", "loss", "big loss")
 - **Improved color gradients**: Lighter gray for neutral (#9CA3AF), balanced red range (faint #FEE2E2 → medium #F87171 → clear #EF4444), vibrant green range (faint #D1FAE5 → medium #34D399 → vibrant #10B981)
 - **Visual polish**: SVG drop shadows on icons (feDropShadow dy="2" stdDeviation="3") and spokes (dy="1" stdDeviation="2") for depth and sophistication
@@ -25,7 +25,7 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 - **Typography**: text-2xl title vs text-4xl desktop, text-xs labels vs text-sm desktop
 - **Form controls**: 60/40 input/button split (w-[60%]/w-[40%]), horizontal scrollable Change Drivers chips (overflow-x-auto)
 - **Saved Scenarios + Time Horizon**: Combined on single line with 65/35 width split on mobile
-- **Visualization**: 280x280px SVG (w-[280px] h-[280px]) vs 700x700px desktop, 380px min-height vs 550px
+- **Visualization**: Rectangular SVG with 3:2 ratio - 360x240px mobile (w-[360px] h-[240px]) vs 900x600px desktop, 320px min-height vs 360px; maxRadius increased to 250px (buffer reduced from 150px to 50px) to fill more space
 - **Stakeholder cards**: 150px wide (170px for Patients) on mobile using JavaScript positioning at 4px from SVG edges, text-based impact labels on all viewports
 - **Key Insights**: Vertical stack layout on all viewports (flex-col) with text-[10px] labels on mobile vs text-xs/sm on desktop
 - **Confidence badge**: "Conf:" on mobile vs "Confidence:" on desktop using show/hide spans
