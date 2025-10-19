@@ -1509,12 +1509,15 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        <p
-                          className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
-                          data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                        >
-                          {stripPowerReferences(justification)}
-                        </p>
+                        {/* Justification text - hidden on mobile when condensed */}
+                        {(!isMobile || showMobileJustifications) && (
+                          <p
+                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
+                            data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                          >
+                            {stripPowerReferences(justification)}
+                          </p>
+                        )}
 
                         {/* Power Bar UI */}
                         {(() => {
