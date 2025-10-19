@@ -478,8 +478,8 @@ export default function HomePage() {
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
             <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:px-4 md:pt-4 md:pb-1.5">
-              <div className="flex gap-2">
-                <div className="w-[65%] md:w-auto md:flex-1">
+              <div className="flex gap-2 md:gap-4">
+                <div className="w-[65%] md:w-auto md:max-w-md">
                   <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -546,7 +546,7 @@ export default function HomePage() {
             {currentScenario ? (
               <>
                 <div className="mb-2 md:mb-6">
-                  <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="flex items-start justify-between gap-2 mb-2 md:mb-3">
                     <h2
                       className="text-lg md:text-2xl font-semibold text-foreground md:text-card-foreground"
                       data-testid="scenario-name"
@@ -560,13 +560,18 @@ export default function HomePage() {
                       </div>
                     )}
                   </div>
-                  <p
-                    className="text-sm md:text-base text-muted-foreground"
-                    data-testid="scenario-description"
-                  >
-                    {currentScenario.description}
-                  </p>
+                  <div className="p-2 md:p-3 bg-muted/30 rounded-md border border-border/50">
+                    <p
+                      className="text-sm md:text-base text-foreground"
+                      data-testid="scenario-description"
+                    >
+                      {currentScenario.description}
+                    </p>
+                  </div>
                 </div>
+                
+                {/* Divider between controls and visualization */}
+                <div className="border-t border-border/40 mb-4 md:mb-6"></div>
 
                 {viewMode !== "main" && (
                   <button
