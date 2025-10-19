@@ -680,7 +680,7 @@ TASK:
 Generate updated justifications for each stakeholder across three timeframes (immediate, fiveYear, tenYear) that explain how power affects outcomes.
 
 CRITICAL REQUIREMENTS:
-- Each justification MUST be 110-150 characters maximum (strict limit)
+- Each justification MUST be 100-150 characters (strict limit, aim for 100-120)
 - Be extremely concise and specific
 - Focus on direct mechanisms, not general statements
 - NEVER mention power scores or levels explicitly (e.g., don't say "power 7" or "high power")

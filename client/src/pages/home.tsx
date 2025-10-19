@@ -127,13 +127,6 @@ export default function HomePage() {
   const [loadingSubStakeholder, setLoadingSubStakeholder] = useState<
     string | null
   >(null);
-  const [isMobile, setIsMobile] = useState(() => {
-    // Initialize on mount
-    if (typeof window !== "undefined") {
-      return window.innerWidth < 768;
-    }
-    return false;
-  });
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set()); // Track which cards are expanded on mobile
   const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
@@ -148,15 +141,8 @@ export default function HomePage() {
     visible: boolean;
   } | null>(null);
 
-  // Detect mobile viewport
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+  // Detect mobile viewport - check on every render for reliability
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   const { data: scenarios = [] } = useQuery({
     queryKey: ["/api/scenarios"],
