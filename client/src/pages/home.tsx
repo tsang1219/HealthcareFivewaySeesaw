@@ -263,10 +263,10 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-2">
         <div className="mb-2 md:mb-3">
           <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
-            Healthcare Five-Way Seesaw v2
+            Healthcare Five-Way Seesaw
           </h1>
           <p className="text-sm md:text-base text-muted-foreground">
-            Weighing the Tradeoffs on the Seesaw
+            Weighing the trade-offs on the seesaw by Andrew Tsang
           </p>
         </div>
 
@@ -434,7 +434,7 @@ export default function HomePage() {
           {scenarios.length > 0 && (
             <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
               <div className="flex gap-2 md:gap-6">
-                <div className="w-[65%] md:flex-1">
+                <div className="w-[60%] md:flex-1">
                   <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -442,7 +442,7 @@ export default function HomePage() {
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
                       {scenarios.map((s: any) => (
@@ -451,22 +451,11 @@ export default function HomePage() {
                         </option>
                       ))}
                     </select>
-                    {currentScenarioId &&
-                      !currentScenarioId.startsWith("ex_") && (
-                        <button
-                          onClick={() => handleDelete(currentScenarioId)}
-                          className="px-2 md:px-3 py-1.5 md:py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
-                          title="Delete scenario"
-                          data-testid="button-delete"
-                        >
-                          <Trash2 className="w-3.5 md:w-4 h-3.5 md:h-4" />
-                        </button>
-                      )}
                   </div>
                 </div>
 
                 {currentScenario && (
-                  <div className="w-[35%] md:flex-none min-w-0">
+                  <div className="w-[40%] md:flex-none min-w-0">
                     <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                       Time Horizon
                     </label>
@@ -1224,6 +1213,41 @@ export default function HomePage() {
                 </p>
               </div>
             )}
+          </div>
+
+          {/* Footer - Contact Section */}
+          <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-border">
+            <div className="text-center">
+              <h3 className="text-sm md:text-base font-semibold mb-2 md:mb-3 text-foreground">
+                Contact Me
+              </h3>
+              <div className="flex justify-center items-center gap-4 md:gap-6">
+                <a
+                  href="https://www.linkedin.com/in/tsang1219/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm md:text-base text-primary hover:underline flex items-center gap-1.5"
+                  data-testid="link-linkedin"
+                >
+                  <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                  </svg>
+                  LinkedIn
+                </a>
+                <a
+                  href="https://healthisotherpeople.substack.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm md:text-base text-primary hover:underline flex items-center gap-1.5"
+                  data-testid="link-substack"
+                >
+                  <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+                  </svg>
+                  Substack
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
