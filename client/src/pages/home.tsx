@@ -1106,11 +1106,7 @@ export default function HomePage() {
                         // Circle radius based on stakeholder power (1-10)
                         const powerScore = item.power || 5; // Default to medium power if missing
                         const baseDotSize = getDotSize(powerScore);
-                        // On mobile, circles need to be larger to accommodate 80px icons
-                        // Minimum radius should be ~45 to comfortably fit 80x80 icon
-                        const circleRadius = isMobile 
-                          ? Math.max(45, baseDotSize * 2.5) 
-                          : baseDotSize;
+                        const circleRadius = baseDotSize;
 
                         const endX = centerX + lineLength * Math.cos(angle);
                         const endY = centerY + lineLength * Math.sin(angle);
@@ -1172,13 +1168,8 @@ export default function HomePage() {
 
                         const IconComponent = getSvgIcon(item.stakeholder);
 
-                        // Icon size accounting for SVG viewBox scaling
-                        // Mobile SVG is 360px wide but viewBox is 900, so we need to scale up by 900/360 = 2.5
-                        // For a 32px visible icon on mobile, we need 32 * 2.5 = 80 in SVG coordinates
-                        const baseIconSize = circleRadius * (isMobile ? 2.4 : 1.2);
-                        const iconSize = isMobile 
-                          ? Math.max(80, baseIconSize) // 80 in SVG coords = 32px visible on 360px mobile
-                          : baseIconSize;
+                        // Icon size is proportional to circle radius
+                        const iconSize = circleRadius * 1.2;
                         // Always show icon since we have baseline positioning
                         const showIcon = true;
 
