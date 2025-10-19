@@ -32,6 +32,16 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 
 The starburst features smooth 0.5-second CSS transitions when switching scenarios. Improved color gradient: faint/light reds for minor losses (#FEE2E2 → #FCA5A5), medium red for loss (#F87171), clear red for big loss (#EF4444 → #DC2626); lighter gray for neutral (#9CA3AF); faint light greens for minor wins (#D1FAE5 → #A7F3D0), medium green for win (#34D399), vibrant green for big win (#10B981). Visual depth added via SVG drop shadows on icons and spokes. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.). A Legend button (bottom-right, below stakeholder cards) opens a dialog explaining dot size (stakeholder power), color gradients (impact direction), and spoke length (impact magnitude).
 
+**Interactive Power Adjustment (October 2025)**: Users can dynamically adjust stakeholder power levels to explore "what if" scenarios:
+- **Purple power bars**: Each stakeholder card displays a horizontal purple (bg-purple-600) power bar with plus/minus buttons on either side, showing visual fill level (no numeric display)
+- **Real-time recalculation**: Adjusting power instantly recalculates impacts using client-side math: positive impacts scale with power (actual = theoretical × power/10), negative impacts use inverse scaling (actual = theoretical × (1 - power/10))
+- **Power constraints**: Each stakeholder has realistic min/max/default power levels defined in shared/powerConstraints.ts (e.g., Patients 1-7 default 3, Providers 5-10 default 7, Government 4-10 default 9)
+- **Reset functionality**: "Reset Power" button below visualization restores all stakeholders to AI's original power assumptions
+- **Theoretical vs actual impacts**: Database schema stores both theoreticalImpacts (pre-power-adjustment baseline) and defaultPower (AI's assumptions) as JSON fields; existing scenarios fall back gracefully to current impacts
+- **Sub-stakeholder support**: Power adjustment extends to all 25 sub-stakeholders in drill-down views with individual constraints
+- **Smooth animations**: Power bar fills, SVG dots, and spokes animate with 500ms CSS transitions for polished user experience
+- **Null-safety**: formatChartData and recalculateImpacts functions use optional chaining to handle missing data gracefully, ensuring backward compatibility with pre-seeded scenarios
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
