@@ -1571,36 +1571,52 @@ export default function HomePage() {
                           );
                         })()}
 
-                        {/* Mobile-only expand/collapse button for this card */}
-                        {isMobile && (
-                          <button
-                            onClick={() => toggleCardExpansion(stakeholderId)}
-                            className="mt-1 w-full py-1 px-2 rounded-md text-[10px] font-medium bg-muted/50 text-muted-foreground hover-elevate active-elevate-2 flex items-center justify-center gap-1"
-                            data-testid={`button-toggle-details-${stakeholderId}`}
-                          >
-                            {expandedCards.has(stakeholderId) ? (
-                              <>
-                                <ChevronUp className="w-3 h-3" />
-                                <span>Hide Details</span>
-                              </>
-                            ) : (
-                              <>
-                                <ChevronDown className="w-3 h-3" />
-                                <span>Show Details</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-
-                        {/* Justification text - appears below button on mobile when expanded, always visible on desktop */}
-                        {(!isMobile || expandedCards.has(stakeholderId)) && (
+                        {/* Justification text - always visible on mobile (truncated) and desktop (full) */}
+                        <div className="mt-1">
                           <p
-                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0 mt-1"
+                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
                             data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
-                            {stripPowerReferences(justification)}
+                            {(() => {
+                              const cleanText = stripPowerReferences(justification);
+                              const isExpanded = expandedCards.has(stakeholderId);
+                              const shouldTruncate = isMobile && cleanText.length > 110 && !isExpanded;
+                              
+                              if (shouldTruncate) {
+                                return (
+                                  <>
+                                    {cleanText.substring(0, 110)}...{" "}
+                                    <button
+                                      onClick={() => toggleCardExpansion(stakeholderId)}
+                                      className="text-primary hover:underline font-medium"
+                                      data-testid={`button-show-more-${stakeholderId}`}
+                                    >
+                                      Show more
+                                    </button>
+                                  </>
+                                );
+                              }
+                              
+                              return (
+                                <>
+                                  {cleanText}
+                                  {isMobile && isExpanded && cleanText.length > 110 && (
+                                    <>
+                                      {" "}
+                                      <button
+                                        onClick={() => toggleCardExpansion(stakeholderId)}
+                                        className="text-primary hover:underline font-medium"
+                                        data-testid={`button-show-less-${stakeholderId}`}
+                                      >
+                                        Show less
+                                      </button>
+                                    </>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </p>
-                        )}
+                        </div>
 
                         {viewMode === "main" && (
                           <button
