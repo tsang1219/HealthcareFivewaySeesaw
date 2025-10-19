@@ -394,6 +394,51 @@ export class MemStorage implements IStorage {
 
     return result;
   }
+
+  savePowerScenario(powerScenario: any) {
+    const insert = db.transaction(() => {
+      // Insert or replace power scenario
+      db.prepare(`
+        INSERT OR REPLACE INTO power_scenarios (id, name, description, insight, patients_power, providers_power, payers_power, government_power, suppliers_power)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        powerScenario.id,
+        powerScenario.name,
+        powerScenario.description,
+        powerScenario.insight || '',
+        powerScenario.powerLevels.patients,
+        powerScenario.powerLevels.providers,
+        powerScenario.powerLevels.payers,
+        powerScenario.powerLevels.government,
+        powerScenario.powerLevels.suppliers
+      );
+
+      // Delete existing relationships for this power scenario
+      db.prepare('DELETE FROM power_relationships WHERE power_scenario_id = ?').run(powerScenario.id);
+
+      // Insert power relationships
+      const relationshipStmt = db.prepare(`
+        INSERT INTO power_relationships (power_scenario_id, stakeholder_id, gains_from, loses_to, transfer_ratio)
+        VALUES (?, ?, ?, ?, ?)
+      `);
+
+      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+      stakeholders.forEach(stakeholder => {
+        const rel = powerScenario.relationships[stakeholder];
+        if (rel) {
+          relationshipStmt.run(
+            powerScenario.id,
+            stakeholder,
+            JSON.stringify(rel.gainsFrom || []),
+            JSON.stringify(rel.losesTo || []),
+            rel.transferRatio || 0.8
+          );
+        }
+      });
+    });
+
+    insert();
+  }
 }
 
 export const storage = new MemStorage();

@@ -116,27 +116,27 @@ ANALYSIS REQUIREMENTS:
    - variance: How power determines differential outcomes
    - quality: Confidence level, prediction reliability
 
-9. TRADE-OFF MATRIX (CRITICAL FOR SEESAW DYNAMICS):
-   For THIS SPECIFIC SCENARIO, analyze how changes in one stakeholder's power affect other stakeholders.
+9. ZERO-SUM POWER RELATIONSHIPS (CRITICAL FOR INTERACTIVE SEESAW):
+   Define power transfer mechanics for when users adjust stakeholder power interactively.
    
-   For each stakeholder pair, determine the trade-off coefficient:
-   - When Stakeholder A's power INCREASES, does it help (+) or hurt (-) Stakeholder B?
-   - Magnitude: Strong (±0.4 to ±0.6), Moderate (±0.2 to ±0.3), Weak (±0.1), None (0)
+   For each stakeholder, specify:
+   - gainsFrom: Array of stakeholders who LOSE power when this stakeholder GAINS power
+   - losesTo: Array of stakeholders who GAIN power when this stakeholder LOSES power
+   - transferRatio: Proportion of power change redistributed (0.5-1.0)
    
-   SCENARIO-SPECIFIC EXAMPLES:
-   - Drug pricing policy: pharma↑ power → payers hurt (-0.4), patients hurt (-0.2)
-   - Innovation incentive: pharma↑ power → patients helped (+0.3), payers neutral (0)
-   - Provider consolidation: providers↑ power → payers hurt (-0.3), patients hurt (-0.1)
-   - Price transparency: government↑ power → providers hurt (-0.2), payers helped (+0.2), patients helped (+0.1)
+   SCENARIO-SPECIFIC GUIDELINES:
+   - Direct opposition: High transferRatio (0.8-1.0)
+     Example: In drug pricing policy, payers.gainsFrom = ["suppliers"], suppliers.losesTo = ["payers"]
+   - Indirect effects: Moderate transferRatio (0.6-0.7)
+     Example: In consolidation, providers.gainsFrom = ["payers", "patients"]
+   - Political tension: gainsFrom = stakeholders in competitive/opposing positions
+   - Zero-sum symmetry: If A gains from B, then B should lose to A (generally)
    
-   Consider:
-   - Cost transfer dynamics (one's gain = another's loss)
-   - Regulatory pressure (government power vs. industry)
-   - Market competition (provider vs. payer negotiations)
-   - Innovation trade-offs (supplier power vs. cost burden)
-   
-   Return coefficients for each stakeholder showing how their power increase affects others.
-   Use positive values for helpful relationships, negative for harmful relationships.
+   REALISTIC POLITICAL DYNAMICS:
+   - Providers vs Payers: Natural opposition (market negotiations)
+   - Government vs Industry: Regulatory tension (providers/payers/suppliers)
+   - Patients: Often lose to concentrated interests (weak bargaining power)
+   - Suppliers: Gain from weak regulation, lose to strong government/payer control
 
 FORMATTING RULES:
 - Main stakeholder justifications: ULTRA-CONCISE 1 sentence (max 150 characters) explaining ONLY the impact outcome - NO power references, scores, or power levels
@@ -154,12 +154,12 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
     "fiveYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0},
     "tenYear": {"patients": 0, "providers": 0, "payers": 0, "government": 0, "suppliers": 0}
   },
-  "tradeOffMatrix": {
-    "patients": {"providers": 0, "payers": 0, "government": 0, "suppliers": 0},
-    "providers": {"patients": 0, "payers": 0, "government": 0, "suppliers": 0},
-    "payers": {"patients": 0, "providers": 0, "government": 0, "suppliers": 0},
-    "government": {"patients": 0, "providers": 0, "payers": 0, "suppliers": 0},
-    "suppliers": {"patients": 0, "providers": 0, "payers": 0, "government": 0}
+  "powerRelationships": {
+    "patients": {"gainsFrom": ["providers"], "losesTo": ["payers"], "transferRatio": 0.8},
+    "providers": {"gainsFrom": ["patients", "payers"], "losesTo": ["government"], "transferRatio": 0.8},
+    "payers": {"gainsFrom": ["providers"], "losesTo": ["patients", "government"], "transferRatio": 0.8},
+    "government": {"gainsFrom": ["providers", "payers"], "losesTo": ["suppliers"], "transferRatio": 0.9},
+    "suppliers": {"gainsFrom": ["payers"], "losesTo": ["government"], "transferRatio": 0.7}
   },
   "impacts": {
     "immediate": {
@@ -496,8 +496,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      const scenarioId = `gen_${Date.now()}`;
+      const powerScenarioId = `ps_${scenarioId}`;
+      
       const scenario = {
-        id: `gen_${Date.now()}`,
+        id: scenarioId,
         name: parsedData.scenarioName,
         description: parsedData.scenarioDescription,
         changeDrivers: formData.changeDrivers,
@@ -506,13 +509,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidenceReasoning: parsedData.confidenceReasoning,
         theoreticalImpacts: parsedData.theoreticalImpacts || null,
         defaultPower: defaultPower,
+        powerScenarioId: powerScenarioId,
         impacts: parsedData.impacts,
         justifications: parsedData.justifications,
         subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
         insights: parsedData.insights
       };
       
+      // Save scenario first
       storage.saveScenario(scenario);
+      
+      // Save power relationships if provided
+      if (parsedData.powerRelationships) {
+        storage.savePowerScenario({
+          id: powerScenarioId,
+          name: parsedData.scenarioName,
+          description: parsedData.scenarioDescription,
+          insight: `Power dynamics for: ${parsedData.scenarioDescription}`,
+          powerLevels: defaultPower,
+          relationships: parsedData.powerRelationships
+        });
+      }
+      
       res.json(scenario);
     } catch (error) {
       console.error('Generation error:', error);
