@@ -677,10 +677,14 @@ ORIGINAL IMPACTS (before power adjustment):
 ${JSON.stringify(scenario.theoreticalImpacts || scenario.impacts, null, 2)}
 
 TASK:
-Generate updated justifications for each stakeholder across three timeframes (immediate, fiveYear, tenYear) that explain:
-1. How the current power level affects their ability to capture benefits or avoid harms
-2. The specific mechanisms through which power translates to outcomes
-3. Real-world examples of how power dynamics play out in healthcare policy
+Generate updated justifications for each stakeholder across three timeframes (immediate, fiveYear, tenYear) that explain how power affects outcomes.
+
+CRITICAL REQUIREMENTS:
+- Each justification MUST be 110-150 characters maximum (strict limit)
+- Be extremely concise and specific
+- Focus on direct mechanisms, not general statements
+- NEVER mention power scores or levels explicitly (e.g., don't say "power 7" or "high power")
+- Use active, punchy language
 
 Return ONLY a JSON object with this structure:
 {
