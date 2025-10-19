@@ -303,8 +303,17 @@ export default function HomePage() {
   const recalculateImpacts = (stakeholder: string, newPower: number) => {
     if (!currentScenario) return;
     
+    console.log('[DEBUG] recalculateImpacts called:', { stakeholder, newPower });
+    
     const timeframes = ['immediate', 'fiveYear', 'tenYear'] as const;
-    const newAdjustedImpacts = adjustedImpacts || JSON.parse(JSON.stringify(currentScenario.impacts));
+    // Clone the FULL scenario, not just impacts
+    const newAdjustedScenario = adjustedImpacts 
+      ? JSON.parse(JSON.stringify(adjustedImpacts))
+      : JSON.parse(JSON.stringify(currentScenario));
+    
+    const newAdjustedImpacts = newAdjustedScenario.impacts;
+    
+    console.log('[DEBUG] Before recalc:', newAdjustedImpacts.immediate.patients.score);
     
     // Only apply trade-off matrix for main stakeholder view
     if (viewMode === "main") {
@@ -390,23 +399,26 @@ export default function HomePage() {
           actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
         }
         
-        if (!newAdjustedImpacts.subStakeholders) {
-          newAdjustedImpacts.subStakeholders = JSON.parse(JSON.stringify(currentScenario.subStakeholders || {}));
+        if (!newAdjustedScenario.subStakeholders) {
+          newAdjustedScenario.subStakeholders = JSON.parse(JSON.stringify(currentScenario.subStakeholders || {}));
         }
-        if (!newAdjustedImpacts.subStakeholders[viewMode]) {
-          newAdjustedImpacts.subStakeholders[viewMode] = { impacts: {} };
+        if (!newAdjustedScenario.subStakeholders[viewMode]) {
+          newAdjustedScenario.subStakeholders[viewMode] = { impacts: {} };
         }
-        if (!newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe]) {
-          newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe] = {};
+        if (!newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe]) {
+          newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe] = {};
         }
-        newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe][stakeholder] = {
+        newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe][stakeholder] = {
           score: Math.max(-10, Math.min(10, actualScore)), // Clamp to valid range
           power: newPower
         };
       });
     }
     
-    setAdjustedImpacts(newAdjustedImpacts);
+    console.log('[DEBUG] After recalc:', newAdjustedImpacts.immediate.patients.score);
+    console.log('[DEBUG] Full newAdjustedScenario:', JSON.stringify(newAdjustedScenario.impacts.immediate, null, 2));
+    
+    setAdjustedImpacts(newAdjustedScenario);
   };
 
   const resetPower = () => {
