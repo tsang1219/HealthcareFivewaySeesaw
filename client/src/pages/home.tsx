@@ -88,11 +88,17 @@ import {
 const stripPowerReferences = (text: string): string => {
   if (!text) return text;
   
-  // Remove patterns like: "(3)", "(7)", "power (8)", "position (7)", etc.
+  // Remove various power reference patterns
   return text
     .replace(/\s*\([0-9]+\)/g, '') // Remove standalone numbers in parentheses like (3) or (7)
     .replace(/\s*power\s+\([0-9]+\)/gi, '') // Remove "power (7)" patterns
-    .replace(/\s*position\s+\([0-9]+\)/gi, ''); // Remove "position (7)" patterns
+    .replace(/\s*position\s+\([0-9]+\)/gi, '') // Remove "position (7)" patterns
+    .replace(/\b(high|low|medium|strong|weak)\s+power\b/gi, '') // Remove "High power", "Low power", etc.
+    .replace(/\bpower\s+(of\s+)?[0-9]+/gi, '') // Remove "power 8", "power of 7", etc.
+    .replace(/\b[0-9]+\s+out\s+of\s+[0-9]+/gi, '') // Remove "8 out of 10", "3 out of 10", etc.
+    .replace(/\s+,/g, ',') // Clean up spacing before commas
+    .replace(/\s{2,}/g, ' ') // Collapse multiple spaces
+    .trim(); // Remove leading/trailing whitespace
 };
 
 export default function HomePage() {
