@@ -59,6 +59,7 @@ import {
   cycleToNextPowerState,
   cycleToPreviousPowerState,
   applyPowerRebalancing,
+  POWER_STEPS,
   type StakeholderId,
   type PowerLevels,
   type PowerRelationships,
@@ -380,6 +381,9 @@ export default function HomePage() {
             setIsGenerating(false);
             setLoadingProgress(100);
             setTimeout(() => setLoadingProgress(0), 500);
+            
+            // Auto-switch to sub-stakeholder view after successful generation
+            setViewMode(stakeholder);
           },
           onError: () => {
             // Clear interval and loading state on error
@@ -398,13 +402,27 @@ export default function HomePage() {
   const adjustPower = (stakeholder: string, delta: number, event?: React.MouseEvent) => {
     if (!currentScenario) return;
     
-    // Show tooltip near click position
-    if (event) {
-      const change = delta > 0 ? '+1' : '-1';
+    // Determine the new power level first to get the correct state label
+    const currentValue = currentPower[stakeholder] || 5;
+    let newValue = currentValue;
+    
+    if (viewMode === "main" && ['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
+      newValue = delta > 0 
+        ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
+        : cycleToPreviousPowerState(stakeholder as StakeholderId, currentValue);
+    }
+    
+    // Show tooltip with state label near click position
+    if (event && newValue !== currentValue) {
+      const steps = POWER_STEPS[stakeholder as StakeholderId] || [1, 5, 10];
+      const stateIndex = steps.indexOf(newValue);
+      const stateLabels = ['Low power', 'Medium power', 'High power'];
+      const stateLabel = stateLabels[stateIndex] || 'Power adjusted';
+      
       setPowerChangeTooltip({
         x: event.clientX,
         y: event.clientY,
-        change: `${change} power`,
+        change: stateLabel,
         visible: true,
       });
       
@@ -1472,23 +1490,14 @@ export default function HomePage() {
                           if (!constraints) return null;
                           
                           const power = currentPower[stakeholderId] || constraints.default;
-                          const percentage = ((power - constraints.min) / (constraints.max - constraints.min)) * 100;
+                          // Fixed 1-10 scale for bar fill
+                          const percentage = (power / 10) * 100;
                           const atMin = power <= constraints.min;
                           const atMax = power >= constraints.max;
                           
                           return (
                             <div className="mt-1.5 md:mt-2">
-                              {/* Power value and range label */}
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-[10px] md:text-xs font-medium text-muted-foreground">
-                                  Power: {power}
-                                </span>
-                                <span className="text-[9px] md:text-[10px] text-muted-foreground">
-                                  ({constraints.min}-{constraints.max})
-                                </span>
-                              </div>
-                              
-                              {/* Power controls */}
+                              {/* Power controls - no numeric labels */}
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={(e) => adjustPower(stakeholderId, -1, e)}
