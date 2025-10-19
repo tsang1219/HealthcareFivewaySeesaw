@@ -84,20 +84,26 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Utility function to remove power number references from text
+// Utility function to remove power score references from text (but preserve "power" used in context)
 const stripPowerReferences = (text: string): string => {
   if (!text) return text;
   
-  // Remove various power reference patterns
+  // Only remove explicit power SCORE references, not contextual usage of "power"
   return text
     .replace(/\s*\([0-9]+\)/g, '') // Remove standalone numbers in parentheses like (3) or (7)
     .replace(/\s*power\s+\([0-9]+\)/gi, '') // Remove "power (7)" patterns
     .replace(/\s*position\s+\([0-9]+\)/gi, '') // Remove "position (7)" patterns
-    .replace(/\b(high|low|medium|strong|weak)\s+power\b/gi, '') // Remove "High power", "Low power", etc.
-    .replace(/\bpower\s+(of\s+)?[0-9]+/gi, '') // Remove "power 8", "power of 7", etc.
+    .replace(/\b(high|low|medium|strong|weak)\s+power,/gi, ',') // Remove "High power," at start of sentence
+    .replace(/^(high|low|medium|strong|weak)\s+power\s+/gi, '') // Remove "High power " at very beginning
+    .replace(/,\s+(high|low|medium|strong|weak)\s+power\b/gi, '') // Remove ", high power" in middle
+    .replace(/\bpower\s+score\s+(of\s+)?[0-9]+/gi, '') // Remove "power score 8", "power score of 7"
+    .replace(/\bpower\s+level\s+(of\s+)?[0-9]+/gi, '') // Remove "power level 8"
+    .replace(/\bpower\s+rating\s+(of\s+)?[0-9]+/gi, '') // Remove "power rating 8"
     .replace(/\b[0-9]+\s+out\s+of\s+[0-9]+/gi, '') // Remove "8 out of 10", "3 out of 10", etc.
     .replace(/\s+,/g, ',') // Clean up spacing before commas
+    .replace(/,\s*,/g, ',') // Remove double commas
     .replace(/\s{2,}/g, ' ') // Collapse multiple spaces
+    .replace(/^,\s*/, '') // Remove leading comma
     .trim(); // Remove leading/trailing whitespace
 };
 
