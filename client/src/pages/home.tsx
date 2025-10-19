@@ -306,40 +306,82 @@ export default function HomePage() {
     const timeframes = ['immediate', 'fiveYear', 'tenYear'] as const;
     const newAdjustedImpacts = adjustedImpacts || JSON.parse(JSON.stringify(currentScenario.impacts));
     
-    timeframes.forEach(timeframe => {
-      let theoreticalScore: number;
+    // Only apply trade-off matrix for main stakeholder view
+    if (viewMode === "main") {
+      const allStakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
       
-      if (viewMode === "main") {
-        // Use theoreticalImpacts if available, otherwise fall back to current impact score
-        theoreticalScore = currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholder] || 
-                          currentScenario.impacts?.[timeframe]?.[stakeholder]?.score || 0;
-      } else {
-        const subData = currentScenario.subStakeholders?.[viewMode];
-        // For sub-stakeholders, check theoreticalImpacts first, then fall back
-        theoreticalScore = subData?.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
-                          subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
-      }
+      // Calculate power delta
+      const oldPower = currentPower[stakeholder] || currentScenario.defaultPower?.[stakeholder] || mainPowerConstraints[stakeholder]?.default || 5;
+      const powerDelta = newPower - oldPower;
       
-      // Apply power formula
-      let actualScore: number;
-      if (theoreticalScore > 0) {
-        // Positive impact: scales with power
-        actualScore = Math.round(theoreticalScore * (newPower / 10));
-      } else {
-        // Negative impact: inverse scaling
-        actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
-      }
-      
-      // Update the impacts
-      if (viewMode === "main") {
+      timeframes.forEach(timeframe => {
+        // 1. Update the adjusted stakeholder's own impact
+        let theoreticalScore = currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholder] || 
+                              currentScenario.impacts?.[timeframe]?.[stakeholder]?.score || 0;
+        
+        let actualScore: number;
+        if (theoreticalScore > 0) {
+          actualScore = Math.round(theoreticalScore * (newPower / 10));
+        } else {
+          actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
+        }
+        
         if (!newAdjustedImpacts[timeframe]) newAdjustedImpacts[timeframe] = {};
-        if (!newAdjustedImpacts[timeframe][stakeholder]) newAdjustedImpacts[timeframe][stakeholder] = {};
         newAdjustedImpacts[timeframe][stakeholder] = {
-          score: actualScore,
+          score: Math.max(-10, Math.min(10, actualScore)), // Clamp to valid range
           power: newPower
         };
-      } else {
-        // For sub-stakeholders, we need to update in subStakeholders structure
+        
+        // 2. Apply cross-stakeholder trade-off effects (seesaw dynamics)
+        if (currentScenario.tradeOffMatrix && powerDelta !== 0) {
+          const tradeOffs = currentScenario.tradeOffMatrix[stakeholder];
+          
+          if (tradeOffs) {
+            allStakeholders.forEach(otherStakeholder => {
+              if (otherStakeholder === stakeholder) return; // Skip self
+              
+              const coefficient = tradeOffs[otherStakeholder] || 0;
+              if (coefficient === 0) return; // No trade-off relationship
+              
+              // Get the other stakeholder's current impact
+              const currentImpact = newAdjustedImpacts[timeframe]?.[otherStakeholder] || 
+                                   currentScenario.impacts?.[timeframe]?.[otherStakeholder];
+              
+              if (!currentImpact) return;
+              
+              // Get their theoretical impact
+              const otherTheoretical = currentScenario.theoreticalImpacts?.[timeframe]?.[otherStakeholder] ||
+                                      currentImpact.score || 0;
+              
+              // Calculate trade-off effect: coefficient * (powerDelta / 10) * theoretical magnitude
+              // This makes the effect proportional to: how much power changed, the strength of the relationship, and the base impact magnitude
+              const tradeOffEffect = Math.round(coefficient * (powerDelta / 10) * Math.abs(otherTheoretical));
+              
+              // Apply the trade-off to their current score
+              const newScore = currentImpact.score + tradeOffEffect;
+              
+              newAdjustedImpacts[timeframe][otherStakeholder] = {
+                score: Math.max(-10, Math.min(10, newScore)), // Clamp to valid range
+                power: currentImpact.power
+              };
+            });
+          }
+        }
+      });
+    } else {
+      // Sub-stakeholder logic (no trade-off matrix for now)
+      timeframes.forEach(timeframe => {
+        const subData = currentScenario.subStakeholders?.[viewMode];
+        const theoreticalScore = subData?.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
+                                subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
+        
+        let actualScore: number;
+        if (theoreticalScore > 0) {
+          actualScore = Math.round(theoreticalScore * (newPower / 10));
+        } else {
+          actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
+        }
+        
         if (!newAdjustedImpacts.subStakeholders) {
           newAdjustedImpacts.subStakeholders = JSON.parse(JSON.stringify(currentScenario.subStakeholders || {}));
         }
@@ -350,11 +392,11 @@ export default function HomePage() {
           newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe] = {};
         }
         newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe][stakeholder] = {
-          score: actualScore,
+          score: Math.max(-10, Math.min(10, actualScore)), // Clamp to valid range
           power: newPower
         };
-      }
-    });
+      });
+    }
     
     setAdjustedImpacts(newAdjustedImpacts);
   };
