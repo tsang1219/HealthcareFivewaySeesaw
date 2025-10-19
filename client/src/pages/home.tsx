@@ -248,20 +248,20 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-6 md:p-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 text-foreground">
+      <div className="max-w-7xl mx-auto" style={{ padding: isMobile ? '12px' : '24px 32px' }}>
+        <div style={{ marginBottom: isMobile ? '16px' : '32px' }}>
+          <h1 className={isMobile ? "text-2xl font-bold mb-1 text-foreground" : "text-4xl font-bold mb-2 text-foreground"}>
             Healthcare Radar
           </h1>
-          <p className="text-muted-foreground">
+          <p className={isMobile ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}>
             Analyze policy changes across the healthcare ecosystem using
             AI-powered stakeholder impact assessment
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '8px' : '16px' }}>
           {/* Generate New Analysis - Updated Layout */}
-          <div className="bg-card rounded-lg border border-card-border p-6 pt-[0px] pb-[0px]">
+          <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '12px 8px 0px 8px' : '24px 24px 0px 24px' }}>
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
@@ -275,10 +275,10 @@ export default function HomePage() {
               )}
             </div>
 
-            <div className="space-y-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '8px' : '8px' }}>
               {/* Always visible: Description */}
               <div>
-                <label className="block text-sm font-medium mb-2 text-card-foreground">
+                <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                   Describe a healthcare scenario change (50-500 characters)
                   <button
                     onClick={() => setShowExamples(!showExamples)}
@@ -313,34 +313,34 @@ export default function HomePage() {
                       }
                       onFocus={() => setShowAdvancedFields(true)}
                       placeholder="Describe the policy change, technology innovation, or market shift..."
-                      className="px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                      style={{ width: "80%" }}
+                      className={isMobile ? "px-2 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm" : "px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
+                      style={{ width: isMobile ? "60%" : "80%" }}
                       disabled={generateMutation.isPending}
                       data-testid="textarea-description"
                     />
                     <button
                       onClick={handleGenerate}
                       disabled={generateMutation.isPending}
-                      className="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
-                      style={{ width: "20%" }}
+                      className={isMobile ? "bg-primary text-primary-foreground px-2 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 whitespace-nowrap" : "bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"}
+                      style={{ width: isMobile ? "40%" : "20%" }}
                       data-testid="button-generate"
                     >
                       {generateMutation.isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span className="hidden sm:inline">
+                          <span className={isMobile ? "inline" : "hidden sm:inline"}>
                             {Math.round(loadingProgress)}%
                           </span>
                         </>
                       ) : (
-                        <span className="hidden sm:inline">Generate</span>
+                        <span className={isMobile ? "inline" : "hidden sm:inline"}>Generate</span>
                       )}
                     </button>
                   </div>
                   <p
                     className="text-xs text-muted-foreground mt-1"
                     data-testid="text-char-count"
-                    style={{ width: "80%" }}
+                    style={{ width: isMobile ? "60%" : "80%" }}
                   >
                     {formData.description.length}/500
                   </p>
@@ -473,17 +473,17 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="bg-card rounded-lg border border-card-border p-4 pt-[6px] pb-[6px]">
-              <div className="flex gap-6">
+            <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '8px' : '16px 16px 6px 16px' }}>
+              <div className={isMobile ? "flex flex-col gap-3" : "flex gap-6"}>
                 <div className="flex-1">
-                  <label className="block text-sm font-medium mb-2 text-card-foreground">
+                  <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                     Saved Scenarios
                   </label>
                   <div className="flex gap-2">
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className="flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className={isMobile ? "flex-1 px-2 py-1.5 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring" : "flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
                       data-testid="select-scenario"
                     >
                       {scenarios.map((s: any) => (
@@ -496,11 +496,11 @@ export default function HomePage() {
                       !currentScenarioId.startsWith("ex_") && (
                         <button
                           onClick={() => handleDelete(currentScenarioId)}
-                          className="px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
+                          className={isMobile ? "px-2 py-1.5 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2" : "px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"}
                           title="Delete scenario"
                           data-testid="button-delete"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className={isMobile ? "w-3.5 h-3.5" : "w-4 h-4"} />
                         </button>
                       )}
                   </div>
@@ -508,7 +508,7 @@ export default function HomePage() {
 
                 {currentScenario && (
                   <div className="min-w-0">
-                    <label className="block text-sm font-medium mb-2 text-card-foreground">
+                    <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                       Time Horizon
                     </label>
                     <div className="flex gap-1 flex-wrap">
@@ -520,11 +520,18 @@ export default function HomePage() {
                         <button
                           key={value}
                           onClick={() => setTimeframe(value as any)}
-                          className={`py-2 px-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-                            timeframe === value
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                          }`}
+                          className={isMobile 
+                            ? `py-1.5 px-2.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                                timeframe === value
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                              }`
+                            : `py-2 px-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+                                timeframe === value
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                              }`
+                          }
                           data-testid={`button-timeframe-${value}`}
                         >
                           {label}
@@ -538,26 +545,26 @@ export default function HomePage() {
           )}
 
           {/* Chart section - Always visible */}
-          <div className="bg-card rounded-lg border border-card-border p-6">
+          <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '12px' : '24px' }}>
             {currentScenario ? (
               <>
-                <div className="mb-6">
-                  <div className="flex items-start justify-between gap-4 mb-2">
+                <div style={{ marginBottom: isMobile ? '12px' : '24px' }}>
+                  <div className="flex items-start justify-between gap-2 mb-1">
                     <h2
-                      className="text-2xl font-semibold text-card-foreground"
+                      className={isMobile ? "text-lg font-semibold text-card-foreground" : "text-2xl font-semibold text-card-foreground"}
                       data-testid="scenario-name"
                     >
                       {currentScenario.name}
                     </h2>
                     {currentScenario.confidenceLevel && (
-                      <div className="inline-block px-2 py-1 bg-muted rounded text-xs flex-shrink-0">
-                        <span className="font-medium">Confidence:</span>{" "}
+                      <div className={isMobile ? "inline-block px-1.5 py-0.5 bg-muted rounded text-xs flex-shrink-0" : "inline-block px-2 py-1 bg-muted rounded text-xs flex-shrink-0"}>
+                        <span className="font-medium">{isMobile ? "Conf:" : "Confidence:"}</span>{" "}
                         {currentScenario.confidenceLevel}
                       </div>
                     )}
                   </div>
                   <p
-                    className="text-muted-foreground"
+                    className={isMobile ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}
                     data-testid="scenario-description"
                   >
                     {currentScenario.description}
@@ -575,7 +582,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto" style={{ minHeight: isMobile ? '350px' : '700px' }}>
+                <div className="relative max-w-6xl mx-auto" style={{ minHeight: isMobile ? '450px' : '700px' }}>
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
@@ -583,7 +590,7 @@ export default function HomePage() {
                   >
                     <svg
                       className="overflow-visible"
-                      style={{ width: isMobile ? '200px' : '700px', height: isMobile ? '200px' : '700px' }}
+                      style={{ width: isMobile ? '280px' : '700px', height: isMobile ? '280px' : '700px' }}
                       viewBox="0 0 700 700"
                       data-testid="starburst-svg"
                     >
@@ -751,11 +758,11 @@ export default function HomePage() {
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
                       // Responsive values - mobile vs desktop
-                      const topBottomPos = isMobile ? '5px' : '30px';
-                      const centerBottom = isMobile ? '-45px' : '-100px';
-                      const cardWidth = isMobile ? '120px' : '220px';
-                      const centerWidth = isMobile ? '140px' : '240px';
-                      const leftRightPos = isMobile ? '5px' : '20px';
+                      const topBottomPos = isMobile ? '8px' : '30px';
+                      const centerBottom = isMobile ? '-60px' : '-100px';
+                      const cardWidth = isMobile ? '150px' : '220px';
+                      const centerWidth = isMobile ? '170px' : '240px';
+                      const leftRightPos = isMobile ? '8px' : '20px';
                       
                       // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
