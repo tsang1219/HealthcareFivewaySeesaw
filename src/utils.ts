@@ -138,43 +138,46 @@ export function getPowerLabel(power: number): string {
 
 export function formatChartData(scenario: any, timeframe: string, viewMode: string) {
   if (viewMode === 'main') {
+    const impacts = scenario?.impacts?.[timeframe] || {};
     return [
       { 
         stakeholder: 'Patients', 
-        score: scenario.impacts[timeframe].patients.score,
-        power: scenario.impacts[timeframe].patients.power || DEFAULT_MAIN_POWER.patients
+        score: impacts.patients?.score || 0,
+        power: impacts.patients?.power || DEFAULT_MAIN_POWER.patients
       },
       { 
         stakeholder: 'Providers', 
-        score: scenario.impacts[timeframe].providers.score,
-        power: scenario.impacts[timeframe].providers.power || DEFAULT_MAIN_POWER.providers
+        score: impacts.providers?.score || 0,
+        power: impacts.providers?.power || DEFAULT_MAIN_POWER.providers
       },
       { 
         stakeholder: 'Payers', 
-        score: scenario.impacts[timeframe].payers.score,
-        power: scenario.impacts[timeframe].payers.power || DEFAULT_MAIN_POWER.payers
+        score: impacts.payers?.score || 0,
+        power: impacts.payers?.power || DEFAULT_MAIN_POWER.payers
       },
       { 
         stakeholder: 'Government', 
-        score: scenario.impacts[timeframe].government.score,
-        power: scenario.impacts[timeframe].government.power || DEFAULT_MAIN_POWER.government
+        score: impacts.government?.score || 0,
+        power: impacts.government?.power || DEFAULT_MAIN_POWER.government
       },
       { 
         stakeholder: 'Suppliers', 
-        score: scenario.impacts[timeframe].suppliers.score,
-        power: scenario.impacts[timeframe].suppliers.power || DEFAULT_MAIN_POWER.suppliers
+        score: impacts.suppliers?.score || 0,
+        power: impacts.suppliers?.power || DEFAULT_MAIN_POWER.suppliers
       }
     ];
   }
   
-  const subData = scenario.subStakeholders[viewMode];
+  const subData = scenario?.subStakeholders?.[viewMode];
   const config = SUB_STAKEHOLDER_CONFIG[viewMode];
+  
+  if (!subData || !config) return [];
   
   // Use the defined key order from SUB_STAKEHOLDER_CONFIG to ensure consistent ordering
   return config.keys.map((key, i) => ({
     stakeholder: config.names[i],
-    score: subData.impacts[timeframe][key]?.score || 0,
-    power: subData.impacts[timeframe][key]?.power || (DEFAULT_SUB_POWER as any)[viewMode][key] || 5
+    score: subData?.impacts?.[timeframe]?.[key]?.score || 0,
+    power: subData?.impacts?.[timeframe]?.[key]?.power || (DEFAULT_SUB_POWER as any)?.[viewMode]?.[key] || 5
   }));
 }
 

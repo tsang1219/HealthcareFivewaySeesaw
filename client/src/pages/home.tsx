@@ -310,10 +310,14 @@ export default function HomePage() {
       let theoreticalScore: number;
       
       if (viewMode === "main") {
-        theoreticalScore = currentScenario.impacts[timeframe][stakeholder]?.score || 0;
+        // Use theoreticalImpacts if available, otherwise fall back to current impact score
+        theoreticalScore = currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholder] || 
+                          currentScenario.impacts?.[timeframe]?.[stakeholder]?.score || 0;
       } else {
         const subData = currentScenario.subStakeholders?.[viewMode];
-        theoreticalScore = subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
+        // For sub-stakeholders, check theoreticalImpacts first, then fall back
+        theoreticalScore = subData?.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
+                          subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
       }
       
       // Apply power formula
