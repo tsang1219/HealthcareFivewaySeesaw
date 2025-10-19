@@ -9,32 +9,39 @@ export function getImpactColor(score: number): string {
 }
 
 export function getScoreGradientColor(score: number): string {
-  // Clean stepwise gradient: red → gray → green
-  // Negative: #DC2626 (red)
-  // Neutral (-3 to +3): #6B7280 (gray)
-  // Positive: #047857 (dark green)
+  // Improved gradient: lighter gray for neutral, balanced red/green ranges
+  // Minor loss: very light red, Loss: medium red, Big loss: clear red
+  // Minor win: very faint green, Win: medium green, Big win: vibrant green
   
   const clampedScore = Math.max(-10, Math.min(10, score));
   
-  if (clampedScore < -3) {
-    // Red gradient for negative impacts (-10 to -3)
-    const normalized = (clampedScore + 10) / 7; // 0 to 1
-    // From dark red #B91C1C to lighter red #DC2626
-    const red = Math.round(185 + (220 - 185) * normalized);
-    const green = Math.round(28 + (38 - 28) * normalized);
-    const blue = Math.round(28 + (38 - 28) * normalized);
-    return `rgb(${red}, ${green}, ${blue})`;
-  } else if (clampedScore <= 3) {
-    // Gray for neutral (-3 to +3)
-    return '#6B7280';
+  if (clampedScore < -6) {
+    // Big loss (-10 to -6): Clear red #EF4444 to medium-light red
+    const normalized = (clampedScore + 10) / 4; // 0 to 1
+    // From darker red #DC2626 to clear red #EF4444
+    return normalized < 0.5 
+      ? `rgb(220, 38, 38)` 
+      : `rgb(${Math.round(220 + (239 - 220) * (normalized - 0.5) * 2)}, ${Math.round(38 + (68 - 38) * (normalized - 0.5) * 2)}, ${Math.round(38 + (68 - 38) * (normalized - 0.5) * 2)})`;
+  } else if (clampedScore < -3) {
+    // Loss (-6 to -3): Medium red #F87171
+    return '#F87171';
+  } else if (clampedScore < 0) {
+    // Minor loss (-3 to 0): Very light red #FCA5A5 to lightest red #FEE2E2
+    const normalized = (clampedScore + 3) / 3; // 0 to 1
+    return `rgb(${Math.round(252 + (254 - 252) * normalized)}, ${Math.round(165 + (226 - 165) * normalized)}, ${Math.round(165 + (226 - 165) * normalized)})`;
+  } else if (clampedScore <= 1) {
+    // Neutral (0 to +1): Lighter gray #9CA3AF
+    return '#9CA3AF';
+  } else if (clampedScore < 4) {
+    // Minor win (+1 to +4): Very faint light green #D1FAE5 to light green #A7F3D0
+    const normalized = (clampedScore - 1) / 3; // 0 to 1
+    return `rgb(${Math.round(209 - (209 - 167) * normalized)}, ${Math.round(250 - (250 - 243) * normalized)}, ${Math.round(229 - (229 - 208) * normalized)})`;
+  } else if (clampedScore < 7) {
+    // Win (+4 to +7): Medium green #34D399
+    return '#34D399';
   } else {
-    // Green gradient for positive impacts (+3 to +10)
-    const normalized = (clampedScore - 3) / 7; // 0 to 1
-    // From lighter green #10B981 to dark green #047857
-    const red = Math.round(16 - (16 - 4) * normalized);
-    const green = Math.round(185 - (185 - 120) * normalized);
-    const blue = Math.round(129 - (129 - 87) * normalized);
-    return `rgb(${red}, ${green}, ${blue})`;
+    // Big win (+7 to +10): Vibrant green #10B981
+    return '#10B981';
   }
 }
 

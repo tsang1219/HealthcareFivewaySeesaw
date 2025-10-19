@@ -263,8 +263,8 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-6">
-        <div className="mb-4 md:mb-8">
+      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-4">
+        <div className="mb-2 md:mb-4">
           <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
             Healthcare Five-Way Seesaw v2
           </h1>
@@ -275,7 +275,7 @@ export default function HomePage() {
 
         <div className="flex flex-col gap-1 md:gap-2">
           {/* Generate New Analysis - Updated Layout */}
-          <div className="md:px-6 md:pt-4">
+          <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
@@ -292,7 +292,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-2">
               {/* Always visible: Description */}
               <div>
-                <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
+                <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                   Describe a healthcare scenario change (50-500 characters)
                 </label>
                 <div>
@@ -486,10 +486,10 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="md:px-4 md:pt-3 md:pb-1">
+            <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
               <div className="flex gap-2 md:gap-6">
                 <div className="w-[65%] md:flex-1">
-                  <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
+                  <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                     Saved Scenarios
                   </label>
                   <div className="flex gap-2">
@@ -521,7 +521,7 @@ export default function HomePage() {
 
                 {currentScenario && (
                   <div className="w-[35%] md:flex-none min-w-0">
-                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
+                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                       Time Horizon
                     </label>
                     <div className="flex gap-1 flex-wrap">
@@ -554,8 +554,8 @@ export default function HomePage() {
           <div className="md:p-6">
             {currentScenario ? (
               <>
-                <div className="mb-2 md:mb-6">
-                  <div className="flex items-start justify-between gap-2 mb-2 md:mb-3">
+                <div className="mb-1 md:mb-3">
+                  <div className="flex items-start justify-between gap-2 mb-2 md:mb-2">
                     <h2
                       className="text-lg md:text-2xl font-semibold text-foreground md:text-card-foreground"
                       data-testid="scenario-name"
@@ -582,7 +582,7 @@ export default function HomePage() {
                 {viewMode !== "main" && (
                   <button
                     onClick={() => setViewMode("main")}
-                    className="mb-4 px-4 py-2 bg-primary text-primary-foreground rounded-md flex items-center gap-2 hover-elevate active-elevate-2"
+                    className="mb-3 px-4 py-2 bg-primary text-primary-foreground rounded-md flex items-center gap-2 hover-elevate active-elevate-2"
                     data-testid="button-back-to-main"
                   >
                     <Home className="w-4 h-4" /> Back to Main View
@@ -590,7 +590,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[450px] md:min-h-[700px]">
+                <div className="relative max-w-6xl mx-auto min-h-[380px] md:min-h-[550px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
@@ -601,6 +601,15 @@ export default function HomePage() {
                       viewBox="0 0 700 700"
                       data-testid="starburst-svg"
                     >
+                      {/* Define drop shadow filter for icons */}
+                      <defs>
+                        <filter id="iconShadow" x="-50%" y="-50%" width="200%" height="200%">
+                          <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
+                        </filter>
+                        <filter id="spokeShadow" x="-50%" y="-50%" width="200%" height="200%">
+                          <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.2"/>
+                        </filter>
+                      </defs>
                       {chartData.map((item: any, index: number) => {
                         // Patients at bottom (index 0, angle +90°) - rotated 180° from default
                         const angle =
@@ -685,6 +694,7 @@ export default function HomePage() {
                               stroke={color}
                               strokeWidth={4}
                               strokeLinecap="round"
+                              filter="url(#spokeShadow)"
                               style={{ transition: 'x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease' }}
                             />
 
@@ -695,6 +705,7 @@ export default function HomePage() {
                               r={circleRadius}
                               fill={color}
                               opacity={0.9}
+                              filter="url(#iconShadow)"
                               style={{ transition: 'cx 0.5s ease, cy 0.5s ease, r 0.5s ease, fill 0.5s ease' }}
                             />
 
@@ -764,12 +775,12 @@ export default function HomePage() {
 
                     // Determine positioning based on stakeholder name for main view or index for sub-stakeholder view
                     const getCardPositioning = (stakeholder: string, itemIndex: number, isSubView: boolean) => {
-                      // Responsive values - mobile vs desktop
-                      const topBottomPos = isMobile ? '8px' : '30px';
-                      const centerBottom = isMobile ? '-60px' : '-100px';
+                      // Responsive values - mobile vs desktop (moved closer to SVG edges)
+                      const topBottomPos = isMobile ? '4px' : '10px';
+                      const centerBottom = isMobile ? '-50px' : '-70px';
                       const cardWidth = isMobile ? '150px' : '220px';
                       const centerWidth = isMobile ? '170px' : '240px';
-                      const leftRightPos = isMobile ? '8px' : '20px';
+                      const leftRightPos = isMobile ? '4px' : '10px';
                       
                       // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
