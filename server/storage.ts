@@ -75,7 +75,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_insights_scenario ON insights(scenario_id);
 `);
 
-// Migration: Add theoretical_impacts and default_power columns if they don't exist
+// Migration: Add theoretical_impacts, default_power, and trade_off_matrix columns if they don't exist
 try {
   db.prepare(`ALTER TABLE scenarios ADD COLUMN theoretical_impacts TEXT`).run();
 } catch (e) {
@@ -87,6 +87,72 @@ try {
 } catch (e) {
   // Column already exists
 }
+
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN trade_off_matrix TEXT`).run();
+} catch (e) {
+  // Column already exists
+}
+
+// Migration function: Reverse-engineer theoretical impacts for pre-seeded scenarios
+function migrateTheoreticalImpacts() {
+  const scenarios = db.prepare('SELECT id FROM scenarios WHERE theoretical_impacts IS NULL').all() as any[];
+  
+  if (scenarios.length === 0) return;
+  
+  console.log(`Migrating ${scenarios.length} scenarios to add theoretical impacts...`);
+  
+  scenarios.forEach(({ id }) => {
+    const mainImpacts = db.prepare(
+      'SELECT stakeholder, timeframe, score, power FROM main_impacts WHERE scenario_id = ?'
+    ).all(id) as any[];
+    
+    const subImpacts = db.prepare(
+      'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power FROM sub_impacts WHERE scenario_id = ?'
+    ).all(id) as any[];
+    
+    // Reverse-engineer theoretical impacts from stored scores and powers
+    const theoreticalImpacts: any = { immediate: {}, fiveYear: {}, tenYear: {} };
+    const defaultPower: any = {};
+    
+    mainImpacts.forEach(row => {
+      const { stakeholder, timeframe, score, power } = row;
+      
+      // Reverse the power formula to get theoretical impact
+      let theoretical: number;
+      if (score > 0) {
+        // Positive: actual = theoretical * (power / 10) → theoretical = actual / (power / 10)
+        theoretical = Math.round(score / (power / 10));
+      } else if (score < 0) {
+        // Negative: actual = theoretical * (1 - power / 10) → theoretical = actual / (1 - power / 10)
+        const denominator = 1 - (power / 10);
+        theoretical = denominator > 0 ? Math.round(score / denominator) : score;
+      } else {
+        theoretical = 0;
+      }
+      
+      theoreticalImpacts[timeframe][stakeholder] = theoretical;
+      
+      // Store default power (use first timeframe encountered)
+      if (!defaultPower[stakeholder]) {
+        defaultPower[stakeholder] = power;
+      }
+    });
+    
+    // For sub-stakeholders, we'll just use the stored scores as theoretical (simpler approach)
+    // since the primary use case is adjusting main stakeholder power
+    
+    // Update the scenario with theoretical impacts and default power
+    db.prepare(
+      'UPDATE scenarios SET theoretical_impacts = ?, default_power = ? WHERE id = ?'
+    ).run(JSON.stringify(theoreticalImpacts), JSON.stringify(defaultPower), id);
+  });
+  
+  console.log('Migration complete!');
+}
+
+// Run migration on startup
+migrateTheoreticalImpacts();
 
 export interface IStorage {
   listScenarios(): any[];
@@ -162,6 +228,7 @@ export class MemStorage implements IStorage {
       confidenceReasoning: scenario.confidence_reasoning,
       theoreticalImpacts: scenario.theoretical_impacts ? JSON.parse(scenario.theoretical_impacts) : null,
       defaultPower: scenario.default_power ? JSON.parse(scenario.default_power) : null,
+      tradeOffMatrix: scenario.trade_off_matrix ? JSON.parse(scenario.trade_off_matrix) : null,
       impacts,
       justifications,
       subStakeholders,
@@ -177,8 +244,8 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
         scenario.name,
@@ -189,7 +256,8 @@ export class MemStorage implements IStorage {
         scenario.confidenceLevel || null,
         scenario.confidenceReasoning || null,
         scenario.theoreticalImpacts ? JSON.stringify(scenario.theoreticalImpacts) : null,
-        scenario.defaultPower ? JSON.stringify(scenario.defaultPower) : null
+        scenario.defaultPower ? JSON.stringify(scenario.defaultPower) : null,
+        scenario.tradeOffMatrix ? JSON.stringify(scenario.tradeOffMatrix) : null
       );
       
       db.prepare('DELETE FROM main_impacts WHERE scenario_id = ?').run(scenario.id);
