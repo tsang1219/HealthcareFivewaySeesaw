@@ -37,11 +37,11 @@ ANALYSIS REQUIREMENTS:
    9-10: Dominant - Concentrated interests, massive political resources
    
    TYPICAL POWER VALUES (use as defaults unless scenario changes power):
-   - patients: 2 (diffuse, unorganized)
-   - providers: 9 (AHA, hospital consolidation, massive lobbying)
-   - payers: 7 (AHIP, major insurers have resources)
-   - government: 6 (can regulate but subject to lobbying/capture)
-   - suppliers: 5 (varies by sector)
+   - patients: 3 (dispersed interests, voting power offset by complexity and information asymmetry)
+   - providers: 7 (concentrated professional power, strong lobbying via AMA/AHA, essential workforce, credibility as "experts")
+   - payers: 8 (financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment)
+   - government: 9 (monopoly on regulation, largest single payer 40%+ of spending, taxing authority, enforcement power)
+   - suppliers: 7 (control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs)
 
 3. POWER-WEIGHTED REALITY PRINCIPLE:
    HIGH POWER stakeholders (8-10):
@@ -89,7 +89,7 @@ FORMATTING RULES:
 - Example: "Gains from reduced admin burden but moderate lobbying capacity limits their ability to shape implementation details."
 
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks). Structure with BOTH score AND power fields for 5 main stakeholders:
-{"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"fiveYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}},"tenYear":{"patients":{"score":0,"power":2},"providers":{"score":0,"power":9},"payers":{"score":0,"power":7},"government":{"score":0,"power":6},"suppliers":{"score":0,"power":5}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"insights":[{"type":"pattern","description":"...","significance":"high|medium|low"},{"type":"second_order","description":"...","significance":"high|medium|low"}]}`;
+{"scenarioName":"Brief name (max 40 chars)","scenarioDescription":"One sentence description","confidenceLevel":"high|medium|low","confidenceReasoning":"1-2 sentence explanation","impacts":{"immediate":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}},"fiveYear":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}},"tenYear":{"patients":{"score":0,"power":3},"providers":{"score":0,"power":7},"payers":{"score":0,"power":8},"government":{"score":0,"power":9},"suppliers":{"score":0,"power":7}}},"justifications":{"immediate":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"fiveYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."},"tenYear":{"patients":"...","providers":"...","payers":"...","government":"...","suppliers":"..."}},"insights":[{"type":"pattern","description":"...","significance":"high|medium|low"},{"type":"second_order","description":"...","significance":"high|medium|low"}]}`;
 }
 
 function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): string {
