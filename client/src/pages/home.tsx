@@ -121,6 +121,7 @@ export default function HomePage() {
     }
     return false;
   });
+  const [showMobileJustifications, setShowMobileJustifications] = useState(false); // Default to condensed for cleaner mobile view
   const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
   const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
