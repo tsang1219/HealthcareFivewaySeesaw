@@ -74,6 +74,43 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sub_impacts_scenario ON sub_impacts(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_sub_justifications_scenario ON sub_justifications(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_insights_scenario ON insights(scenario_id);
+  
+  CREATE TABLE IF NOT EXISTS power_scenarios (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT,
+    insight TEXT,
+    patients_power INTEGER NOT NULL CHECK(patients_power BETWEEN 1 AND 10),
+    providers_power INTEGER NOT NULL CHECK(providers_power BETWEEN 1 AND 10),
+    payers_power INTEGER NOT NULL CHECK(payers_power BETWEEN 1 AND 10),
+    government_power INTEGER NOT NULL CHECK(government_power BETWEEN 1 AND 10),
+    suppliers_power INTEGER NOT NULL CHECK(suppliers_power BETWEEN 1 AND 10),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+  
+  CREATE TABLE IF NOT EXISTS power_relationships (
+    power_scenario_id TEXT NOT NULL,
+    stakeholder_id TEXT NOT NULL,
+    gains_from TEXT NOT NULL,
+    loses_to TEXT NOT NULL,
+    transfer_ratio REAL NOT NULL CHECK(transfer_ratio BETWEEN 0 AND 1),
+    PRIMARY KEY (power_scenario_id, stakeholder_id),
+    FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id) ON DELETE CASCADE
+  );
+  
+  CREATE TABLE IF NOT EXISTS power_justifications (
+    power_scenario_id TEXT NOT NULL,
+    stakeholder_id TEXT NOT NULL,
+    power_level INTEGER NOT NULL CHECK(power_level BETWEEN 1 AND 10),
+    timeframe TEXT NOT NULL,
+    justification TEXT NOT NULL,
+    PRIMARY KEY (power_scenario_id, stakeholder_id, power_level, timeframe),
+    FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id) ON DELETE CASCADE
+  );
+  
+  CREATE INDEX IF NOT EXISTS idx_power_relationships_scenario ON power_relationships(power_scenario_id);
+  CREATE INDEX IF NOT EXISTS idx_power_justifications_scenario ON power_justifications(power_scenario_id);
+  CREATE INDEX IF NOT EXISTS idx_scenarios_power_scenario ON scenarios(power_scenario_id);
 `);
 
 // Migration: Add trade_off_matrix column if it doesn't exist (for existing databases)
@@ -101,6 +138,12 @@ try {
 
 try {
   db.prepare(`ALTER TABLE scenarios ADD COLUMN trade_off_matrix TEXT`).run();
+} catch (e) {
+  // Column already exists
+}
+
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN power_scenario_id TEXT REFERENCES power_scenarios(id)`).run();
 } catch (e) {
   // Column already exists
 }
@@ -248,6 +291,7 @@ export class MemStorage implements IStorage {
       theoreticalImpacts: scenario.theoretical_impacts ? JSON.parse(scenario.theoretical_impacts) : null,
       defaultPower: scenario.default_power ? JSON.parse(scenario.default_power) : null,
       tradeOffMatrix: scenario.trade_off_matrix ? JSON.parse(scenario.trade_off_matrix) : null,
+      powerScenarioId: scenario.power_scenario_id,
       impacts,
       justifications,
       subStakeholders,
@@ -263,8 +307,8 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix, power_scenario_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
         scenario.name,
@@ -276,7 +320,8 @@ export class MemStorage implements IStorage {
         scenario.confidenceReasoning || null,
         scenario.theoreticalImpacts ? JSON.stringify(scenario.theoreticalImpacts) : null,
         scenario.defaultPower ? JSON.stringify(scenario.defaultPower) : null,
-        scenario.tradeOffMatrix ? JSON.stringify(scenario.tradeOffMatrix) : null
+        scenario.tradeOffMatrix ? JSON.stringify(scenario.tradeOffMatrix) : null,
+        scenario.powerScenarioId || null
       );
       
       db.prepare('DELETE FROM main_impacts WHERE scenario_id = ?').run(scenario.id);
