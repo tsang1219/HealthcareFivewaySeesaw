@@ -1265,9 +1265,10 @@ export default function HomePage() {
                       itemIndex: number,
                       isSubView: boolean,
                     ) => {
-                      // Responsive values - mobile vs desktop (moved closer to SVG edges)
-                      const topBottomPos = isMobile ? "4px" : "10px";
-                      const centerBottom = isMobile ? "-50px" : "-70px";
+                      // Responsive values - mobile vs desktop with better vertical spacing on mobile
+                      const topPos = isMobile ? "4px" : "10px"; // Top row cards
+                      const bottomPos = isMobile ? "45px" : "10px"; // Bottom row cards - more spacing on mobile
+                      const centerBottom = isMobile ? "-65px" : "-70px"; // Patients card - lower on mobile
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "10px";
@@ -1276,13 +1277,13 @@ export default function HomePage() {
                       if (isSubView) {
                         const positions = [
                           {
-                            position: { top: topBottomPos, left: leftRightPos },
+                            position: { top: topPos, left: leftRightPos },
                             width: cardWidth,
                             textAlign: "text-left",
                           }, // 0: top-left
                           {
                             position: {
-                              top: topBottomPos,
+                              top: topPos,
                               right: leftRightPos,
                             },
                             width: cardWidth,
@@ -1290,7 +1291,7 @@ export default function HomePage() {
                           }, // 1: top-right
                           {
                             position: {
-                              bottom: topBottomPos,
+                              bottom: bottomPos,
                               left: leftRightPos,
                             },
                             width: cardWidth,
@@ -1298,7 +1299,7 @@ export default function HomePage() {
                           }, // 2: bottom-left
                           {
                             position: {
-                              bottom: topBottomPos,
+                              bottom: bottomPos,
                               right: leftRightPos,
                             },
                             width: cardWidth,
@@ -1328,7 +1329,7 @@ export default function HomePage() {
                         name.includes("program")
                       ) {
                         return {
-                          position: { top: topBottomPos, right: leftRightPos },
+                          position: { top: topPos, right: leftRightPos },
                           width: cardWidth,
                           textAlign: "text-right",
                         };
@@ -1337,7 +1338,7 @@ export default function HomePage() {
                         name.includes("insurer")
                       ) {
                         return {
-                          position: { top: topBottomPos, left: leftRightPos },
+                          position: { top: topPos, left: leftRightPos },
                           width: cardWidth,
                           textAlign: "text-left",
                         };
@@ -1347,7 +1348,7 @@ export default function HomePage() {
                       ) {
                         return {
                           position: {
-                            bottom: topBottomPos,
+                            bottom: bottomPos,
                             left: leftRightPos,
                           },
                           width: cardWidth,
@@ -1370,7 +1371,7 @@ export default function HomePage() {
                         // Suppliers or others - bottom right
                         return {
                           position: {
-                            bottom: topBottomPos,
+                            bottom: bottomPos,
                             right: leftRightPos,
                           },
                           width: cardWidth,
