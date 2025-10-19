@@ -114,6 +114,7 @@ export default function HomePage() {
   const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
   const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<Array<{ stakeholder: string; delta: number }>>([]);
   const [affectedStakeholders, setAffectedStakeholders] = useState<Set<string>>(new Set());
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // Detect mobile viewport
   useEffect(() => {
