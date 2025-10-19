@@ -11,7 +11,6 @@ function buildMainStakeholderPrompt(formData: any): string {
   return `You are an expert healthcare policy analyst using power-weighted stakeholder analysis to predict REALISTIC outcomes, not theoretical ideals.
 
 SCENARIO TO ANALYZE:
-Change Type: ${formData.changeType}
 Description: ${formData.description}
 Change Drivers: ${formData.changeDrivers.join(', ') || 'Not specified'}
 
@@ -128,7 +127,6 @@ function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): stri
 PARENT SCENARIO CONTEXT:
 Scenario: ${scenario.name}
 Description: ${scenario.description}
-Change Type: ${scenario.changeType}
 Change Drivers: ${scenario.changeDrivers?.join(', ') || 'Not specified'}
 
 MAIN STAKEHOLDER (${mainStakeholder.toUpperCase()}) OVERALL IMPACT:
@@ -357,7 +355,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: `gen_${Date.now()}`,
         name: parsedData.scenarioName,
         description: parsedData.scenarioDescription,
-        changeType: formData.changeType,
         changeDrivers: formData.changeDrivers,
         scope: 'national', // Default scope
         confidenceLevel: parsedData.confidenceLevel,
