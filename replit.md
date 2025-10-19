@@ -32,15 +32,31 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 
 The starburst features smooth 0.5-second CSS transitions when switching scenarios. Improved color gradient: faint/light reds for minor losses (#FEE2E2 → #FCA5A5), medium red for loss (#F87171), clear red for big loss (#EF4444 → #DC2626); lighter gray for neutral (#9CA3AF); faint light greens for minor wins (#D1FAE5 → #A7F3D0), medium green for win (#34D399), vibrant green for big win (#10B981). Visual depth added via SVG drop shadows on icons and spokes. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.). A Legend button (bottom-right, below stakeholder cards) opens a dialog explaining dot size (stakeholder power), color gradients (impact direction), and spoke length (impact magnitude).
 
-**Interactive Power Adjustment (October 2025)**: Users can dynamically adjust stakeholder power levels to explore "what if" scenarios:
-- **Purple power bars**: Each stakeholder card displays a horizontal purple (bg-purple-600) power bar with plus/minus buttons on either side, showing visual fill level (no numeric display)
-- **Real-time recalculation**: Adjusting power instantly recalculates impacts using client-side math: positive impacts scale with power (actual = theoretical × power/10), negative impacts use inverse scaling (actual = theoretical × (1 - power/10))
-- **Power constraints**: Each stakeholder has realistic min/max/default power levels defined in shared/powerConstraints.ts (e.g., Patients 1-7 default 3, Providers 5-10 default 7, Government 4-10 default 9)
-- **Reset functionality**: "Reset Power" button below visualization restores all stakeholders to AI's original power assumptions
-- **Theoretical vs actual impacts**: Database schema stores both theoreticalImpacts (pre-power-adjustment baseline) and defaultPower (AI's assumptions) as JSON fields; existing scenarios fall back gracefully to current impacts
-- **Sub-stakeholder support**: Power adjustment extends to all 25 sub-stakeholders in drill-down views with individual constraints
-- **Smooth animations**: Power bar fills, SVG dots, and spokes animate with 500ms CSS transitions for polished user experience
-- **Null-safety**: formatChartData and recalculateImpacts functions use optional chaining to handle missing data gracefully, ensuring backward compatibility with pre-seeded scenarios
+**Zero-Sum Power Rebalancing System (October 2025)**: The application now features sophisticated zero-sum power dynamics where adjusting one stakeholder's power automatically rebalances others according to political relationship rules:
+
+- **Discrete 3-state power cycling**: Each main stakeholder has three fixed power levels (Low/Mid/High) defined in shared/powerModel.ts POWER_STEPS - e.g., Patients: [1,3,7], Providers: [5,7,10], Payers: [6,8,10], Government: [4,7,10], Suppliers: [4,6,9]. Users cycle through states with +/- buttons instead of continuous adjustment.
+
+- **Zero-sum rebalancing logic**: When a stakeholder's power increases, specific other stakeholders automatically lose power per relationship rules; when power decreases, others gain. The applyPowerRebalancing function in shared/powerModel.ts implements transfer ratios and relationship mappings (gainsFrom/losesTo arrays) to ensure realistic political dynamics.
+
+- **Pre-seeded power scenarios**: Ten fully-generated healthcare policy scenarios (Status Quo, Hospital Monopoly, Patient Uprising, Payer Dominance, Government Takeover, Pharma Unchecked, Tech Disruption, Employer Coalition, Regulatory Collapse, Democratic Balance) are stored in the database with complete power relationship rules in three new tables: power_scenarios, power_relationships, power_justifications. Scripts/generatePowerScenarios.ts generates these via Claude API, scripts/seedPowerScenarios.ts loads them into SQLite.
+
+- **Visual feedback for auto-adjustments**: Stakeholder cards that are automatically rebalanced (not the one manually adjusted) display a 1.5-second purple pulse animation (animate-pulse with ring-2 ring-purple-400) to show which stakeholders were affected by the zero-sum transfer. The affectedStakeholders state tracks which cards to highlight.
+
+- **Recalculate Justifications**: Purple "Recalculate Justifications" button (with Sparkles icon) next to "Reset to Defaults" calls Claude API endpoint /api/scenarios/:id/recalculate-justifications to regenerate all stakeholder justifications based on current power levels. Shows full-screen loading modal with snarky quotes during API call.
+
+- **Unified loading UX**: All Claude API operations (Generate New Analysis, Recalculate Justifications, View Subcategories drill-down) use consistent full-screen modal with progress bar and rotating snarky quotes, replacing previous inline loaders.
+
+- **Error handling and fallback**: Power rebalancing is wrapped in try-catch with graceful degradation - if rebalancing fails, system falls back to simple power scaling and shows error toast. User-generated scenarios (without power_scenario_id) automatically use simple scaling logic instead of zero-sum transfers.
+
+- **Scenario switching behavior**: When users switch scenarios, power levels automatically reset to that scenario's defaultPower values (useEffect on currentScenario dependency). "Reset to Defaults" button (renamed from "Reset Power") manually restores power to scenario defaults without switching scenarios.
+
+- **Database schema extensions**: scenarios table now includes power_scenario_id foreign key, theoretical_impacts JSON (pre-power baseline), and default_power JSON (AI's initial assumptions). Power relationships are loaded on-demand via /api/power-scenarios/:id/relationships endpoint when switching to pre-seeded scenarios.
+
+- **Sub-stakeholder support**: Power adjustment extends to all 25 sub-stakeholders in drill-down views using continuous adjustment (legacy behavior), not discrete states. Main stakeholder zero-sum rules don't cascade to sub-levels to maintain simplicity.
+
+- **Smooth animations**: Power bar fills, SVG dots, spokes, and affected stakeholder highlights all animate with 500ms CSS transitions for polished user experience.
+
+- **Backward compatibility**: Existing scenarios without theoretical_impacts/default_power fall back gracefully using current impact values as baseline, ensuring no data loss during migration.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

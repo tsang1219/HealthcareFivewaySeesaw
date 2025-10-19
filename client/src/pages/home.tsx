@@ -266,26 +266,13 @@ export default function HomePage() {
       
       loadPowerRelationships();
       
-      // Initialize currentPower from scenario defaults or constraints
+      // Initialize currentPower from scenario defaults - always use main stakeholder defaults when switching scenarios
       const initialPower: Record<string, number> = {};
-      
-      if (viewMode === "main") {
-        // Main stakeholders
-        const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
-        stakeholders.forEach(stakeholder => {
-          initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
-                                     mainPowerConstraints[stakeholder]?.default || 5;
-        });
-      } else {
-        // Sub-stakeholders
-        const config = SUB_STAKEHOLDER_CONFIG[viewMode];
-        if (config) {
-          config.keys.forEach(key => {
-            initialPower[key] = currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] || 
-                               (subPowerConstraints as any)[key]?.default || 5;
-          });
-        }
-      }
+      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+      stakeholders.forEach(stakeholder => {
+        initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
+                                   mainPowerConstraints[stakeholder]?.default || 5;
+      });
       
       setCurrentPower(initialPower);
       setAdjustedImpacts(null); // Reset adjusted impacts
@@ -415,34 +402,49 @@ export default function HomePage() {
       
       // Apply zero-sum rebalancing if we have power relationships
       if (powerRelationships) {
-        const currentPowerLevels: PowerLevels = {
-          patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
-          providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
-          payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
-          government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
-          suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
-        };
-        
-        const { newPowerLevels, affected } = applyPowerRebalancing(
-          stakeholder as StakeholderId,
-          newValue,
-          currentPowerLevels,
-          powerRelationships
-        );
-        
-        // Update all affected power levels
-        setCurrentPower(newPowerLevels as Record<string, number>);
-        
-        // Recalculate impacts for all affected stakeholders
-        const allAffected = [stakeholder, ...affected];
-        for (const affectedStakeholder of allAffected) {
-          recalculateImpacts(affectedStakeholder, newPowerLevels[affectedStakeholder as StakeholderId]);
-        }
-        
-        // Add visual pulse/highlight for affected stakeholders (excluding the one manually adjusted)
-        if (affected.length > 0) {
-          setAffectedStakeholders(new Set(affected));
-          setTimeout(() => setAffectedStakeholders(new Set()), 1500); // Clear after animation
+        try {
+          const currentPowerLevels: PowerLevels = {
+            patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
+            providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
+            payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
+            government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
+            suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
+          };
+          
+          const { newPowerLevels, affected } = applyPowerRebalancing(
+            stakeholder as StakeholderId,
+            newValue,
+            currentPowerLevels,
+            powerRelationships
+          );
+          
+          // Update all affected power levels
+          setCurrentPower(newPowerLevels as Record<string, number>);
+          
+          // Recalculate impacts for all affected stakeholders
+          const allAffected = [stakeholder, ...affected];
+          for (const affectedStakeholder of allAffected) {
+            recalculateImpacts(affectedStakeholder, newPowerLevels[affectedStakeholder as StakeholderId]);
+          }
+          
+          // Add visual pulse/highlight for affected stakeholders (excluding the one manually adjusted)
+          if (affected.length > 0) {
+            setAffectedStakeholders(new Set(affected));
+            setTimeout(() => setAffectedStakeholders(new Set()), 1500); // Clear after animation
+          }
+        } catch (error) {
+          console.error('Power rebalancing error, falling back to simple scaling:', error);
+          toast({
+            variant: "destructive",
+            title: "Power Adjustment Error",
+            description: "Falling back to simple power adjustment. Some stakeholders may not be rebalanced.",
+          });
+          // Fallback to simple power adjustment
+          setCurrentPower(prev => ({
+            ...prev,
+            [stakeholder]: newValue
+          }));
+          recalculateImpacts(stakeholder, newValue);
         }
       } else {
         // Fallback to simple power adjustment without rebalancing
@@ -1505,7 +1507,7 @@ export default function HomePage() {
                       data-testid="button-reset-power"
                     >
                       <RotateCcw className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      Reset Power
+                      Reset to Defaults
                     </button>
                     <button
                       onClick={handleRecalculateJustifications}
