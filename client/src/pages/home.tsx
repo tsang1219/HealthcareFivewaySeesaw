@@ -1735,7 +1735,7 @@ export default function HomePage() {
                                 </span>
                                 <div className="flex-1">
                                   <p className="text-xs md:text-sm text-foreground">
-                                    {insight.description}
+                                    {stripPowerReferences(insight.description)}
                                   </p>
                                 </div>
                               </div>
