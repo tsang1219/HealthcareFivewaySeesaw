@@ -121,7 +121,7 @@ export default function HomePage() {
     }
     return false;
   });
-  const [showMobileJustifications, setShowMobileJustifications] = useState(false); // Default to condensed for cleaner mobile view
+  const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set()); // Track which cards are expanded on mobile
   const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
   const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
@@ -960,29 +960,6 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
-              
-              {/* Mobile-only Justification Toggle */}
-              {currentScenario && isMobile && (
-                <div className="mt-2 pt-2 border-t border-border">
-                  <button
-                    onClick={() => setShowMobileJustifications(!showMobileJustifications)}
-                    className="w-full py-1.5 px-3 rounded-md text-xs font-medium bg-secondary text-secondary-foreground hover-elevate active-elevate-2 flex items-center justify-center gap-1.5"
-                    data-testid="button-toggle-mobile-justifications"
-                  >
-                    {showMobileJustifications ? (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5" />
-                        <span>Condense Details</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5 rotate-180" />
-                        <span>Expand Details</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
             </div>
           )}
 
