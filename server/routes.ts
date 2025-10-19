@@ -84,7 +84,7 @@ ANALYSIS REQUIREMENTS:
    - quality: Confidence level, prediction reliability
 
 FORMATTING RULES:
-- Main stakeholder justifications: CONCISE 1 sentence explaining overall impact and power influence
+- Main stakeholder justifications: CONCISE 1 sentence (150-250 characters, like a good tweet) explaining overall impact and power influence
 - Format: "[Impact outcome] + [brief power note if relevant]"
 - Example: "Gains from reduced admin burden but moderate lobbying capacity limits their ability to shape implementation details."
 
@@ -175,7 +175,7 @@ ANALYSIS REQUIREMENTS:
    - Ten Year: Long-term equilibrium reflecting power structures
 
 6. JUSTIFICATION QUALITY:
-   - CONCISE 1 sentence per sub-stakeholder per timeframe
+   - CONCISE 1 sentence (150-250 characters, like a good tweet) per sub-stakeholder per timeframe
    - Format: "[Impact outcome] + [brief power note if relevant]"
    - Example: "Benefits from increased reimbursement rates given strong hospital lobbying power."
 
