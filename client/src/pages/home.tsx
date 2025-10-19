@@ -1257,8 +1257,8 @@ export default function HomePage() {
                     ) => {
                       // Responsive values - mobile vs desktop with increased buffer for expanded cards
                       const topPos = isMobile ? "4px" : "10px"; // Top row cards
-                      const bottomPos = isMobile ? "70px" : "10px"; // Bottom row cards - increased from 45px for expansion buffer
-                      const centerBottom = isMobile ? "-90px" : "-70px"; // Patients card - lowered from -65px for more room
+                      const bottomPos = isMobile ? "100px" : "10px"; // Bottom row cards - increased to 100px for expansion buffer
+                      const centerBottom = isMobile ? "-30px" : "-70px"; // Patients card - raised significantly for clearance above buttons
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "10px";
@@ -1596,7 +1596,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
-                <div className="h-40 md:h-24 relative">
+                <div className="h-52 md:h-24 relative">
                   <div className="absolute bottom-0 right-0 flex gap-2">
                     <button
                       onClick={resetPower}

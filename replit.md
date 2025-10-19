@@ -26,7 +26,9 @@ The page layout prioritizes scenario creation: Generate New Analysis appears fir
 - **Form controls**: 60/40 input/button split (w-[60%]/w-[40%]), horizontal scrollable Change Drivers chips (overflow-x-auto)
 - **Saved Scenarios + Time Horizon**: Combined on single line with 65/35 width split on mobile
 - **Visualization**: Rectangular SVG with 3:2 ratio - 360x240px mobile (w-[360px] h-[240px]) vs 900x600px desktop, 320px min-height vs 360px; maxRadius increased to 250px (buffer reduced from 150px to 50px) to fill more space
-- **Stakeholder cards**: 150px wide (170px for Patients) on mobile using JavaScript positioning at 4px from SVG edges, text-based impact labels on all viewports
+- **Stakeholder card positioning**: Enhanced spacing to prevent overlap when justifications expand: topPos=4px (top row), bottomPos=100px (bottom row), centerBottom=-30px (Patients card raised for clearance above buttons); 150px wide (170px for Patients) on mobile
+- **Per-card expansion**: Individual "Show Details"/"Hide Details" buttons beneath power bar allow selective justification expansion (mobile only); justification text includes py-1 padding for readability
+- **Bottom buffer zone**: h-52 (208px) on mobile vs h-24 (96px) desktop to accommodate expanded Patients card and prevent overlap with control buttons
 - **Key Insights**: Vertical stack layout on all viewports (flex-col) with text-[10px] labels on mobile vs text-xs/sm on desktop
 - **Confidence badge**: "Conf:" on mobile vs "Confidence:" on desktop using show/hide spans
 
