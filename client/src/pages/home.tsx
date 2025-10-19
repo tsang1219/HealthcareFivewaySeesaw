@@ -1175,8 +1175,13 @@ export default function HomePage() {
 
                         const IconComponent = getSvgIcon(item.stakeholder);
 
-                        // Icon size proportional to circle radius - larger on mobile
-                        const iconSize = circleRadius * (isMobile ? 2.4 : 1.2);
+                        // Icon size accounting for SVG viewBox scaling
+                        // Mobile SVG is 360px wide but viewBox is 900, so we need to scale up by 900/360 = 2.5
+                        // For a 32px visible icon on mobile, we need 32 * 2.5 = 80 in SVG coordinates
+                        const baseIconSize = circleRadius * (isMobile ? 2.4 : 1.2);
+                        const iconSize = isMobile 
+                          ? Math.max(80, baseIconSize) // 80 in SVG coords = 32px visible on 360px mobile
+                          : baseIconSize;
                         // Always show icon since we have baseline positioning
                         const showIcon = true;
 
