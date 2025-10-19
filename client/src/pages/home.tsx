@@ -448,8 +448,15 @@ export default function HomePage() {
 
   const chartData = useMemo(() => {
     if (!currentScenario) return [];
-    return formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
+    const data = formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
+    console.log('[DEBUG] chartData recomputed:', data.map(d => ({ stakeholder: d.stakeholder, score: d.score })));
+    return data;
   }, [currentScenario, adjustedImpacts, timeframe, viewMode]);
+  
+  // Generate a unique key based on scores to force re-render
+  const visualizationKey = useMemo(() => {
+    return chartData.map(d => `${d.stakeholder}:${d.score}:${d.power}`).join('|');
+  }, [chartData]);
 
   const exampleScenarios = [
     "Mandatory AI-powered prior authorization for all procedures over $10,000",
@@ -728,7 +735,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto min-h-[320px] md:min-h-[360px] pb-20">
+                <div key={visualizationKey} className="relative max-w-6xl mx-auto min-h-[320px] md:min-h-[360px] pb-20">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center overflow-visible"
@@ -1136,7 +1143,7 @@ export default function HomePage() {
 
                     return (
                       <div
-                        key={item.stakeholder}
+                        key={`${item.stakeholder}-${item.score}-${item.power}`}
                         className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent ${positioning.textAlign}`}
                         style={{
                           ...positioning.position,
