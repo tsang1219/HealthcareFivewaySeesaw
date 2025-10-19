@@ -5,7 +5,20 @@ Healthcare Radar is an AI-powered policy analysis tool designed to evaluate the 
 
 The form uses progressive disclosure with a responsive input/button split: 60/40 on mobile (375px viewport), 80/20 on desktop. Advanced fields (Change Type and Change Drivers) appear when the user focuses on the input. A collapse button allows condensing the form back to minimal view.
 
-The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (vertically stacked on mobile, side-by-side on desktop), then the visualization chart section. The application features comprehensive mobile optimization with reduced typography (text-2xl title vs text-4xl desktop), compact padding (12px vs 24px), and reduced spacing (8px gaps vs 16px) throughout. The visualization uses absolute positioning with a responsive SVG: 280x280px on mobile (<768px), 700x700px on desktop, centered in a relative container (max-w-6xl mx-auto with responsive min-height of 450px mobile, 700px desktop). Stakeholder cards are absolutely positioned around the SVG with mobile-optimized dimensions: 150px wide (170px for Patients center card) on mobile vs 220px/240px on desktop, positioned at 8px margins on mobile vs 30px/20px on desktop. Cards have transparent backgrounds with dynamic icon positioning (left side for left-aligned cards, right side for right-aligned cards). The starburst features smooth 0.5-second CSS transitions when switching between scenarios or time horizons. A clean stepwise color gradient is used: red (#DC2626) for negative impacts, gray (#6B7280) for neutral, and dark green (#047857) for positive impacts. All 25 sub-stakeholders have dedicated icons in both the starburst SVG and card headers (e.g., Hospital, Stethoscope, Pill, Scale, Tablets). The confidence badge displays "Conf:" abbreviation on mobile vs full "Confidence:" on desktop.
+The page layout prioritizes scenario creation: Generate New Analysis appears first, followed by a combined Saved Scenarios and Time Horizon selector (65/35 split on same line for mobile, separate columns on desktop), then the visualization chart section.
+
+**Mobile Optimization (October 2025)**: The application uses Tailwind CSS responsive utilities (md: prefix for ≥768px breakpoints) for immediate mobile layout application without JavaScript delays. Key optimizations include:
+- **Aggressive space reduction**: 4px section gaps (gap-1) vs 16px desktop (gap-4), 12px page padding (p-3) vs 32px desktop (px-8 py-6)
+- **Borderless mobile design**: All card backgrounds/borders removed on mobile via md: prefixed classes (md:bg-card, md:border)
+- **Typography**: text-2xl title vs text-4xl desktop, text-xs labels vs text-sm desktop
+- **Form controls**: 60/40 input/button split (w-[60%]/w-[40%]), horizontal scrollable Change Drivers chips (overflow-x-auto)
+- **Saved Scenarios + Time Horizon**: Combined on single line with 65/35 width split on mobile
+- **Visualization**: 280x280px SVG (w-[280px] h-[280px]) vs 700x700px desktop, 450px min-height vs 700px
+- **Stakeholder cards**: 150px wide (170px for Patients) on mobile using JavaScript positioning
+- **Key Insights**: Vertical stack layout on mobile (flex-col) with text-[10px] labels vs horizontal desktop
+- **Confidence badge**: "Conf:" on mobile vs "Confidence:" on desktop using show/hide spans
+
+The starburst features smooth 0.5-second CSS transitions when switching scenarios. Color gradient: red (#DC2626) negative, gray (#6B7280) neutral, dark green (#047857) positive. All 25 sub-stakeholders have dedicated icons (Hospital, Stethoscope, Pill, Scale, Tablets, etc.).
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
