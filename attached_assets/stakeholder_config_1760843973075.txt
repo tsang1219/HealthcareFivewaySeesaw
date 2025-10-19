@@ -1,0 +1,64 @@
+# Healthcare Five-Way Seesaw V2 - Stakeholder Configuration
+
+## REVISED STAKEHOLDER FRAMEWORK (MECE Compliant)
+
+### Implementation Instructions for Replit
+
+1. **Update `stakeholderConfig` object** in your main component
+2. **Update AI prompt template** to use new sub-stakeholder categories
+3. **Add power dynamic scores** (0-10 scale) for each stakeholder and sub-stakeholder
+4. **Update example scenarios** to reflect new sub-stakeholder structure
+
+---
+
+## 1. MAIN STAKEHOLDER CONFIGURATION
+
+```javascript
+const stakeholders = [
+  { 
+    id: 'patients', 
+    name: 'Patients', 
+    icon: Users, 
+    angle: 90,
+    description: 'The people healthcare is supposed to serve',
+    powerScore: 3, // Political voice through voting, economic power limited
+    powerRationale: 'Dispersed individual interests, limited collective action, voting power offset by complexity and information asymmetry'
+  },
+  { 
+    id: 'providers', 
+    name: 'Providers', 
+    icon: Stethoscope, 
+    angle: 18,
+    description: 'The people who actually deliver care',
+    powerScore: 7, // Strong professional associations, essential service providers
+    powerRationale: 'Concentrated professional power, strong lobbying (AMA, AHA), essential workforce, credibility as "experts"'
+  },
+  { 
+    id: 'payers', 
+    name: 'Payers', 
+    icon: CreditCard, 
+    angle: -54,
+    description: 'The people who pay the bills',
+    powerScore: 8, // Control payment, large corporations, sophisticated lobbying
+    powerRationale: 'Financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment'
+  },
+  { 
+    id: 'government', 
+    name: 'Government', 
+    icon: Landmark, 
+    angle: -126,
+    description: 'The people who make the rules',
+    powerScore: 9, // Regulatory authority, largest payer (Medicare/Medicaid)
+    powerRationale: 'Monopoly on regulation, largest single payer (40%+ of spending), taxing authority, enforcement power'
+  },
+  { 
+    id: 'suppliers', 
+    name: 'Suppliers', 
+    icon: Pill, 
+    angle: 162,
+    description: 'The people who build healthcare tools',
+    powerScore: 7, // Innovation control, patent protection, high margins
+    powerRationale: 'Control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs'
+  }
+];
+```

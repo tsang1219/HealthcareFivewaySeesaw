@@ -1,0 +1,637 @@
+# Healthcare Five-Way Seesaw V2 - Stakeholder Configuration
+
+## REVISED STAKEHOLDER FRAMEWORK (MECE Compliant)
+
+### Implementation Instructions for Replit
+
+1. **Update `stakeholderConfig` object** in your main component
+2. **Update AI prompt template** to use new sub-stakeholder categories
+3. **Add power dynamic scores** (0-10 scale) for each stakeholder and sub-stakeholder
+4. **Update example scenarios** to reflect new sub-stakeholder structure
+
+---
+
+## 1. MAIN STAKEHOLDER CONFIGURATION
+
+```javascript
+const stakeholders = [
+  { 
+    id: 'patients', 
+    name: 'Patients', 
+    icon: Users, 
+    angle: 90,
+    description: 'The people healthcare is supposed to serve',
+    powerScore: 3, // Political voice through voting, economic power limited
+    powerRationale: 'Dispersed individual interests, limited collective action, voting power offset by complexity and information asymmetry'
+  },
+  { 
+    id: 'providers', 
+    name: 'Providers', 
+    icon: Stethoscope, 
+    angle: 18,
+    description: 'The people who actually deliver care',
+    powerScore: 7, // Strong professional associations, essential service providers
+    powerRationale: 'Concentrated professional power, strong lobbying (AMA, AHA), essential workforce, credibility as "experts"'
+  },
+  { 
+    id: 'payers', 
+    name: 'Payers', 
+    icon: CreditCard, 
+    angle: -54,
+    description: 'The people who pay the bills',
+    powerScore: 8, // Control payment, large corporations, sophisticated lobbying
+    powerRationale: 'Financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment'
+  },
+  { 
+    id: 'government', 
+    name: 'Government', 
+    icon: Landmark, 
+    angle: -126,
+    description: 'The people who make the rules',
+    powerScore: 9, // Regulatory authority, largest payer (Medicare/Medicaid)
+    powerRationale: 'Monopoly on regulation, largest single payer (40%+ of spending), taxing authority, enforcement power'
+  },
+  { 
+    id: 'suppliers', 
+    name: 'Suppliers', 
+    icon: Pill, 
+    angle: 162,
+    description: 'The people who build healthcare tools',
+    powerScore: 7, // Innovation control, patent protection, high margins
+    powerRationale: 'Control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs'
+  }
+];
+```
+
+---
+
+## 2. SUB-STAKEHOLDER CONFIGURATION
+
+### PATIENTS (Coverage Model Focus)
+
+```javascript
+patients: {
+  description: 'Patient sub-groups based on insurance coverage model and economic power',
+  subStakeholders: [
+    { 
+      id: 'employerCommercial', 
+      name: 'Employer-Sponsored Commercial Insurance', 
+      shortName: 'Commercial',
+      icon: Briefcase,
+      description: 'Employees and dependents with employer-sponsored coverage',
+      powerScore: 4,
+      powerRationale: 'Stable coverage, employer advocacy, but limited individual voice; benefits from employer negotiating power',
+      keyCharacteristics: [
+        'Largest insured segment (~150M Americans)',
+        'Generally better coverage and provider access',
+        'Benefit design controlled by employers not patients',
+        'Vulnerable to job loss = coverage loss'
+      ]
+    },
+    { 
+      id: 'medicare', 
+      name: 'Medicare (Traditional + Advantage)', 
+      shortName: 'Medicare',
+      icon: Users,
+      description: 'Seniors 65+ and disabled individuals in Medicare programs',
+      powerScore: 8,
+      powerRationale: 'Highest political power - reliable voters, AARP representation, universal coverage for 65+; third-rail politics',
+      keyCharacteristics: [
+        'Strong political constituency (65M beneficiaries)',
+        'AARP provides organized advocacy',
+        'Reliable voting bloc (70%+ turnout)',
+        'Politicians protect Medicare benefits aggressively'
+      ]
+    },
+    { 
+      id: 'medicaid', 
+      name: 'Medicaid (Traditional + Managed)', 
+      shortName: 'Medicaid',
+      icon: Heart,
+      description: 'Low-income individuals and families in Medicaid',
+      powerScore: 2,
+      powerRationale: 'Weakest political voice - lower voter turnout, stigma, limited resources for advocacy; vulnerable to state budget cuts',
+      keyCharacteristics: [
+        'Large but politically weak (80M+ enrollees)',
+        'Lower voter participation rates',
+        'State-level variation in benefits/access',
+        'Provider access challenges (low reimbursement)'
+      ]
+    },
+    { 
+      id: 'individualACA', 
+      name: 'Individual/ACA Exchange', 
+      shortName: 'Individual',
+      icon: User,
+      description: 'Self-purchased insurance through ACA exchanges or private market',
+      powerScore: 3,
+      powerRationale: 'Small market segment, politically divided, vulnerable to subsidy changes; some organized advocacy through small business groups',
+      keyCharacteristics: [
+        'Small market segment (10-15M)',
+        'Highly subsidy-dependent',
+        'Premium sensitivity drives behavior',
+        'Includes small business owners, self-employed'
+      ]
+    },
+    { 
+      id: 'uninsured', 
+      name: 'Uninsured/Direct Pay', 
+      shortName: 'Uninsured',
+      icon: UserX,
+      description: 'People without coverage or paying cash/direct',
+      powerScore: 1,
+      powerRationale: 'Lowest power - no organized representation, often excluded from policy debates, vulnerable to medical bankruptcy',
+      keyCharacteristics: [
+        'Most vulnerable population (25-30M)',
+        'No systematic advocacy representation',
+        'Face highest prices (no negotiated rates)',
+        'Medical bankruptcy risk highest'
+      ]
+    }
+  ]
+}
+```
+
+### PROVIDERS (Economic/Organizational Model Focus)
+
+```javascript
+providers: {
+  description: 'Provider sub-groups based on organizational structure and economic model',
+  subStakeholders: [
+    { 
+      id: 'hospitalSystems', 
+      name: 'Hospital Systems (including employed physicians)', 
+      shortName: 'Hospitals',
+      icon: Hospital,
+      description: 'Acute care hospitals and integrated health systems with employed MDs',
+      powerScore: 9,
+      powerRationale: 'Highest provider power - market consolidation, essential services, major employers, AHA lobbying; control 70%+ of physician employment',
+      keyCharacteristics: [
+        'Largest healthcare employers in most markets',
+        'Significant market consolidation (oligopolies)',
+        'Control both facility and professional fees',
+        'AHA is one of top healthcare lobbying forces'
+      ]
+    },
+    { 
+      id: 'independentPhysicians', 
+      name: 'Independent Physician Practices', 
+      shortName: 'Physicians',
+      icon: User,
+      description: 'Primary care and specialty medical practices (independent)',
+      powerScore: 6,
+      powerRationale: 'Strong professional credibility and AMA representation, but declining - consolidation eroding autonomy and market power',
+      keyCharacteristics: [
+        'Declining segment (30% of physicians, down from 60%)',
+        'Higher administrative burden than employed',
+        'Retain practice autonomy and equity',
+        'AMA represents physician interests broadly'
+      ]
+    },
+    { 
+      id: 'behavioralHealth', 
+      name: 'Behavioral/Mental Health Providers', 
+      shortName: 'Behavioral',
+      icon: Brain,
+      description: 'Mental health and substance abuse treatment providers',
+      powerScore: 4,
+      powerRationale: 'Fragmented market, growing political attention but historically underfunded; limited lobbying power but increasing policy focus',
+      keyCharacteristics: [
+        'Severe workforce shortages (access crisis)',
+        'Historically lower reimbursement (parity laws help)',
+        'Mix of settings (inpatient, outpatient, residential)',
+        'Growing political priority (suicide, opioid crisis)'
+      ]
+    },
+    { 
+      id: 'postAcuteLTC', 
+      name: 'Post-Acute & Long-Term Care Facilities', 
+      shortName: 'Post-Acute',
+      icon: Bed,
+      description: 'SNFs, home health, hospice, rehabilitation facilities',
+      powerScore: 5,
+      powerRationale: 'Medicare/Medicaid dependent (70%+ revenue), vulnerable to rate cuts, but essential for hospital discharge - some defensive power',
+      keyCharacteristics: [
+        'Highly government-payment dependent',
+        'Thin margins, vulnerable to rate changes',
+        'Essential for hospital throughput management',
+        'Quality issues create political vulnerability'
+      ]
+    },
+    { 
+      id: 'ambulatoryCenters', 
+      name: 'Ambulatory Specialty Centers', 
+      shortName: 'Ambulatory',
+      icon: Microscope,
+      description: 'ASCs, urgent care, imaging centers, diagnostic labs',
+      powerScore: 6,
+      powerRationale: 'Cost-efficient alternative to hospitals, growing market share; hospitals fight them but consumer/payer support provides leverage',
+      keyCharacteristics: [
+        'Lower cost than hospital-based services',
+        'Growing market share in elective procedures',
+        'Hospital opposition to site-neutral payment',
+        'Often physician-owned (alignment of incentives)'
+      ]
+    }
+  ]
+}
+```
+
+### PAYERS (Risk-Bearing Model Focus)
+
+```javascript
+payers: {
+  description: 'Payer sub-groups based on risk-bearing model and market structure',
+  subStakeholders: [
+    { 
+      id: 'commercialInsurers', 
+      name: 'Commercial Health Insurers', 
+      shortName: 'Insurers',
+      icon: Shield,
+      description: 'Risk-bearing health plans (UHG, Anthem, Aetna, BCBS)',
+      powerScore: 9,
+      powerRationale: 'Market oligopoly (top 5 = 50%+ market), massive lobbying through AHIP, vertical integration power; control access and payment',
+      keyCharacteristics: [
+        'Highly consolidated market (CR5 > 50%)',
+        'AHIP provides unified lobbying voice',
+        'Vertical integration (PBMs, providers)',
+        'Manage ~150M covered lives commercially'
+      ]
+    },
+    { 
+      id: 'employerSelfInsured', 
+      name: 'Employer Self-Insured Plans', 
+      shortName: 'Employers',
+      icon: Building2,
+      description: 'Large employers bearing direct health benefit risk',
+      powerScore: 7,
+      powerRationale: 'Major purchasers (100M+ covered), business coalition advocacy, ERISA exemptions; increasing activism on costs but fragmented',
+      keyCharacteristics: [
+        'Covers ~60% of employer-sponsored market',
+        'ERISA pre-emption provides regulatory flexibility',
+        'Coalition activity (Pacific Business Group, NBCH)',
+        'Direct incentive to control healthcare costs'
+      ]
+    },
+    { 
+      id: 'pbms', 
+      name: 'Pharmacy Benefit Managers', 
+      shortName: 'PBMs',
+      icon: Pill,
+      description: 'Drug benefit intermediaries and formulary managers',
+      powerScore: 8,
+      powerRationale: 'Oligopoly control (top 3 = 80%+ market), opaque pricing power, vertical integration; control pharmaceutical access and economics',
+      keyCharacteristics: [
+        'Extreme market concentration (CVS, ESI, OptumRx)',
+        'Opaque rebate and spread pricing model',
+        'Control formulary = market access for drugs',
+        'Vertical integration with insurers/retailers'
+      ]
+    },
+    { 
+      id: 'medicareAdvantage', 
+      name: 'Medicare Advantage Organizations', 
+      shortName: 'Medicare Adv',
+      icon: Users,
+      description: 'Private plans managing Medicare beneficiaries under capitation',
+      powerScore: 8,
+      powerRationale: 'Fast-growing (50%+ of Medicare), highly profitable, strong lobbying; blend government $ with private flexibility',
+      keyCharacteristics: [
+        'Fastest growing segment (30M+ enrollees, 50%+ of Medicare)',
+        'Higher payment rates than traditional Medicare',
+        'Risk adjustment gaming opportunities',
+        'Political support from both parties'
+      ]
+    },
+    { 
+      id: 'medicaidManagedCare', 
+      name: 'Medicaid Managed Care Plans', 
+      shortName: 'Medicaid MCO',
+      icon: Heart,
+      description: 'Plans managing Medicaid beneficiaries under state contracts',
+      powerScore: 6,
+      powerRationale: 'State contract dependent (political risk), but growing (70%+ of Medicaid); lower margins but large scale',
+      keyCharacteristics: [
+        'Covers 70%+ of Medicaid enrollees',
+        'State contract dependency creates political risk',
+        'Lower margins than commercial (3-5% vs 5-8%)',
+        'Social mission overlap with profit motive'
+      ]
+    }
+  ]
+}
+```
+
+### GOVERNMENT (Political Entity + Function Focus)
+
+```javascript
+government: {
+  description: 'Government sub-groups based on political authority and regulatory function',
+  subStakeholders: [
+    { 
+      id: 'federalExecutive', 
+      name: 'Federal Executive Branch (HHS/CMS/FDA)', 
+      shortName: 'Federal Exec',
+      icon: Building,
+      description: 'Administrative agencies executing healthcare policy and regulation',
+      powerScore: 9,
+      powerRationale: 'Direct regulatory authority, rulemaking power, largest payer (CMS); but subject to political override and budget constraints',
+      keyCharacteristics: [
+        'CMS controls 40%+ of healthcare spending',
+        'FDA drug/device approval authority',
+        'Rulemaking power (ACA, Medicare regulations)',
+        'Administrative state permanence vs political appointees'
+      ]
+    },
+    { 
+      id: 'federalLegislative', 
+      name: 'Federal Legislative Branch (Congress)', 
+      shortName: 'Congress',
+      icon: Landmark,
+      description: 'Congressional committees and healthcare caucuses making laws',
+      powerScore: 10,
+      powerRationale: 'Ultimate lawmaking authority, appropriations power, investigation/oversight; but gridlock and lobbying influence limit action',
+      keyCharacteristics: [
+        'Only body that can create new programs/taxes',
+        'Budget/appropriations control (Medicare, Medicaid)',
+        'Subject to intense lobbying ($600M+/year)',
+        'Gridlock limits major reform capability'
+      ]
+    },
+    { 
+      id: 'stateGovernment', 
+      name: 'State Government (Medicaid/Licensing/Regulation)', 
+      shortName: 'State Gov',
+      icon: MapPin,
+      description: 'State Medicaid agencies, insurance commissioners, licensing boards',
+      powerScore: 7,
+      powerRationale: 'Control Medicaid (50% funding), insurance regulation, professional licensing; but constrained by federal rules and budget limits',
+      keyCharacteristics: [
+        'Medicaid flexibility within federal guidelines',
+        'Insurance market regulation (ACA exchanges)',
+        'Professional licensing and scope of practice',
+        'Certificate of Need (facility expansion control)'
+      ]
+    },
+    { 
+      id: 'regulatoryBodies', 
+      name: 'Regulatory/Accreditation Bodies', 
+      shortName: 'Regulatory',
+      icon: Shield,
+      description: 'Joint Commission, NCQA, quasi-governmental accreditors',
+      powerScore: 6,
+      powerRationale: 'Quality standard-setting power, accreditation = market access; but private entities with limited enforcement beyond reputation',
+      keyCharacteristics: [
+        'Joint Commission accreditation = Medicare participation',
+        'Standard-setting influences entire industry',
+        'Private organizations with public function',
+        'Limited enforcement power beyond accreditation'
+      ]
+    },
+    { 
+      id: 'publicHealth', 
+      name: 'Public Health System (CDC, State/Local Health Depts)', 
+      shortName: 'Public Health',
+      icon: Heart,
+      description: 'CDC, NIH, state and local public health departments',
+      powerScore: 5,
+      powerRationale: 'Pandemic response authority, research funding (NIH), but chronically underfunded and politically vulnerable; COVID showed both strength and weakness',
+      keyCharacteristics: [
+        'Chronically underfunded (3% of health spending)',
+        'Pandemic response authority (variable by state)',
+        'NIH research funding drives innovation',
+        'Politically vulnerable to budget cuts'
+      ]
+    }
+  ]
+}
+```
+
+### SUPPLIERS (Product/Service Type Focus)
+
+```javascript
+suppliers: {
+  description: 'Supplier sub-groups based on product/service type and market structure',
+  subStakeholders: [
+    { 
+      id: 'pharmaBiotech', 
+      name: 'Pharmaceutical/Biotech Companies', 
+      shortName: 'Pharma',
+      icon: Pill,
+      description: 'Brand drugs, biologics, and generic manufacturers',
+      powerScore: 9,
+      powerRationale: 'Patent monopolies, highest margins (20-30%+), PhRMA mega-lobbying ($300M+/year); control innovation pipeline but political target',
+      keyCharacteristics: [
+        'Highest healthcare profit margins (pharma)',
+        'Patent monopoly pricing power (brand drugs)',
+        'PhRMA among top lobbying spenders',
+        'Political vulnerability (drug pricing anger)'
+      ]
+    },
+    { 
+      id: 'medicalDevices', 
+      name: 'Medical Device/Equipment Manufacturers', 
+      shortName: 'Devices',
+      icon: Wrench,
+      description: 'Capital equipment, implantable devices, disposable supplies',
+      powerScore: 7,
+      powerRationale: 'Less political heat than pharma, essential for procedures, AdvaMed lobbying; but competitive markets and hospital purchasing pressure',
+      keyCharacteristics: [
+        'Less price transparency than drugs (procedure-bundled)',
+        'Essential for surgical/diagnostic procedures',
+        'More competitive than pharma (less monopoly)',
+        'GPO purchasing creates countervailing power'
+      ]
+    },
+    { 
+      id: 'healthIT', 
+      name: 'Health Information Technology (EHR/HIE)', 
+      shortName: 'Health IT',
+      icon: Tablet,
+      description: 'Electronic health records, HIE platforms, clinical systems',
+      powerScore: 7,
+      powerRationale: 'Epic/Cerner duopoly (50%+ hospital market), high switching costs create lock-in; but interoperability mandates threaten power',
+      keyCharacteristics: [
+        'Oligopoly market structure (Epic, Cerner)',
+        'High switching costs (vendor lock-in)',
+        'Interoperability mandates threaten monopoly',
+        'Government HITECH subsidies built market'
+      ]
+    },
+    { 
+      id: 'digitalHealth', 
+      name: 'Digital Health Platforms (Telehealth/Apps)', 
+      shortName: 'Digital',
+      icon: Smartphone,
+      description: 'Telehealth platforms, consumer health apps, remote monitoring',
+      powerScore: 5,
+      powerRationale: 'Fast-growing but fragmented, limited pricing power, regulatory uncertainty; COVID accelerated but reimbursement uncertain',
+      keyCharacteristics: [
+        'Fragmented market (no dominant players yet)',
+        'Regulatory uncertainty (FDA, FTC oversight)',
+        'Reimbursement uncertainty (telehealth parity)',
+        'COVID-19 accelerated adoption dramatically'
+      ]
+    },
+    { 
+      id: 'businessServices', 
+      name: 'Healthcare Business Services', 
+      shortName: 'Services',
+      icon: Briefcase,
+      description: 'GPOs, consulting, revenue cycle, staffing agencies',
+      powerScore: 6,
+      powerRationale: 'Essential operational support, consolidated (top GPOs = 90%+ market), but service providers not product monopolists',
+      keyCharacteristics: [
+        'GPOs highly concentrated (Vizient, Premier, HealthTrust)',
+        'Revenue cycle outsourcing growing (Optum, Change)',
+        'Staffing shortages increase temp agency power',
+        'Consulting (McKinsey, Big 4) shapes industry strategy'
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 3. UPDATED AI PROMPT TEMPLATE
+
+```javascript
+const ENHANCED_AI_PROMPT = `Analyze this healthcare scenario: "${userInput}"
+
+Provide impact scores (-10 to +10) and justifications for MAIN stakeholders AND sub-categories.
+
+MAIN STAKEHOLDERS & POWER DYNAMICS:
+- Patients (Power: 3/10) - Dispersed interests, voting power offset by complexity
+- Providers (Power: 7/10) - Professional associations, essential workforce
+- Payers (Power: 8/10) - Financial gatekeepers, market concentration
+- Government (Power: 9/10) - Regulatory authority, largest payer
+- Suppliers (Power: 7/10) - Innovation control, patent protection
+
+SUB-STAKEHOLDERS & POWER DYNAMICS:
+
+PATIENTS (Coverage Model):
+- employerCommercial (Power: 4/10): Employer-sponsored insurance, ~150M covered
+- medicare (Power: 8/10): 65+ and disabled, strong voting bloc, AARP advocacy
+- medicaid (Power: 2/10): Low-income, 80M+ enrollees, politically weak
+- individualACA (Power: 3/10): Exchange market, subsidy-dependent, 10-15M
+- uninsured (Power: 1/10): No coverage, 25-30M, no organized voice
+
+PROVIDERS (Economic/Org Model):
+- hospitalSystems (Power: 9/10): Market consolidation, AHA lobbying, employ 70%+ MDs
+- independentPhysicians (Power: 6/10): Declining segment, AMA representation
+- behavioralHealth (Power: 4/10): Fragmented, workforce shortage, growing priority
+- postAcuteLTC (Power: 5/10): Government-dependent, thin margins
+- ambulatoryCenters (Power: 6/10): Cost-efficient alternative, growing share
+
+PAYERS (Risk-Bearing Model):
+- commercialInsurers (Power: 9/10): Oligopoly (top 5 = 50%+), AHIP lobbying
+- employerSelfInsured (Power: 7/10): Major purchasers, 100M+ covered, ERISA flexibility
+- pbms (Power: 8/10): Oligopoly control (80%+ market), opaque pricing
+- medicareAdvantage (Power: 8/10): Fast-growing (50%+ Medicare), highly profitable
+- medicaidManagedCare (Power: 6/10): 70%+ of Medicaid, state-dependent
+
+GOVERNMENT (Political Entity):
+- federalExecutive (Power: 9/10): CMS controls 40%+ spending, FDA approval authority
+- federalLegislative (Power: 10/10): Ultimate lawmaking, but gridlock limits action
+- stateGovernment (Power: 7/10): Medicaid control, licensing, insurance regulation
+- regulatoryBodies (Power: 6/10): Accreditation = market access, standard-setting
+- publicHealth (Power: 5/10): Underfunded, pandemic authority, NIH research
+
+SUPPLIERS (Product/Service Type):
+- pharmaBiotech (Power: 9/10): Patent monopolies, PhRMA mega-lobbying ($300M+/year)
+- medicalDevices (Power: 7/10): Essential for procedures, less political heat than pharma
+- healthIT (Power: 7/10): Epic/Cerner duopoly, high switching costs
+- digitalHealth (Power: 5/10): Fragmented, regulatory uncertainty, fast-growing
+- businessServices (Power: 6/10): GPOs concentrated, essential operational support
+
+ANALYSIS REQUIREMENTS:
+1. Consider how power dynamics affect policy implementation and resistance
+2. Show variance WITHIN stakeholder groups based on their economic/political position
+3. Higher power scores = greater ability to shape outcomes or resist change
+4. Consider both immediate impacts and power shifts over time
+5. Identify surprising winners/losers based on power vs. immediate benefit
+
+Return valid JSON with this structure:
+{
+  "name": "Scenario name (max 40 chars)",
+  "description": "One sentence description",
+  "impacts": {
+    "immediate": {"patients": {"score": 0}, "providers": {"score": 0}, ...},
+    "fiveYear": {"patients": {"score": 0}, "providers": {"score": 0}, ...},
+    "tenYear": {"patients": {"score": 0}, "providers": {"score": 0}, ...}
+  },
+  "justifications": {
+    "immediate": {"patients": "Explanation...", "providers": "Explanation...", ...},
+    "fiveYear": {...},
+    "tenYear": {...}
+  },
+  "subStakeholders": {
+    "patients": {
+      "impacts": {
+        "immediate": {"employerCommercial": {"score": 0}, "medicare": {"score": 0}, ...},
+        "fiveYear": {...},
+        "tenYear": {...}
+      },
+      "justifications": {
+        "immediate": {"employerCommercial": "Explanation...", "medicare": "Explanation...", ...},
+        "fiveYear": {...},
+        "tenYear": {...}
+      }
+    },
+    ... (repeat for all 5 main stakeholders)
+  },
+  "powerShifts": [
+    {
+      "stakeholder": "medicare",
+      "description": "Medicare beneficiaries gain negotiating power through drug pricing authority",
+      "timeframe": "fiveYear",
+      "powerChange": +2
+    }
+  ],
+  "insights": [
+    {
+      "type": "power_paradox",
+      "description": "Despite low political power (2/10), Medicaid beneficiaries see largest benefit due to coverage expansion",
+      "significance": "high"
+    }
+  ]
+}
+
+DO NOT OUTPUT ANYTHING OTHER THAN VALID JSON.`;
+```
+
+---
+
+## 4. IMPLEMENTATION CHECKLIST
+
+- [ ] Update main stakeholder config with power scores
+- [ ] Add all 25 sub-stakeholder definitions
+- [ ] Update AI prompt to include power dynamics context
+- [ ] Add powerShifts array to scenario data structure
+- [ ] Create power dynamics visualization (optional)
+- [ ] Update example scenarios with new sub-stakeholder IDs
+- [ ] Add tooltips showing power scores on hover
+- [ ] Test AI generation with new sub-stakeholder structure
+
+---
+
+## 5. POWER DYNAMICS DISPLAY (Optional Enhancement)
+
+```javascript
+// Add to stakeholder cards
+<div className="flex items-center gap-2 mt-2">
+  <span className="text-xs text-gray-600">Power:</span>
+  <div className="flex-1 bg-gray-200 rounded-full h-2">
+    <div 
+      className="bg-blue-600 h-2 rounded-full"
+      style={{ width: `${(stakeholder.powerScore / 10) * 100}%` }}
+    />
+  </div>
+  <span className="text-xs font-medium text-gray-700">
+    {stakeholder.powerScore}/10
+  </span>
+</div>
+```
+
+This configuration is now MECE-compliant, includes power dynamics, and is ready for implementation in Replit.
