@@ -458,27 +458,6 @@ export default function HomePage() {
                       </div>
                     </div>
                   )}
-
-                  {generateMutation.isPending && (
-                    <div
-                      className="p-4 bg-muted rounded-md text-center"
-                      data-testid="loading-state"
-                    >
-                      <p
-                        className="text-sm text-muted-foreground italic"
-                        data-testid="loading-quote"
-                      >
-                        "{loadingQuote}"
-                      </p>
-                      <div className="mt-3 w-full bg-secondary rounded-full h-2">
-                        <div
-                          className="bg-primary h-2 rounded-full transition-all duration-500"
-                          style={{ width: `${loadingProgress}%` }}
-                          data-testid="progress-bar"
-                        />
-                      </div>
-                    </div>
-                  )}
                 </>
               )}
             </div>
@@ -1092,6 +1071,45 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+
+      {/* Loading Modal - shows during generation or sub-stakeholder loading */}
+      <Dialog open={generateMutation.isPending || !!loadingSubStakeholder} onOpenChange={() => {}}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              {loadingSubStakeholder ? "Loading Sub-Categories" : "Generating Analysis"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="p-6 text-center">
+            <Loader2 className="w-12 h-12 mx-auto mb-4 animate-spin text-primary" />
+            <p
+              className="text-sm text-muted-foreground italic mb-4"
+              data-testid="loading-quote"
+            >
+              "{loadingQuote}"
+            </p>
+            {generateMutation.isPending && (
+              <>
+                <div className="w-full bg-secondary rounded-full h-2.5 mb-2">
+                  <div
+                    className="bg-primary h-2.5 rounded-full transition-all duration-500"
+                    style={{ width: `${loadingProgress}%` }}
+                    data-testid="progress-bar"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {Math.round(loadingProgress)}%
+                </p>
+              </>
+            )}
+            {loadingSubStakeholder && (
+              <p className="text-sm text-muted-foreground">
+                Analyzing {loadingSubStakeholder} sub-categories...
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
