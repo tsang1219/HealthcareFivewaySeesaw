@@ -1135,7 +1135,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={`${item.stakeholder}-${item.score}-${item.power}`}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent ${positioning.textAlign}`}
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign}`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
