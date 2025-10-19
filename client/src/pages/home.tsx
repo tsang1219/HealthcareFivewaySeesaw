@@ -769,7 +769,7 @@ export default function HomePage() {
             Healthcare Five-Way Seesaw
           </h1>
           <p className="text-sm md:text-base text-muted-foreground">
-            Weighing the trade-offs on the seesaw by Andrew Tsang
+            Weighing the trade-offs on the seesaw
           </p>
         </div>
 
@@ -802,7 +802,7 @@ export default function HomePage() {
                     <button
                       onClick={handleGenerate}
                       disabled={generateMutation.isPending}
-                      className="bg-primary text-primary-foreground px-2 md:px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[15%]"
+                      className="bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white border border-purple-700 px-2 md:px-3 py-2 rounded-md text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[15%]"
                       data-testid="button-generate"
                     >
                       {generateMutation.isPending ? (
@@ -1160,8 +1160,8 @@ export default function HomePage() {
 
                         const IconComponent = getSvgIcon(item.stakeholder);
 
-                        // Icon size proportional to circle radius
-                        const iconSize = circleRadius * 1.2;
+                        // Icon size proportional to circle radius - larger on mobile
+                        const iconSize = circleRadius * (isMobile ? 2.4 : 1.2);
                         // Always show icon since we have baseline positioning
                         const showIcon = true;
 
@@ -1225,7 +1225,7 @@ export default function HomePage() {
                               height={40}
                             >
                               <div className="flex flex-col items-center justify-center text-center">
-                                <span className="text-sm font-semibold text-card-foreground">
+                                <span className="text-xs md:text-sm font-semibold text-card-foreground">
                                   {item.stakeholder}
                                 </span>
                               </div>
@@ -1267,10 +1267,11 @@ export default function HomePage() {
                       itemIndex: number,
                       isSubView: boolean,
                     ) => {
-                      // Responsive values - mobile vs desktop with increased buffer for expanded cards
-                      const topPos = isMobile ? "4px" : "10px"; // Top row cards
-                      const bottomPos = isMobile ? "160px" : "10px"; // Bottom row cards - increased to 160px to prevent overlap when top cards expand
-                      const centerBottom = isMobile ? "-30px" : "-70px"; // Patients card - raised significantly for clearance above buttons
+                      // Responsive values - mobile vs desktop 
+                      // Use top positioning for all cards so they expand downward naturally
+                      const topRowTop = isMobile ? "4px" : "10px"; // Top row cards
+                      const bottomRowTop = isMobile ? "260px" : "390px"; // Bottom row cards - positioned lower
+                      const centerTop = isMobile ? "370px" : "430px"; // Patients card - below bottom row
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "10px";
@@ -1279,13 +1280,13 @@ export default function HomePage() {
                       if (isSubView) {
                         const positions = [
                           {
-                            position: { top: topPos, left: leftRightPos },
+                            position: { top: topRowTop, left: leftRightPos },
                             width: cardWidth,
                             textAlign: "text-left",
                           }, // 0: top-left
                           {
                             position: {
-                              top: topPos,
+                              top: topRowTop,
                               right: leftRightPos,
                             },
                             width: cardWidth,
@@ -1293,7 +1294,7 @@ export default function HomePage() {
                           }, // 1: top-right
                           {
                             position: {
-                              bottom: bottomPos,
+                              top: bottomRowTop,
                               left: leftRightPos,
                             },
                             width: cardWidth,
@@ -1301,7 +1302,7 @@ export default function HomePage() {
                           }, // 2: bottom-left
                           {
                             position: {
-                              bottom: bottomPos,
+                              top: bottomRowTop,
                               right: leftRightPos,
                             },
                             width: cardWidth,
@@ -1309,7 +1310,7 @@ export default function HomePage() {
                           }, // 3: bottom-right
                           {
                             position: {
-                              bottom: centerBottom,
+                              top: centerTop,
                               left: "50%",
                               transform: "translateX(-50%)",
                             },
@@ -1331,7 +1332,7 @@ export default function HomePage() {
                         name.includes("program")
                       ) {
                         return {
-                          position: { top: topPos, right: leftRightPos },
+                          position: { top: topRowTop, right: leftRightPos },
                           width: cardWidth,
                           textAlign: "text-right",
                         };
@@ -1340,7 +1341,7 @@ export default function HomePage() {
                         name.includes("insurer")
                       ) {
                         return {
-                          position: { top: topPos, left: leftRightPos },
+                          position: { top: topRowTop, left: leftRightPos },
                           width: cardWidth,
                           textAlign: "text-left",
                         };
@@ -1350,7 +1351,7 @@ export default function HomePage() {
                       ) {
                         return {
                           position: {
-                            bottom: bottomPos,
+                            top: bottomRowTop,
                             left: leftRightPos,
                           },
                           width: cardWidth,
@@ -1362,7 +1363,7 @@ export default function HomePage() {
                       ) {
                         return {
                           position: {
-                            bottom: centerBottom,
+                            top: centerTop,
                             left: "50%",
                             transform: "translateX(-50%)",
                           },
@@ -1373,7 +1374,7 @@ export default function HomePage() {
                         // Suppliers or others - bottom right
                         return {
                           position: {
-                            bottom: bottomPos,
+                            top: bottomRowTop,
                             right: leftRightPos,
                           },
                           width: cardWidth,
@@ -1599,7 +1600,7 @@ export default function HomePage() {
                             className="mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1"
                             data-testid={`button-drill-down-${stakeholderId}`}
                           >
-                            View sub-categories →
+                            Drill-down →
                           </button>
                         )}
                       </div>
