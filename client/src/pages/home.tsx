@@ -79,7 +79,6 @@ export default function HomePage() {
   const [loadingQuote, setLoadingQuote] = useState("");
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [formData, setFormData] = useState({
-    changeType: "policy" as const,
     description: "",
     changeDrivers: [] as string[],
   });
@@ -276,19 +275,6 @@ export default function HomePage() {
         <div className="flex flex-col gap-1 md:gap-2">
           {/* Generate New Analysis - Updated Layout */}
           <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
-            <div className="flex items-center justify-between mb-4">
-              {showAdvancedFields && (
-                <button
-                  onClick={() => setShowAdvancedFields(false)}
-                  className="p-1 hover-elevate active-elevate-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
-                  title="Collapse form"
-                  data-testid="button-collapse-form"
-                >
-                  <ChevronDown className="w-5 h-5" />
-                </button>
-              )}
-            </div>
-
             <div className="flex flex-col gap-2">
               {/* Always visible: Description */}
               <div>
@@ -327,6 +313,16 @@ export default function HomePage() {
                         <span>Generate</span>
                       )}
                     </button>
+                    {showAdvancedFields && (
+                      <button
+                        onClick={() => setShowAdvancedFields(false)}
+                        className="p-2 hover-elevate active-elevate-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                        title="Collapse form"
+                        data-testid="button-collapse-form"
+                      >
+                        <ChevronDown className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
                   <div className="flex items-center justify-between w-[60%] md:w-[80%] mt-1">
                     <p
@@ -361,74 +357,49 @@ export default function HomePage() {
               {/* Show after focus on description */}
               {showAdvancedFields && (
                 <>
-                  <div className="flex flex-col md:flex-row gap-2 md:gap-4">
-                    <div className="w-full md:w-1/3">
-                      <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
-                        Change Type
-                      </label>
-                      <select
-                        value={formData.changeType}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            changeType: e.target.value as any,
-                          })
-                        }
-                        className="w-full px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                        disabled={generateMutation.isPending}
-                        data-testid="select-change-type"
-                      >
-                        <option value="policy">Policy/Regulatory</option>
-                        <option value="technology">Technology</option>
-                        <option value="business">Business Model</option>
-                        <option value="market">Market Structure</option>
-                      </select>
-                    </div>
-
-                    <div className="flex-1">
-                      <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
-                        Change Drivers
-                      </label>
-                      <div className="flex gap-1.5 md:gap-2 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
-                        {[
-                          "Federal government",
-                          "State government",
-                          "Private sector",
-                          "Technology disruption",
-                          "Market forces",
-                        ].map((driver) => (
-                          <button
-                            key={driver}
-                            onClick={() => {
-                              if (formData.changeDrivers.includes(driver)) {
-                                setFormData({
-                                  ...formData,
-                                  changeDrivers: formData.changeDrivers.filter(
-                                    (d) => d !== driver,
-                                  ),
-                                });
-                              } else {
-                                setFormData({
-                                  ...formData,
-                                  changeDrivers: [
-                                    ...formData.changeDrivers,
-                                    driver,
-                                  ],
-                                });
-                              }
-                            }}
-                            disabled={generateMutation.isPending}
-                            className={`px-2 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
-                              formData.changeDrivers.includes(driver)
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                            }`}
-                            data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, "-")}`}
-                          >
-                            {driver}
-                          </button>
-                        ))}
-                      </div>
+                  <div>
+                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
+                      Change Drivers
+                    </label>
+                    <div className="flex gap-1.5 md:gap-2 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
+                      {[
+                        "Federal government",
+                        "State government",
+                        "Private sector",
+                        "Technology disruption",
+                        "Market forces",
+                      ].map((driver) => (
+                        <button
+                          key={driver}
+                          onClick={() => {
+                            if (formData.changeDrivers.includes(driver)) {
+                              setFormData({
+                                ...formData,
+                                changeDrivers: formData.changeDrivers.filter(
+                                  (d) => d !== driver,
+                                ),
+                              });
+                            } else {
+                              setFormData({
+                                ...formData,
+                                changeDrivers: [
+                                  ...formData.changeDrivers,
+                                  driver,
+                                ],
+                              });
+                            }
+                          }}
+                          disabled={generateMutation.isPending}
+                          className={`px-2 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+                            formData.changeDrivers.includes(driver)
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                          }`}
+                          data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, "-")}`}
+                        >
+                          {driver}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
