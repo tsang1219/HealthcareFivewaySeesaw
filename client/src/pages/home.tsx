@@ -37,6 +37,9 @@ import {
   Smartphone,
   Wrench,
   Info,
+  Minus,
+  Plus,
+  RotateCcw,
 } from "lucide-react";
 import {
   formatChartData,
@@ -50,6 +53,7 @@ import {
 } from "../../../src/utils";
 import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
+import { mainPowerConstraints, subPowerConstraints } from "../../../shared/powerConstraints";
 import {
   Collapsible,
   CollapsibleContent,
@@ -96,6 +100,8 @@ export default function HomePage() {
     }
     return false;
   });
+  const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
+  const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
 
   // Detect mobile viewport
   useEffect(() => {
@@ -184,6 +190,30 @@ export default function HomePage() {
   useEffect(() => {
     if (currentScenario) {
       setViewMode("main");
+      
+      // Initialize currentPower from scenario defaults or constraints
+      const initialPower: Record<string, number> = {};
+      
+      if (viewMode === "main") {
+        // Main stakeholders
+        const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+        stakeholders.forEach(stakeholder => {
+          initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
+                                     mainPowerConstraints[stakeholder]?.default || 5;
+        });
+      } else {
+        // Sub-stakeholders
+        const config = SUB_STAKEHOLDER_CONFIG[viewMode];
+        if (config) {
+          config.keys.forEach(key => {
+            initialPower[key] = currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] || 
+                               (subPowerConstraints as any)[key]?.default || 5;
+          });
+        }
+      }
+      
+      setCurrentPower(initialPower);
+      setAdjustedImpacts(null); // Reset adjusted impacts
     }
   }, [currentScenario]);
 
@@ -247,8 +277,111 @@ export default function HomePage() {
     }
   };
 
+  const adjustPower = (stakeholder: string, delta: number) => {
+    if (!currentScenario) return;
+    
+    // Determine constraints based on view mode
+    const constraints = viewMode === "main" 
+      ? mainPowerConstraints[stakeholder]
+      : (subPowerConstraints as any)[stakeholder];
+    
+    if (!constraints) return;
+    
+    const currentValue = currentPower[stakeholder] || constraints.default;
+    const newValue = Math.max(constraints.min, Math.min(constraints.max, currentValue + delta));
+    
+    if (newValue === currentValue) return; // No change
+    
+    setCurrentPower(prev => ({
+      ...prev,
+      [stakeholder]: newValue
+    }));
+    
+    recalculateImpacts(stakeholder, newValue);
+  };
+
+  const recalculateImpacts = (stakeholder: string, newPower: number) => {
+    if (!currentScenario) return;
+    
+    const timeframes = ['immediate', 'fiveYear', 'tenYear'] as const;
+    const newAdjustedImpacts = adjustedImpacts || JSON.parse(JSON.stringify(currentScenario.impacts));
+    
+    timeframes.forEach(timeframe => {
+      let theoreticalScore: number;
+      
+      if (viewMode === "main") {
+        theoreticalScore = currentScenario.impacts[timeframe][stakeholder]?.score || 0;
+      } else {
+        const subData = currentScenario.subStakeholders?.[viewMode];
+        theoreticalScore = subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
+      }
+      
+      // Apply power formula
+      let actualScore: number;
+      if (theoreticalScore > 0) {
+        // Positive impact: scales with power
+        actualScore = Math.round(theoreticalScore * (newPower / 10));
+      } else {
+        // Negative impact: inverse scaling
+        actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
+      }
+      
+      // Update the impacts
+      if (viewMode === "main") {
+        if (!newAdjustedImpacts[timeframe]) newAdjustedImpacts[timeframe] = {};
+        if (!newAdjustedImpacts[timeframe][stakeholder]) newAdjustedImpacts[timeframe][stakeholder] = {};
+        newAdjustedImpacts[timeframe][stakeholder] = {
+          score: actualScore,
+          power: newPower
+        };
+      } else {
+        // For sub-stakeholders, we need to update in subStakeholders structure
+        if (!newAdjustedImpacts.subStakeholders) {
+          newAdjustedImpacts.subStakeholders = JSON.parse(JSON.stringify(currentScenario.subStakeholders || {}));
+        }
+        if (!newAdjustedImpacts.subStakeholders[viewMode]) {
+          newAdjustedImpacts.subStakeholders[viewMode] = { impacts: {} };
+        }
+        if (!newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe]) {
+          newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe] = {};
+        }
+        newAdjustedImpacts.subStakeholders[viewMode].impacts[timeframe][stakeholder] = {
+          score: actualScore,
+          power: newPower
+        };
+      }
+    });
+    
+    setAdjustedImpacts(newAdjustedImpacts);
+  };
+
+  const resetPower = () => {
+    if (!currentScenario) return;
+    
+    const initialPower: Record<string, number> = {};
+    
+    if (viewMode === "main") {
+      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+      stakeholders.forEach(stakeholder => {
+        initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
+                                   mainPowerConstraints[stakeholder]?.default || 5;
+      });
+    } else {
+      const config = SUB_STAKEHOLDER_CONFIG[viewMode];
+      if (config) {
+        config.keys.forEach(key => {
+          initialPower[key] = currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] || 
+                             (subPowerConstraints as any)[key]?.default || 5;
+        });
+      }
+    }
+    
+    setCurrentPower(initialPower);
+    setAdjustedImpacts(null); // Clear adjustments
+  };
+
   const chartData = currentScenario
-    ? formatChartData(currentScenario, timeframe, viewMode)
+    ? formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode)
     : [];
 
   const exampleScenarios = [
@@ -1010,6 +1143,53 @@ export default function HomePage() {
                         >
                           {justification}
                         </p>
+
+                        {/* Power Bar UI */}
+                        {(() => {
+                          const constraints = viewMode === "main"
+                            ? mainPowerConstraints[stakeholderId]
+                            : (subPowerConstraints as any)[stakeholderId];
+                          
+                          if (!constraints) return null;
+                          
+                          const power = currentPower[stakeholderId] || constraints.default;
+                          const percentage = ((power - constraints.min) / (constraints.max - constraints.min)) * 100;
+                          const atMin = power <= constraints.min;
+                          const atMax = power >= constraints.max;
+                          
+                          return (
+                            <div className="mt-1.5 md:mt-2 flex items-center gap-1">
+                              <button
+                                onClick={() => adjustPower(stakeholderId, -1)}
+                                disabled={atMin}
+                                className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 ${atMin ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                data-testid={`button-power-minus-${stakeholderId}`}
+                                aria-label="Decrease power"
+                              >
+                                <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                              </button>
+                              
+                              <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
+                                <div 
+                                  className="h-full bg-purple-600 transition-all duration-500"
+                                  style={{ width: `${percentage}%` }}
+                                  data-testid={`power-bar-${stakeholderId}`}
+                                />
+                              </div>
+                              
+                              <button
+                                onClick={() => adjustPower(stakeholderId, 1)}
+                                disabled={atMax}
+                                className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 ${atMax ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                data-testid={`button-power-plus-${stakeholderId}`}
+                                aria-label="Increase power"
+                              >
+                                <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                              </button>
+                            </div>
+                          );
+                        })()}
+
                         {viewMode === "main" && (
                           <button
                             onClick={() => handleDrillDown(stakeholderId)}
@@ -1032,9 +1212,17 @@ export default function HomePage() {
                   })}
                 </div>
 
-                {/* Legend Button - Positioned bottom-right below cards */}
+                {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
                 <div className="h-24 relative">
-                  <div className="absolute bottom-0 right-0">
+                  <div className="absolute bottom-0 right-0 flex gap-2">
+                    <button
+                      onClick={resetPower}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
+                      data-testid="button-reset-power"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      Reset Power
+                    </button>
                     <Dialog>
                       <DialogTrigger asChild>
                         <button
