@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Users,
@@ -446,9 +446,10 @@ export default function HomePage() {
     setAdjustedImpacts(null); // Clear adjustments
   };
 
-  const chartData = currentScenario
-    ? formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode)
-    : [];
+  const chartData = useMemo(() => {
+    if (!currentScenario) return [];
+    return formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
+  }, [currentScenario, adjustedImpacts, timeframe, viewMode]);
 
   const exampleScenarios = [
     "Mandatory AI-powered prior authorization for all procedures over $10,000",
