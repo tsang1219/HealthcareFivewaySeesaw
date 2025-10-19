@@ -310,9 +310,10 @@ export default function HomePage() {
     if (viewMode === "main") {
       const allStakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
       
-      // Calculate power delta
-      const oldPower = currentPower[stakeholder] || currentScenario.defaultPower?.[stakeholder] || mainPowerConstraints[stakeholder]?.default || 5;
-      const powerDelta = newPower - oldPower;
+      // Calculate power delta from ORIGINAL/default power (not previous adjustment)
+      // This ensures trade-off effects are cumulative from baseline, not incremental
+      const originalPower = currentScenario.defaultPower?.[stakeholder] || mainPowerConstraints[stakeholder]?.default || 5;
+      const powerDelta = newPower - originalPower;
       
       timeframes.forEach(timeframe => {
         // 1. Update the adjusted stakeholder's own impact
@@ -343,26 +344,33 @@ export default function HomePage() {
               const coefficient = tradeOffs[otherStakeholder] || 0;
               if (coefficient === 0) return; // No trade-off relationship
               
-              // Get the other stakeholder's current impact
-              const currentImpact = newAdjustedImpacts[timeframe]?.[otherStakeholder] || 
-                                   currentScenario.impacts?.[timeframe]?.[otherStakeholder];
-              
-              if (!currentImpact) return;
+              // Get the other stakeholder's ORIGINAL impact (before any adjustments)
+              const originalImpact = currentScenario.impacts?.[timeframe]?.[otherStakeholder];
+              if (!originalImpact) return;
               
               // Get their theoretical impact
               const otherTheoretical = currentScenario.theoreticalImpacts?.[timeframe]?.[otherStakeholder] ||
-                                      currentImpact.score || 0;
+                                      originalImpact.score || 0;
+              
+              // Calculate their own power-adjusted impact first
+              const otherPower = originalImpact.power;
+              let otherBaseScore: number;
+              if (otherTheoretical > 0) {
+                otherBaseScore = Math.round(otherTheoretical * (otherPower / 10));
+              } else {
+                otherBaseScore = Math.round(otherTheoretical * (1 - otherPower / 10));
+              }
               
               // Calculate trade-off effect: coefficient * (powerDelta / 10) * theoretical magnitude
               // This makes the effect proportional to: how much power changed, the strength of the relationship, and the base impact magnitude
               const tradeOffEffect = Math.round(coefficient * (powerDelta / 10) * Math.abs(otherTheoretical));
               
-              // Apply the trade-off to their current score
-              const newScore = currentImpact.score + tradeOffEffect;
+              // Apply the trade-off to their base score (not their already-adjusted score)
+              const newScore = otherBaseScore + tradeOffEffect;
               
               newAdjustedImpacts[timeframe][otherStakeholder] = {
                 score: Math.max(-10, Math.min(10, newScore)), // Clamp to valid range
-                power: currentImpact.power
+                power: otherPower
               };
             });
           }

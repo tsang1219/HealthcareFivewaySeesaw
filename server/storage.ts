@@ -96,9 +96,17 @@ try {
 
 // Migration function: Reverse-engineer theoretical impacts for pre-seeded scenarios
 function migrateTheoreticalImpacts() {
-  const scenarios = db.prepare('SELECT id FROM scenarios WHERE theoretical_impacts IS NULL').all() as any[];
+  const allScenarios = db.prepare('SELECT id, theoretical_impacts, default_power FROM scenarios').all() as any[];
+  console.log(`[DEBUG] Total scenarios in DB: ${allScenarios.length}`);
+  console.log(`[DEBUG] Sample scenario data:`, allScenarios[0]);
   
-  if (scenarios.length === 0) return;
+  const scenarios = db.prepare('SELECT id FROM scenarios WHERE theoretical_impacts IS NULL').all() as any[];
+  console.log(`[DEBUG] Scenarios needing migration (theoretical_impacts IS NULL): ${scenarios.length}`);
+  
+  if (scenarios.length === 0) {
+    console.log('[DEBUG] No scenarios to migrate - all have theoretical_impacts populated');
+    return;
+  }
   
   console.log(`Migrating ${scenarios.length} scenarios to add theoretical impacts...`);
   
@@ -151,8 +159,8 @@ function migrateTheoreticalImpacts() {
   console.log('Migration complete!');
 }
 
-// Run migration on startup
-migrateTheoreticalImpacts();
+// Export migration function so it can be called after seeding
+export { migrateTheoreticalImpacts };
 
 export interface IStorage {
   listScenarios(): any[];

@@ -41,6 +41,10 @@ app.use((req, res, next) => {
   const { seedExamples } = await import("../src/seed");
   seedExamples();
   
+  // Run migration after seeding to add theoretical impacts to pre-seeded scenarios
+  const { migrateTheoreticalImpacts } = await import("./storage");
+  migrateTheoreticalImpacts();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
