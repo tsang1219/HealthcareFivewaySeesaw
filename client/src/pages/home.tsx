@@ -591,8 +591,12 @@ export default function HomePage() {
         }
         
         if (!newAdjustedImpacts[timeframe]) newAdjustedImpacts[timeframe] = {};
+        
+        // Store the stakeholder's direct power benefit before applying trade-offs
+        const directBenefitScore = Math.max(-10, Math.min(10, actualScore));
+        
         newAdjustedImpacts[timeframe][stakeholder] = {
-          score: Math.max(-10, Math.min(10, actualScore)), // Clamp to valid range
+          score: directBenefitScore,
           power: newPower
         };
         
@@ -626,7 +630,9 @@ export default function HomePage() {
               
               // Calculate trade-off effect: coefficient * (powerDelta / 10) * theoretical magnitude
               // This makes the effect proportional to: how much power changed, the strength of the relationship, and the base impact magnitude
-              const tradeOffEffect = Math.round(coefficient * (powerDelta / 10) * Math.abs(otherTheoretical));
+              // Reduced by 50% to prevent trade-offs from overwhelming direct power benefits
+              const rawTradeOffEffect = coefficient * (powerDelta / 10) * Math.abs(otherTheoretical);
+              const tradeOffEffect = Math.round(rawTradeOffEffect * 0.5);
               
               // Apply the trade-off to their base score (not their already-adjusted score)
               const newScore = otherBaseScore + tradeOffEffect;
