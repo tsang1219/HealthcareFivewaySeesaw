@@ -259,9 +259,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '8px' : '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '4px' : '16px' }}>
           {/* Generate New Analysis - Updated Layout */}
-          <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '12px 8px 0px 8px' : '24px 24px 0px 24px' }}>
+          <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '24px 24px 0px 24px' }}>
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
@@ -350,9 +350,9 @@ export default function HomePage() {
               {/* Show after focus on description */}
               {showAdvancedFields && (
                 <>
-                  <div className="flex gap-4">
-                    <div style={{ width: "33%" }}>
-                      <label className="block text-sm font-medium mb-2 text-card-foreground">
+                  <div className={isMobile ? "flex flex-col gap-2" : "flex gap-4"}>
+                    <div style={{ width: isMobile ? "100%" : "33%" }}>
+                      <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                         Change Type
                       </label>
                       <select
@@ -363,7 +363,7 @@ export default function HomePage() {
                             changeType: e.target.value as any,
                           })
                         }
-                        className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        className={isMobile ? "w-full px-2 py-1.5 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring" : "w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
                         disabled={generateMutation.isPending}
                         data-testid="select-change-type"
                       >
@@ -375,10 +375,10 @@ export default function HomePage() {
                     </div>
 
                     <div className="flex-1">
-                      <label className="block text-sm font-medium mb-2 text-card-foreground">
+                      <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                         Change Drivers
                       </label>
-                      <div className="flex flex-wrap gap-2">
+                      <div className={isMobile ? "flex gap-1.5 overflow-x-auto pb-2" : "flex flex-wrap gap-2"}>
                         {[
                           "Federal government",
                           "State government",
@@ -407,11 +407,18 @@ export default function HomePage() {
                               }
                             }}
                             disabled={generateMutation.isPending}
-                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                              formData.changeDrivers.includes(driver)
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                            }`}
+                            className={isMobile 
+                              ? `px-2 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                                  formData.changeDrivers.includes(driver)
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                                }`
+                              : `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                                  formData.changeDrivers.includes(driver)
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                                }`
+                            }
                             data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {driver}
@@ -473,10 +480,10 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '8px' : '16px 16px 6px 16px' }}>
-              <div className={isMobile ? "flex flex-col gap-3" : "flex gap-6"}>
-                <div className="flex-1">
-                  <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+            <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '16px 16px 6px 16px' }}>
+              <div className="flex gap-2">
+                <div style={{ width: isMobile ? '65%' : 'auto' }} className={isMobile ? "" : "flex-1"}>
+                  <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                     Saved Scenarios
                   </label>
                   <div className="flex gap-2">
@@ -507,8 +514,8 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div className="min-w-0">
-                    <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                  <div style={{ width: isMobile ? '35%' : 'auto' }} className="min-w-0">
+                    <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
                       Time Horizon
                     </label>
                     <div className="flex gap-1 flex-wrap">
@@ -521,7 +528,7 @@ export default function HomePage() {
                           key={value}
                           onClick={() => setTimeframe(value as any)}
                           className={isMobile 
-                            ? `py-1.5 px-2.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                            ? `py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                                 timeframe === value
                                   ? "bg-primary text-primary-foreground"
                                   : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
@@ -545,13 +552,13 @@ export default function HomePage() {
           )}
 
           {/* Chart section - Always visible */}
-          <div className="bg-card rounded-lg border border-card-border" style={{ padding: isMobile ? '12px' : '24px' }}>
+          <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '24px' }}>
             {currentScenario ? (
               <>
-                <div style={{ marginBottom: isMobile ? '12px' : '24px' }}>
+                <div style={{ marginBottom: isMobile ? '8px' : '24px' }}>
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <h2
-                      className={isMobile ? "text-lg font-semibold text-card-foreground" : "text-2xl font-semibold text-card-foreground"}
+                      className={isMobile ? "text-lg font-semibold text-foreground" : "text-2xl font-semibold text-card-foreground"}
                       data-testid="scenario-name"
                     >
                       {currentScenario.name}
