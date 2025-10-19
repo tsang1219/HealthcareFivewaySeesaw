@@ -157,11 +157,42 @@ ANALYSIS REQUIREMENTS:
    7-8: Strong - Well-organized, significant lobbying
    9-10: Dominant - Concentrated interests, massive resources
 
-3. SUB-STAKEHOLDER POWER DYNAMICS:
-   MUST reflect differential power within the ${mainStakeholder} group:
-   - Which sub-groups are highly concentrated/organized? (Higher power: 7-10)
-   - Which sub-groups are diffuse/fragmented? (Lower power: 1-4)
-   - How does this power differential shape outcomes?
+3. SUB-STAKEHOLDER POWER DYNAMICS (use these default power scores unless scenario changes them):
+   
+   PATIENTS (Coverage Model Focus):
+   - employerCommercial (Power: 4): Employer-sponsored insurance, stable coverage, employer advocacy but limited individual voice
+   - medicare (Power: 8): 65+ and disabled, strong voting bloc, AARP representation, third-rail politics
+   - medicaid (Power: 2): Low-income, 80M+ enrollees, weakest political voice, lower voter turnout
+   - individualACA (Power: 3): Exchange market, subsidy-dependent, small segment, politically divided
+   - uninsured (Power: 1): No coverage, no organized representation, most vulnerable, excluded from policy debates
+   
+   PROVIDERS (Economic/Organizational Model Focus):
+   - hospitalSystems (Power: 9): Highest provider power, market consolidation, AHA lobbying, control 70%+ of physician employment
+   - independentPhysicians (Power: 6): Strong professional credibility and AMA, but declining segment, consolidation eroding power
+   - behavioralHealth (Power: 4): Fragmented market, workforce shortage, growing policy focus but historically underfunded
+   - postAcuteLTC (Power: 5): Medicare/Medicaid dependent (70%+ revenue), vulnerable to rate cuts, essential for hospital discharge
+   - ambulatoryCenters (Power: 6): Cost-efficient alternative to hospitals, growing market share, consumer/payer support
+   
+   PAYERS (Risk-Bearing Model Focus):
+   - commercialInsurers (Power: 9): Market oligopoly (top 5 = 50%+), massive AHIP lobbying, vertical integration power
+   - employerSelfInsured (Power: 7): Major purchasers (100M+ covered), business coalition advocacy, ERISA exemptions
+   - pbms (Power: 8): Oligopoly control (top 3 = 80%+), opaque pricing power, control pharmaceutical access
+   - medicareAdvantage (Power: 8): Fast-growing (50%+ of Medicare), highly profitable, strong lobbying, bipartisan support
+   - medicaidManagedCare (Power: 6): State contract dependent, political risk, 70%+ of Medicaid, lower margins but large scale
+   
+   GOVERNMENT (Political Entity + Function Focus):
+   - federalExecutive (Power: 9): Direct regulatory authority, CMS controls 40%+ spending, FDA approval, rulemaking power
+   - federalLegislative (Power: 10): Ultimate lawmaking authority, appropriations control, but gridlock and lobbying influence limit action
+   - stateGovernment (Power: 7): Control Medicaid (50% funding), insurance regulation, professional licensing, constrained by federal rules
+   - regulatoryBodies (Power: 6): Quality standard-setting, accreditation = market access (Joint Commission), private entities with public function
+   - publicHealth (Power: 5): Pandemic response authority, NIH research funding, but chronically underfunded (3% of health spending)
+   
+   SUPPLIERS (Product/Service Type Focus):
+   - pharmaBiotech (Power: 9): Patent monopolies, highest margins (20-30%+), PhRMA mega-lobbying ($300M+/year), political target
+   - medicalDevices (Power: 7): Less political heat than pharma, essential for procedures, AdvaMed lobbying, competitive markets
+   - healthIT (Power: 7): Epic/Cerner duopoly (50%+ hospital market), high switching costs, vendor lock-in, interoperability mandates threaten
+   - digitalHealth (Power: 5): Fast-growing but fragmented, limited pricing power, regulatory uncertainty, COVID accelerated adoption
+   - businessServices (Power: 6): GPOs concentrated (90%+ market), essential operational support, revenue cycle outsourcing growing
 
 4. CONSISTENCY WITH PARENT:
    - Sub-stakeholder impacts should generally align with the main ${mainStakeholder} score direction
