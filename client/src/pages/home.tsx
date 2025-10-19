@@ -285,27 +285,18 @@ export default function HomePage() {
       ? mainPowerConstraints[stakeholder]
       : (subPowerConstraints as any)[stakeholder];
     
-    if (!constraints) {
-      console.log(`[adjustPower] No constraints found for ${stakeholder} in ${viewMode} mode`);
-      return;
-    }
+    if (!constraints) return;
     
     const currentValue = currentPower[stakeholder] || constraints.default;
     const newValue = Math.max(constraints.min, Math.min(constraints.max, currentValue + delta));
     
-    console.log(`[adjustPower] ${stakeholder}: ${currentValue} → ${newValue} (delta: ${delta}, min: ${constraints.min}, max: ${constraints.max})`);
-    
-    if (newValue === currentValue) {
-      console.log(`[adjustPower] No change - already at ${newValue === constraints.min ? 'minimum' : newValue === constraints.max ? 'maximum' : 'same value'}`);
-      return; // No change
-    }
+    if (newValue === currentValue) return; // No change
     
     setCurrentPower(prev => ({
       ...prev,
       [stakeholder]: newValue
     }));
     
-    console.log(`[adjustPower] Triggering recalculateImpacts for ${stakeholder} with power ${newValue}`);
     recalculateImpacts(stakeholder, newValue);
   };
 

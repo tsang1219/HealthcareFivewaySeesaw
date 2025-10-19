@@ -15,6 +15,7 @@ db.exec(`
     confidence_reasoning TEXT,
     theoretical_impacts TEXT,
     default_power TEXT,
+    trade_off_matrix TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
   
@@ -74,6 +75,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sub_justifications_scenario ON sub_justifications(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_insights_scenario ON insights(scenario_id);
 `);
+
+// Migration: Add trade_off_matrix column if it doesn't exist (for existing databases)
+try {
+  db.exec(`ALTER TABLE scenarios ADD COLUMN trade_off_matrix TEXT;`);
+  console.log('[Migration] Added trade_off_matrix column to scenarios table');
+} catch (error: any) {
+  if (!error.message.includes('duplicate column name')) {
+    console.error('[Migration] Error adding trade_off_matrix column:', error);
+  }
+}
 
 // Migration: Add theoretical_impacts, default_power, and trade_off_matrix columns if they don't exist
 try {
