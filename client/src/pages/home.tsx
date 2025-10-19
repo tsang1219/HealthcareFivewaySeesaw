@@ -303,8 +303,6 @@ export default function HomePage() {
   const recalculateImpacts = (stakeholder: string, newPower: number) => {
     if (!currentScenario) return;
     
-    console.log('[DEBUG] recalculateImpacts called:', { stakeholder, newPower });
-    
     const timeframes = ['immediate', 'fiveYear', 'tenYear'] as const;
     // Clone the FULL scenario, not just impacts
     const newAdjustedScenario = adjustedImpacts 
@@ -312,8 +310,6 @@ export default function HomePage() {
       : JSON.parse(JSON.stringify(currentScenario));
     
     const newAdjustedImpacts = newAdjustedScenario.impacts;
-    
-    console.log('[DEBUG] Before recalc:', newAdjustedImpacts.immediate.patients.score);
     
     // Only apply trade-off matrix for main stakeholder view
     if (viewMode === "main") {
@@ -415,9 +411,6 @@ export default function HomePage() {
       });
     }
     
-    console.log('[DEBUG] After recalc:', newAdjustedImpacts.immediate.patients.score);
-    console.log('[DEBUG] Full newAdjustedScenario:', JSON.stringify(newAdjustedScenario.impacts.immediate, null, 2));
-    
     setAdjustedImpacts(newAdjustedScenario);
   };
 
@@ -448,9 +441,7 @@ export default function HomePage() {
 
   const chartData = useMemo(() => {
     if (!currentScenario) return [];
-    const data = formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
-    console.log('[DEBUG] chartData recomputed:', data.map(d => ({ stakeholder: d.stakeholder, score: d.score })));
-    return data;
+    return formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
   }, [currentScenario, adjustedImpacts, timeframe, viewMode]);
   
   // Generate a unique key based on scores to force re-render

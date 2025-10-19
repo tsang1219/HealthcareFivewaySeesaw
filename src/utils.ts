@@ -139,7 +139,6 @@ export function getPowerLabel(power: number): string {
 export function formatChartData(scenario: any, timeframe: string, viewMode: string) {
   if (viewMode === 'main') {
     const impacts = scenario?.impacts?.[timeframe] || {};
-    console.log('[DEBUG formatChartData] impacts for', timeframe, ':', JSON.stringify(impacts, null, 2));
     return [
       { 
         stakeholder: 'Patients', 
