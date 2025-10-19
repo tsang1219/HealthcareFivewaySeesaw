@@ -1019,14 +1019,14 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div key={visualizationKey} className="relative max-w-6xl mx-auto min-h-[320px] md:min-h-[360px] pb-20">
+                <div key={visualizationKey} className="relative max-w-6xl mx-auto min-h-[480px] md:min-h-[360px] pb-20">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center overflow-visible"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[360px] h-[240px] md:w-[900px] md:h-[600px]"
+                      className="overflow-visible w-[360px] h-[450px] md:w-[900px] md:h-[600px]"
                       viewBox="0 0 900 600"
                       data-testid="starburst-svg"
                     >
@@ -1257,7 +1257,7 @@ export default function HomePage() {
                     ) => {
                       // Responsive values - mobile vs desktop with increased buffer for expanded cards
                       const topPos = isMobile ? "4px" : "10px"; // Top row cards
-                      const bottomPos = isMobile ? "100px" : "10px"; // Bottom row cards - increased to 100px for expansion buffer
+                      const bottomPos = isMobile ? "160px" : "10px"; // Bottom row cards - increased to 160px to prevent overlap when top cards expand
                       const centerBottom = isMobile ? "-30px" : "-70px"; // Patients card - raised significantly for clearance above buttons
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
@@ -1375,6 +1375,9 @@ export default function HomePage() {
                       index,
                       viewMode !== "main",
                     );
+                    
+                    // Determine if card is in top row (should expand upward)
+                    const isTopRow = positioning.position.hasOwnProperty('top');
 
                     // Icon mapping for sub-stakeholders
                     const getSubStakeholderIcon = (stakeholder: string) => {
@@ -1426,6 +1429,16 @@ export default function HomePage() {
                                 : Package
                         : getSubStakeholderIcon(item.stakeholder);
 
+                    // Create justification element for conditional rendering
+                    const JustificationElement = (!isMobile || expandedCards.has(stakeholderId)) ? (
+                      <p
+                        className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
+                        data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                      >
+                        {stripPowerReferences(justification)}
+                      </p>
+                    ) : null;
+
                     return (
                       <div
                         key={`${item.stakeholder}-${item.score}-${item.power}`}
@@ -1440,6 +1453,9 @@ export default function HomePage() {
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
+                        {/* Render justification FIRST for top-row mobile cards when expanded */}
+                        {isTopRow && isMobile && JustificationElement}
+                        
                         <div
                           className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
                         >
@@ -1500,15 +1516,8 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        {/* Justification text - hidden on mobile unless card is expanded */}
-                        {(!isMobile || expandedCards.has(stakeholderId)) && (
-                          <p
-                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
-                            data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                          >
-                            {stripPowerReferences(justification)}
-                          </p>
-                        )}
+                        {/* Render justification here for non-top-row cards, OR desktop view */}
+                        {!(isTopRow && isMobile) && JustificationElement}
 
                         {/* Power Bar UI */}
                         {(() => {
@@ -1596,7 +1605,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
-                <div className="h-52 md:h-24 relative">
+                <div className="h-40 md:h-24 relative">
                   <div className="absolute bottom-0 right-0 flex gap-2">
                     <button
                       onClick={resetPower}
