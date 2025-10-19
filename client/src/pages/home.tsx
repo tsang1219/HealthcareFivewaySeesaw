@@ -531,6 +531,18 @@ export default function HomePage() {
     }
   };
 
+  const toggleCardExpansion = (stakeholderId: string) => {
+    setExpandedCards(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(stakeholderId)) {
+        newSet.delete(stakeholderId);
+      } else {
+        newSet.add(stakeholderId);
+      }
+      return newSet;
+    });
+  };
+
   const recalculateImpacts = (stakeholder: string, newPower: number) => {
     if (!currentScenario) return;
     
@@ -1487,8 +1499,8 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        {/* Justification text - hidden on mobile when condensed */}
-                        {(!isMobile || showMobileJustifications) && (
+                        {/* Justification text - hidden on mobile unless card is expanded */}
+                        {(!isMobile || expandedCards.has(stakeholderId)) && (
                           <p
                             className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
                             data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
@@ -1546,6 +1558,27 @@ export default function HomePage() {
                             </div>
                           );
                         })()}
+
+                        {/* Mobile-only expand/collapse button for this card */}
+                        {isMobile && (
+                          <button
+                            onClick={() => toggleCardExpansion(stakeholderId)}
+                            className="mt-1 w-full py-1 px-2 rounded-md text-[10px] font-medium bg-muted/50 text-muted-foreground hover-elevate active-elevate-2 flex items-center justify-center gap-1"
+                            data-testid={`button-toggle-details-${stakeholderId}`}
+                          >
+                            {expandedCards.has(stakeholderId) ? (
+                              <>
+                                <ChevronUp className="w-3 h-3" />
+                                <span>Hide Details</span>
+                              </>
+                            ) : (
+                              <>
+                                <ChevronDown className="w-3 h-3" />
+                                <span>Show Details</span>
+                              </>
+                            )}
+                          </button>
+                        )}
 
                         {viewMode === "main" && (
                           <button
