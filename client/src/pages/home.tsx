@@ -1387,9 +1387,6 @@ export default function HomePage() {
                       index,
                       viewMode !== "main",
                     );
-                    
-                    // Determine if card is in top row (should expand upward)
-                    const isTopRow = positioning.position.hasOwnProperty('top');
 
                     // Icon mapping for sub-stakeholders
                     const getSubStakeholderIcon = (stakeholder: string) => {
@@ -1441,16 +1438,6 @@ export default function HomePage() {
                                 : Package
                         : getSubStakeholderIcon(item.stakeholder);
 
-                    // Create justification element for conditional rendering
-                    const JustificationElement = (!isMobile || expandedCards.has(stakeholderId)) ? (
-                      <p
-                        className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
-                        data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                      >
-                        {stripPowerReferences(justification)}
-                      </p>
-                    ) : null;
-
                     return (
                       <div
                         key={`${item.stakeholder}-${item.score}-${item.power}`}
@@ -1465,9 +1452,6 @@ export default function HomePage() {
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
-                        {/* Render justification FIRST for top-row mobile cards when expanded */}
-                        {isTopRow && isMobile && JustificationElement}
-                        
                         <div
                           className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
                         >
@@ -1527,9 +1511,6 @@ export default function HomePage() {
                             </Tooltip>
                           )}
                         </div>
-
-                        {/* Render justification here for non-top-row cards, OR desktop view */}
-                        {!(isTopRow && isMobile) && JustificationElement}
 
                         {/* Power Bar UI */}
                         {(() => {
@@ -1600,6 +1581,16 @@ export default function HomePage() {
                               </>
                             )}
                           </button>
+                        )}
+
+                        {/* Justification text - appears below button on mobile when expanded, always visible on desktop */}
+                        {(!isMobile || expandedCards.has(stakeholderId)) && (
+                          <p
+                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0 mt-1"
+                            data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                          >
+                            {stripPowerReferences(justification)}
+                          </p>
                         )}
 
                         {viewMode === "main" && (
