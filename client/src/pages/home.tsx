@@ -857,14 +857,14 @@ export default function HomePage() {
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`absolute rounded-lg p-2 bg-transparent ${positioning.textAlign}`}
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent ${positioning.textAlign}`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
-                        <div className={`flex items-center mb-1 ${positioning.textAlign === 'text-right' ? 'justify-end' : positioning.textAlign === 'text-center' ? 'justify-center' : 'justify-start'} gap-1`}>
+                        <div className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === 'text-right' ? 'justify-end' : positioning.textAlign === 'text-center' ? 'justify-center' : 'justify-start'} gap-1`}>
                           {positioning.textAlign !== 'text-right' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -917,7 +917,7 @@ export default function HomePage() {
                         </div>
                         
                         {/* Power Bar */}
-                        <div className="mb-1">
+                        <div className="mb-0.5 md:mb-1">
                           <div className="flex items-center gap-1">
                             <div className="flex-1 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                               <div 
@@ -932,7 +932,7 @@ export default function HomePage() {
                         </div>
                         
                         <p 
-                          className="text-xs text-gray-700 dark:text-gray-300 leading-tight"
+                          className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight"
                           data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                         >
                           {justification}
@@ -941,7 +941,7 @@ export default function HomePage() {
                           <button
                             onClick={() => handleDrillDown(stakeholderId)}
                             disabled={loadingSubStakeholder === stakeholderId}
-                            className="mt-1 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                            className="mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                             data-testid={`button-drill-down-${stakeholderId}`}
                           >
                             {loadingSubStakeholder === stakeholderId ? (
