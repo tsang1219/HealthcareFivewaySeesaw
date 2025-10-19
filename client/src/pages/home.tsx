@@ -81,7 +81,13 @@ export default function HomePage() {
   const [loadingSubStakeholder, setLoadingSubStakeholder] = useState<
     string | null
   >(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => {
+    // Initialize on mount
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768;
+    }
+    return false;
+  });
 
   // Detect mobile viewport
   useEffect(() => {
@@ -248,20 +254,20 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto" style={{ padding: isMobile ? '12px' : '24px 32px' }}>
-        <div style={{ marginBottom: isMobile ? '16px' : '32px' }}>
-          <h1 className={isMobile ? "text-2xl font-bold mb-1 text-foreground" : "text-4xl font-bold mb-2 text-foreground"}>
+      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-6">
+        <div className="mb-4 md:mb-8">
+          <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
             Healthcare Radar
           </h1>
-          <p className={isMobile ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}>
+          <p className="text-sm md:text-base text-muted-foreground">
             Analyze policy changes across the healthcare ecosystem using
             AI-powered stakeholder impact assessment
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '4px' : '16px' }}>
+        <div className="flex flex-col gap-1 md:gap-4">
           {/* Generate New Analysis - Updated Layout */}
-          <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '24px 24px 0px 24px' }}>
+          <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:px-6 md:pt-6">
             <div className="flex items-center justify-between mb-4">
               {showAdvancedFields && (
                 <button
@@ -275,10 +281,10 @@ export default function HomePage() {
               )}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '8px' : '8px' }}>
+            <div className="flex flex-col gap-2">
               {/* Always visible: Description */}
               <div>
-                <label className={isMobile ? "block text-xs font-medium mb-1 text-card-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                   Describe a healthcare scenario change (50-500 characters)
                   <button
                     onClick={() => setShowExamples(!showExamples)}
@@ -313,34 +319,31 @@ export default function HomePage() {
                       }
                       onFocus={() => setShowAdvancedFields(true)}
                       placeholder="Describe the policy change, technology innovation, or market shift..."
-                      className={isMobile ? "px-2 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm" : "px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
-                      style={{ width: isMobile ? "60%" : "80%" }}
+                      className="px-2 md:px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm w-[60%] md:w-[80%]"
                       disabled={generateMutation.isPending}
                       data-testid="textarea-description"
                     />
                     <button
                       onClick={handleGenerate}
                       disabled={generateMutation.isPending}
-                      className={isMobile ? "bg-primary text-primary-foreground px-2 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 whitespace-nowrap" : "bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"}
-                      style={{ width: isMobile ? "40%" : "20%" }}
+                      className="bg-primary text-primary-foreground px-2 md:px-4 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[20%]"
                       data-testid="button-generate"
                     >
                       {generateMutation.isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span className={isMobile ? "inline" : "hidden sm:inline"}>
+                          <span>
                             {Math.round(loadingProgress)}%
                           </span>
                         </>
                       ) : (
-                        <span className={isMobile ? "inline" : "hidden sm:inline"}>Generate</span>
+                        <span>Generate</span>
                       )}
                     </button>
                   </div>
                   <p
-                    className="text-xs text-muted-foreground mt-1"
+                    className="text-xs text-muted-foreground mt-1 w-[60%] md:w-[80%]"
                     data-testid="text-char-count"
-                    style={{ width: isMobile ? "60%" : "80%" }}
                   >
                     {formData.description.length}/500
                   </p>
@@ -350,9 +353,9 @@ export default function HomePage() {
               {/* Show after focus on description */}
               {showAdvancedFields && (
                 <>
-                  <div className={isMobile ? "flex flex-col gap-2" : "flex gap-4"}>
-                    <div style={{ width: isMobile ? "100%" : "33%" }}>
-                      <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                  <div className="flex flex-col md:flex-row gap-2 md:gap-4">
+                    <div className="w-full md:w-1/3">
+                      <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                         Change Type
                       </label>
                       <select
@@ -363,7 +366,7 @@ export default function HomePage() {
                             changeType: e.target.value as any,
                           })
                         }
-                        className={isMobile ? "w-full px-2 py-1.5 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring" : "w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
+                        className="w-full px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         disabled={generateMutation.isPending}
                         data-testid="select-change-type"
                       >
@@ -375,10 +378,10 @@ export default function HomePage() {
                     </div>
 
                     <div className="flex-1">
-                      <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                      <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                         Change Drivers
                       </label>
-                      <div className={isMobile ? "flex gap-1.5 overflow-x-auto pb-2" : "flex flex-wrap gap-2"}>
+                      <div className="flex gap-1.5 md:gap-2 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
                         {[
                           "Federal government",
                           "State government",
@@ -407,18 +410,11 @@ export default function HomePage() {
                               }
                             }}
                             disabled={generateMutation.isPending}
-                            className={isMobile 
-                              ? `px-2 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                                  formData.changeDrivers.includes(driver)
-                                    ? "bg-primary text-primary-foreground"
-                                    : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                                }`
-                              : `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                                  formData.changeDrivers.includes(driver)
-                                    ? "bg-primary text-primary-foreground"
-                                    : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                                }`
-                            }
+                            className={`px-2 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+                              formData.changeDrivers.includes(driver)
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                            }`}
                             data-testid={`button-driver-${driver.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {driver}
@@ -480,17 +476,17 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '16px 16px 6px 16px' }}>
+            <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:px-4 md:pt-4 md:pb-1.5">
               <div className="flex gap-2">
-                <div style={{ width: isMobile ? '65%' : 'auto' }} className={isMobile ? "" : "flex-1"}>
-                  <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                <div className="w-[65%] md:w-auto md:flex-1">
+                  <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                     Saved Scenarios
                   </label>
                   <div className="flex gap-2">
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className={isMobile ? "flex-1 px-2 py-1.5 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring" : "flex-1 px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"}
+                      className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
                       {scenarios.map((s: any) => (
@@ -503,19 +499,19 @@ export default function HomePage() {
                       !currentScenarioId.startsWith("ex_") && (
                         <button
                           onClick={() => handleDelete(currentScenarioId)}
-                          className={isMobile ? "px-2 py-1.5 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2" : "px-3 py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"}
+                          className="px-2 md:px-3 py-1.5 md:py-2 bg-destructive/10 text-destructive rounded-md hover-elevate active-elevate-2"
                           title="Delete scenario"
                           data-testid="button-delete"
                         >
-                          <Trash2 className={isMobile ? "w-3.5 h-3.5" : "w-4 h-4"} />
+                          <Trash2 className="w-3.5 md:w-4 h-3.5 md:h-4" />
                         </button>
                       )}
                   </div>
                 </div>
 
                 {currentScenario && (
-                  <div style={{ width: isMobile ? '35%' : 'auto' }} className="min-w-0">
-                    <label className={isMobile ? "block text-xs font-medium mb-1 text-foreground" : "block text-sm font-medium mb-2 text-card-foreground"}>
+                  <div className="w-[35%] md:w-auto min-w-0">
+                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
                       Time Horizon
                     </label>
                     <div className="flex gap-1 flex-wrap">
@@ -527,18 +523,11 @@ export default function HomePage() {
                         <button
                           key={value}
                           onClick={() => setTimeframe(value as any)}
-                          className={isMobile 
-                            ? `py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                                timeframe === value
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                              }`
-                            : `py-2 px-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-                                timeframe === value
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
-                              }`
-                          }
+                          className={`py-1.5 md:py-2 px-2 md:px-3 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+                            timeframe === value
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                          }`}
                           data-testid={`button-timeframe-${value}`}
                         >
                           {label}
@@ -552,26 +541,26 @@ export default function HomePage() {
           )}
 
           {/* Chart section - Always visible */}
-          <div className={isMobile ? "" : "bg-card rounded-lg border border-card-border"} style={{ padding: isMobile ? '0px' : '24px' }}>
+          <div className="md:bg-card md:rounded-lg md:border md:border-card-border md:p-6">
             {currentScenario ? (
               <>
-                <div style={{ marginBottom: isMobile ? '8px' : '24px' }}>
+                <div className="mb-2 md:mb-6">
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <h2
-                      className={isMobile ? "text-lg font-semibold text-foreground" : "text-2xl font-semibold text-card-foreground"}
+                      className="text-lg md:text-2xl font-semibold text-foreground md:text-card-foreground"
                       data-testid="scenario-name"
                     >
                       {currentScenario.name}
                     </h2>
                     {currentScenario.confidenceLevel && (
-                      <div className={isMobile ? "inline-block px-1.5 py-0.5 bg-muted rounded text-xs flex-shrink-0" : "inline-block px-2 py-1 bg-muted rounded text-xs flex-shrink-0"}>
-                        <span className="font-medium">{isMobile ? "Conf:" : "Confidence:"}</span>{" "}
+                      <div className="inline-block px-1.5 md:px-2 py-0.5 md:py-1 bg-muted rounded text-xs flex-shrink-0">
+                        <span className="font-medium"><span className="md:hidden">Conf:</span><span className="hidden md:inline">Confidence:</span></span>{" "}
                         {currentScenario.confidenceLevel}
                       </div>
                     )}
                   </div>
                   <p
-                    className={isMobile ? "text-sm text-muted-foreground" : "text-base text-muted-foreground"}
+                    className="text-sm md:text-base text-muted-foreground"
                     data-testid="scenario-description"
                   >
                     {currentScenario.description}
@@ -589,15 +578,14 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div className="relative max-w-6xl mx-auto" style={{ minHeight: isMobile ? '450px' : '700px' }}>
+                <div className="relative max-w-6xl mx-auto min-h-[450px] md:min-h-[700px]">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center"
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible"
-                      style={{ width: isMobile ? '280px' : '700px', height: isMobile ? '280px' : '700px' }}
+                      className="overflow-visible w-[280px] h-[280px] md:w-[700px] md:h-[700px]"
                       viewBox="0 0 700 700"
                       data-testid="starburst-svg"
                     >
@@ -978,24 +966,24 @@ export default function HomePage() {
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
-                    <div className={isMobile ? "mt-4 border-t pt-3" : "mt-8 border-t border-card-border pt-6"}>
-                      <h3 className={isMobile ? "text-base font-semibold mb-2 text-foreground" : "text-lg font-semibold mb-4 text-card-foreground"}>
+                    <div className="mt-4 md:mt-8 border-t md:border-card-border pt-3 md:pt-6">
+                      <h3 className="text-base md:text-lg font-semibold mb-2 md:mb-4 text-foreground md:text-card-foreground">
                         Key Insights
                       </h3>
-                      <div className={isMobile ? "space-y-2" : "space-y-3"}>
+                      <div className="space-y-2 md:space-y-3">
                         {currentScenario.insights.map(
                           (insight: any, i: number) => (
                             <div
                               key={i}
-                              className={isMobile ? "p-2 bg-muted rounded-lg" : "p-4 bg-muted rounded-lg"}
+                              className="p-2 md:p-4 bg-muted rounded-lg"
                               data-testid={`insight-${i}`}
                             >
-                              <div className={isMobile ? "flex flex-col gap-1" : "flex items-start gap-3"}>
-                                <span className={isMobile ? "text-[10px] font-semibold uppercase text-muted-foreground" : "text-xs font-semibold uppercase text-muted-foreground mt-1"}>
+                              <div className="flex flex-col md:flex-row md:items-start gap-1 md:gap-3">
+                                <span className="text-[10px] md:text-xs font-semibold uppercase text-muted-foreground md:mt-1">
                                   {insight.type.replace("_", " ")}
                                 </span>
                                 <div className="flex-1">
-                                  <p className={isMobile ? "text-xs text-foreground" : "text-sm text-foreground"}>
+                                  <p className="text-xs md:text-sm text-foreground">
                                     {insight.description}
                                   </p>
                                 </div>
@@ -1008,26 +996,36 @@ export default function HomePage() {
                   )}
 
                 {/* Power Legend - Bottom of page */}
-                <div className={isMobile ? "mt-4 border-t pt-3" : "mt-8 border-t border-card-border pt-6"}>
-                  <div className={isMobile ? "p-2 bg-muted/50 rounded-lg" : "p-4 bg-muted/50 rounded-lg border border-border"}>
+                <div className="mt-4 md:mt-8 border-t md:border-card-border pt-3 md:pt-6">
+                  <div className="p-2 md:p-4 bg-muted/50 rounded-lg md:border md:border-border">
                     <div className="flex items-start gap-3">
                       <div className="text-muted-foreground">
-                        <svg width={isMobile ? "32" : "40"} height={isMobile ? "32" : "40"} className="opacity-60">
-                          <circle cx={isMobile ? "16" : "20"} cy={isMobile ? "16" : "20"} r={isMobile ? "5" : "6"} fill="currentColor" />
+                        <svg width="32" height="32" className="opacity-60 md:w-10 md:h-10">
+                          <circle cx="16" cy="16" r="5" fill="currentColor" className="md:hidden" />
+                          <circle cx="20" cy="20" r="6" fill="currentColor" className="hidden md:block" />
                           <circle
-                            cx={isMobile ? "16" : "20"}
-                            cy={isMobile ? "16" : "20"}
-                            r={isMobile ? "12" : "15"}
+                            cx="16"
+                            cy="16"
+                            r="12"
                             fill="currentColor"
                             opacity="0.4"
+                            className="md:hidden"
+                          />
+                          <circle
+                            cx="20"
+                            cy="20"
+                            r="15"
+                            fill="currentColor"
+                            opacity="0.4"
+                            className="hidden md:block"
                           />
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <h4 className={isMobile ? "font-semibold text-xs mb-0.5" : "font-semibold text-sm mb-1"}>
+                        <h4 className="font-semibold text-xs md:text-sm mb-0.5 md:mb-1">
                           Dot Size = Stakeholder Power
                         </h4>
-                        <p className={isMobile ? "text-[11px] text-muted-foreground leading-relaxed" : "text-xs text-muted-foreground leading-relaxed"}>
+                        <p className="text-[11px] md:text-xs text-muted-foreground leading-relaxed">
                           Larger dots represent stakeholders with high political
                           power who can resist policy changes or capture
                           benefits through lobbying (e.g., Hospital systems with
