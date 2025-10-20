@@ -1396,29 +1396,43 @@ export default function HomePage() {
                   {currentScenario.insights &&
                     currentScenario.insights.length > 0 && (
                       <div className="mt-1">
-                        <h3 className="text-xs md:text-sm font-semibold mb-0.5 text-foreground">
-                          Key Insights
-                        </h3>
                         <div className="space-y-0.5">
                           {currentScenario.insights.map(
-                            (insight: any, i: number) => (
-                              <div
-                                key={i}
-                                className="p-1 md:p-1.5 bg-muted rounded-md"
-                                data-testid={`insight-${i}`}
-                              >
-                                <div className="flex flex-col gap-0.5">
-                                  <span className="text-[9px] md:text-[10px] font-semibold uppercase text-muted-foreground">
-                                    {insight.type.replace("_", " ")}
-                                  </span>
-                                  <div className="flex-1">
-                                    <p className="text-[11px] md:text-xs text-foreground leading-tight">
-                                      {stripPowerReferences(insight.description)}
-                                    </p>
+                            (insight: any, i: number) => {
+                              // Map insight types to emoji icons
+                              const getInsightEmoji = (type: string) => {
+                                const emojiMap: Record<string, string> = {
+                                  'power_dynamic': '⚡',
+                                  'pattern': '📊',
+                                  'second_order': '🔄',
+                                  'variance': '⚠️',
+                                  'quality': 'ℹ️',
+                                  'winner_loser': '🎯',
+                                  'tradeoff': '⚖️',
+                                  'surprise': '💡'
+                                };
+                                return emojiMap[type] || '💡';
+                              };
+
+                              return (
+                                <div
+                                  key={i}
+                                  className="p-1 md:p-1.5 bg-blue-50 dark:bg-blue-950/30 rounded-md border border-blue-200 dark:border-blue-900/50"
+                                  data-testid={`insight-${i}`}
+                                >
+                                  <div className="flex items-start gap-1.5">
+                                    <span className="text-base md:text-lg flex-shrink-0">
+                                      {getInsightEmoji(insight.type)}
+                                    </span>
+                                    <div className="flex-1">
+                                      <p className="text-[11px] md:text-xs text-foreground leading-tight">
+                                        {stripPowerReferences(insight.description)}
+                                      </p>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            ),
+                              );
+                            },
                           )}
                         </div>
                       </div>
