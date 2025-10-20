@@ -1236,7 +1236,7 @@ export default function HomePage() {
                       </div>
                     )}
                   </div>
-                  <div className="p-2 bg-muted/30 rounded-md">
+                  <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-md border border-blue-200 dark:border-blue-900/50">
                     <p
                       className="text-sm text-foreground leading-snug"
                       data-testid="scenario-description"
