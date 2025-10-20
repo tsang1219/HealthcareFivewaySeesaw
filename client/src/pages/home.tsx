@@ -55,7 +55,10 @@ import {
 } from "../../../src/utils";
 import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
-import { mainPowerConstraints, subPowerConstraints } from "../../../shared/powerConstraints";
+import {
+  mainPowerConstraints,
+  subPowerConstraints,
+} from "../../../shared/powerConstraints";
 import {
   cycleToNextPowerState,
   cycleToPreviousPowerState,
@@ -87,23 +90,23 @@ import {
 // Utility function to remove power score references from text (but preserve "power" used in context)
 const stripPowerReferences = (text: string): string => {
   if (!text) return text;
-  
+
   // Only remove explicit power SCORE references, not contextual usage of "power"
   return text
-    .replace(/\s*\([0-9]+\)/g, '') // Remove standalone numbers in parentheses like (3) or (7)
-    .replace(/\s*power\s+\([0-9]+\)/gi, '') // Remove "power (7)" patterns
-    .replace(/\s*position\s+\([0-9]+\)/gi, '') // Remove "position (7)" patterns
-    .replace(/\b(high|low|medium|strong|weak)\s+power,/gi, ',') // Remove "High power," at start of sentence
-    .replace(/^(high|low|medium|strong|weak)\s+power\s+/gi, '') // Remove "High power " at very beginning
-    .replace(/,\s+(high|low|medium|strong|weak)\s+power\b/gi, '') // Remove ", high power" in middle
-    .replace(/\bpower\s+score\s+(of\s+)?[0-9]+/gi, '') // Remove "power score 8", "power score of 7"
-    .replace(/\bpower\s+level\s+(of\s+)?[0-9]+/gi, '') // Remove "power level 8"
-    .replace(/\bpower\s+rating\s+(of\s+)?[0-9]+/gi, '') // Remove "power rating 8"
-    .replace(/\b[0-9]+\s+out\s+of\s+[0-9]+/gi, '') // Remove "8 out of 10", "3 out of 10", etc.
-    .replace(/\s+,/g, ',') // Clean up spacing before commas
-    .replace(/,\s*,/g, ',') // Remove double commas
-    .replace(/\s{2,}/g, ' ') // Collapse multiple spaces
-    .replace(/^,\s*/, '') // Remove leading comma
+    .replace(/\s*\([0-9]+\)/g, "") // Remove standalone numbers in parentheses like (3) or (7)
+    .replace(/\s*power\s+\([0-9]+\)/gi, "") // Remove "power (7)" patterns
+    .replace(/\s*position\s+\([0-9]+\)/gi, "") // Remove "position (7)" patterns
+    .replace(/\b(high|low|medium|strong|weak)\s+power,/gi, ",") // Remove "High power," at start of sentence
+    .replace(/^(high|low|medium|strong|weak)\s+power\s+/gi, "") // Remove "High power " at very beginning
+    .replace(/,\s+(high|low|medium|strong|weak)\s+power\b/gi, "") // Remove ", high power" in middle
+    .replace(/\bpower\s+score\s+(of\s+)?[0-9]+/gi, "") // Remove "power score 8", "power score of 7"
+    .replace(/\bpower\s+level\s+(of\s+)?[0-9]+/gi, "") // Remove "power level 8"
+    .replace(/\bpower\s+rating\s+(of\s+)?[0-9]+/gi, "") // Remove "power rating 8"
+    .replace(/\b[0-9]+\s+out\s+of\s+[0-9]+/gi, "") // Remove "8 out of 10", "3 out of 10", etc.
+    .replace(/\s+,/g, ",") // Clean up spacing before commas
+    .replace(/,\s*,/g, ",") // Remove double commas
+    .replace(/\s{2,}/g, " ") // Collapse multiple spaces
+    .replace(/^,\s*/, "") // Remove leading comma
     .trim(); // Remove leading/trailing whitespace
 };
 
@@ -130,9 +133,14 @@ export default function HomePage() {
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set()); // Track which cards are expanded on mobile
   const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
-  const [powerRelationships, setPowerRelationships] = useState<PowerRelationships | null>(null);
-  const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<Array<{ stakeholder: string; delta: number }>>([]);
-  const [affectedStakeholders, setAffectedStakeholders] = useState<Set<string>>(new Set());
+  const [powerRelationships, setPowerRelationships] =
+    useState<PowerRelationships | null>(null);
+  const [powerAdjustmentQueue, setPowerAdjustmentQueue] = useState<
+    Array<{ stakeholder: string; delta: number }>
+  >([]);
+  const [affectedStakeholders, setAffectedStakeholders] = useState<Set<string>>(
+    new Set(),
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [powerChangeTooltip, setPowerChangeTooltip] = useState<{
     x: number;
@@ -152,28 +160,33 @@ export default function HomePage() {
   const filteredAndGroupedScenarios = useMemo(() => {
     let userScenarioIds: string[] = [];
     try {
-      userScenarioIds = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
+      userScenarioIds = JSON.parse(
+        localStorage.getItem("userScenarioIds") || "[]",
+      );
     } catch (error) {
-      console.error('Failed to load user scenario IDs from localStorage:', error);
+      console.error(
+        "Failed to load user scenario IDs from localStorage:",
+        error,
+      );
     }
 
     // Filter: pre-seeded (ps_, ex_) + user's localStorage scenarios
     const filtered = scenarios.filter((s: any) => {
-      const isPreSeeded = s.id.startsWith('ps_') || s.id.startsWith('ex_');
+      const isPreSeeded = s.id.startsWith("ps_") || s.id.startsWith("ex_");
       const isUserGenerated = userScenarioIds.includes(s.id);
       return isPreSeeded || isUserGenerated;
     });
 
     // Group by category
     const grouped: Record<string, any[]> = {
-      'Regulatory-Driven': [],
-      'Market-Driven': [],
-      'Technology Disruption': [],
-      'User-Generated': []
+      "Regulatory-Driven": [],
+      "Market-Driven": [],
+      "Technology Disruption": [],
+      "User-Generated": [],
     };
 
     filtered.forEach((s: any) => {
-      const category = s.category || 'User-Generated';
+      const category = s.category || "User-Generated";
       if (!grouped[category]) {
         grouped[category] = [];
       }
@@ -181,7 +194,9 @@ export default function HomePage() {
     });
 
     // Remove empty categories
-    return Object.entries(grouped).filter(([_, scenarios]) => scenarios.length > 0);
+    return Object.entries(grouped).filter(
+      ([_, scenarios]) => scenarios.length > 0,
+    );
   }, [scenarios]);
 
   const { data: currentScenario } = useQuery({
@@ -202,16 +217,21 @@ export default function HomePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
       setCurrentScenarioId(scenario.id);
       setLoadingProgress(100);
-      
+
       // Track user-generated scenarios in localStorage
       try {
-        const userScenarios = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
+        const userScenarios = JSON.parse(
+          localStorage.getItem("userScenarioIds") || "[]",
+        );
         if (!userScenarios.includes(scenario.id)) {
           userScenarios.push(scenario.id);
-          localStorage.setItem('userScenarioIds', JSON.stringify(userScenarios));
+          localStorage.setItem(
+            "userScenarioIds",
+            JSON.stringify(userScenarios),
+          );
         }
       } catch (error) {
-        console.error('Failed to save scenario ID to localStorage:', error);
+        console.error("Failed to save scenario ID to localStorage:", error);
       }
     },
   });
@@ -223,18 +243,27 @@ export default function HomePage() {
     },
     onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/scenarios"] });
-      
+
       // Remove from localStorage if it's a user-generated scenario
       try {
-        const userScenarios = JSON.parse(localStorage.getItem('userScenarioIds') || '[]');
-        const updatedScenarios = userScenarios.filter((id: string) => id !== deletedId);
-        localStorage.setItem('userScenarioIds', JSON.stringify(updatedScenarios));
+        const userScenarios = JSON.parse(
+          localStorage.getItem("userScenarioIds") || "[]",
+        );
+        const updatedScenarios = userScenarios.filter(
+          (id: string) => id !== deletedId,
+        );
+        localStorage.setItem(
+          "userScenarioIds",
+          JSON.stringify(updatedScenarios),
+        );
       } catch (error) {
-        console.error('Failed to remove scenario ID from localStorage:', error);
+        console.error("Failed to remove scenario ID from localStorage:", error);
       }
-      
+
       // Find the next scenario to select (first one that isn't deleted)
-      const remainingScenarios = scenarios.filter((s: any) => s.id !== deletedId);
+      const remainingScenarios = scenarios.filter(
+        (s: any) => s.id !== deletedId,
+      );
       if (remainingScenarios.length > 0) {
         setCurrentScenarioId(remainingScenarios[0].id);
       } else {
@@ -270,7 +299,9 @@ export default function HomePage() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.message || "Failed to generate sub-stakeholders. Please try again.",
+        description:
+          error.message ||
+          "Failed to generate sub-stakeholders. Please try again.",
       });
     },
   });
@@ -297,7 +328,8 @@ export default function HomePage() {
       setLoadingProgress(100);
       toast({
         title: "Justifications Updated",
-        description: "All stakeholder justifications have been regenerated based on current power levels.",
+        description:
+          "All stakeholder justifications have been regenerated based on current power levels.",
       });
     },
     onError: (error: any) => {
@@ -305,7 +337,9 @@ export default function HomePage() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.message || "Failed to recalculate justifications. Please try again.",
+        description:
+          error.message ||
+          "Failed to recalculate justifications. Please try again.",
       });
     },
   });
@@ -319,21 +353,23 @@ export default function HomePage() {
   useEffect(() => {
     if (currentScenario) {
       setViewMode("main");
-      
+
       // Load power relationships if this is a pre-seeded scenario
       const loadPowerRelationships = async () => {
         if ((currentScenario as any).powerScenarioId) {
           try {
-            const response = await fetch(`/api/power-scenarios/${(currentScenario as any).powerScenarioId}/relationships`);
+            const response = await fetch(
+              `/api/power-scenarios/${(currentScenario as any).powerScenarioId}/relationships`,
+            );
             if (response.ok) {
               const relationships = await response.json();
               setPowerRelationships(relationships);
             } else {
-              console.warn('No power relationships found for this scenario');
+              console.warn("No power relationships found for this scenario");
               setPowerRelationships(null);
             }
           } catch (error) {
-            console.error('Error loading power relationships:', error);
+            console.error("Error loading power relationships:", error);
             setPowerRelationships(null);
           }
         } else {
@@ -341,17 +377,25 @@ export default function HomePage() {
           setPowerRelationships(null); // TODO: Load from scenario.powerRelationships if available
         }
       };
-      
+
       loadPowerRelationships();
-      
+
       // Initialize currentPower from scenario defaults - always use main stakeholder defaults when switching scenarios
       const initialPower: Record<string, number> = {};
-      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
-      stakeholders.forEach(stakeholder => {
-        initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
-                                   mainPowerConstraints[stakeholder]?.default || 5;
+      const stakeholders = [
+        "patients",
+        "providers",
+        "payers",
+        "government",
+        "suppliers",
+      ];
+      stakeholders.forEach((stakeholder) => {
+        initialPower[stakeholder] =
+          currentScenario.defaultPower?.[stakeholder] ||
+          mainPowerConstraints[stakeholder]?.default ||
+          5;
       });
-      
+
       setCurrentPower(initialPower);
       setAdjustedImpacts(null); // Reset adjusted impacts
     }
@@ -411,7 +455,7 @@ export default function HomePage() {
       // Need to generate sub-stakeholders - show full-screen loading modal
       setIsGenerating(true);
       setLoadingProgress(10);
-      
+
       // Random snarky quote for sub-category generation
       const quotes = [
         `Diving deep into ${stakeholder.toLowerCase()} politics...`,
@@ -424,18 +468,18 @@ export default function HomePage() {
         `Exposing the ${stakeholder.toLowerCase()} power players...`,
       ];
       setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
-      
+
       // Start progress animation
       const progressInterval = setInterval(() => {
-        setLoadingProgress(prev => {
+        setLoadingProgress((prev) => {
           if (prev >= 90) return prev;
           return prev + Math.random() * 10;
         });
       }, 500);
-      
+
       // Store interval ID in component scope so we can clear it
       (window as any).drillDownInterval = progressInterval;
-      
+
       generateSubStakeholdersMutation.mutate(
         {
           scenarioId: currentScenario.id,
@@ -451,7 +495,7 @@ export default function HomePage() {
             setIsGenerating(false);
             setLoadingProgress(100);
             setTimeout(() => setLoadingProgress(0), 500);
-            
+
             // Auto-switch to sub-stakeholder view after successful generation
             setViewMode(stakeholder);
           },
@@ -464,133 +508,183 @@ export default function HomePage() {
             setIsGenerating(false);
             setLoadingProgress(0);
           },
-        }
+        },
       );
     }
   };
 
-  const adjustPower = (stakeholder: string, delta: number, event?: React.MouseEvent) => {
+  const adjustPower = (
+    stakeholder: string,
+    delta: number,
+    event?: React.MouseEvent,
+  ) => {
     if (!currentScenario) return;
-    
+
     // Determine the new power level first to get the correct state label
     const currentValue = currentPower[stakeholder] || 5;
     let newValue = currentValue;
-    
-    if (viewMode === "main" && ['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
-      newValue = delta > 0 
-        ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
-        : cycleToPreviousPowerState(stakeholder as StakeholderId, currentValue);
+
+    if (
+      viewMode === "main" &&
+      ["patients", "providers", "payers", "government", "suppliers"].includes(
+        stakeholder,
+      )
+    ) {
+      newValue =
+        delta > 0
+          ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
+          : cycleToPreviousPowerState(
+              stakeholder as StakeholderId,
+              currentValue,
+            );
     }
-    
+
     // Show tooltip with state label near click position
     if (event && newValue !== currentValue) {
       const steps = POWER_STEPS[stakeholder as StakeholderId] || [1, 5, 10];
       const stateIndex = steps.indexOf(newValue);
-      const stateLabels = ['Low power', 'Medium power', 'High power'];
-      const stateLabel = stateLabels[stateIndex] || 'Power adjusted';
-      
+      const stateLabels = ["Low power", "Medium power", "High power"];
+      const stateLabel = stateLabels[stateIndex] || "Power adjusted";
+
       setPowerChangeTooltip({
         x: event.clientX,
         y: event.clientY,
         change: stateLabel,
         visible: true,
       });
-      
+
       // Fade out after 500ms
       setTimeout(() => {
-        setPowerChangeTooltip(prev => prev ? { ...prev, visible: false } : null);
+        setPowerChangeTooltip((prev) =>
+          prev ? { ...prev, visible: false } : null,
+        );
         // Remove completely after animation
         setTimeout(() => setPowerChangeTooltip(null), 500);
       }, 500);
     }
-    
+
     // For main stakeholders, use 3-state cycling with zero-sum rebalancing
-    if (viewMode === "main" && ['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
+    if (
+      viewMode === "main" &&
+      ["patients", "providers", "payers", "government", "suppliers"].includes(
+        stakeholder,
+      )
+    ) {
       const currentValue = currentPower[stakeholder] || 5;
-      const newValue = delta > 0 
-        ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
-        : cycleToPreviousPowerState(stakeholder as StakeholderId, currentValue);
-      
+      const newValue =
+        delta > 0
+          ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
+          : cycleToPreviousPowerState(
+              stakeholder as StakeholderId,
+              currentValue,
+            );
+
       if (newValue === currentValue) return; // Already at max/min
-      
+
       // Apply zero-sum rebalancing if we have power relationships
       if (powerRelationships) {
         try {
           const currentPowerLevels: PowerLevels = {
-            patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
-            providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
-            payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
-            government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
-            suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
+            patients:
+              currentPower.patients ||
+              (currentScenario as any).defaultPower?.patients ||
+              3,
+            providers:
+              currentPower.providers ||
+              (currentScenario as any).defaultPower?.providers ||
+              7,
+            payers:
+              currentPower.payers ||
+              (currentScenario as any).defaultPower?.payers ||
+              8,
+            government:
+              currentPower.government ||
+              (currentScenario as any).defaultPower?.government ||
+              9,
+            suppliers:
+              currentPower.suppliers ||
+              (currentScenario as any).defaultPower?.suppliers ||
+              7,
           };
-          
+
           const { newPowerLevels, affected } = applyPowerRebalancing(
             stakeholder as StakeholderId,
             newValue,
             currentPowerLevels,
-            powerRelationships
+            powerRelationships,
           );
-          
+
           // Update all affected power levels
           setCurrentPower(newPowerLevels as Record<string, number>);
-          
+
           // Recalculate impacts for all affected stakeholders
           const allAffected = [stakeholder, ...affected];
           for (const affectedStakeholder of allAffected) {
-            recalculateImpacts(affectedStakeholder, newPowerLevels[affectedStakeholder as StakeholderId]);
+            recalculateImpacts(
+              affectedStakeholder,
+              newPowerLevels[affectedStakeholder as StakeholderId],
+            );
           }
-          
+
           // Add visual pulse/highlight for affected stakeholders (excluding the one manually adjusted)
           if (affected.length > 0) {
             setAffectedStakeholders(new Set(affected));
             setTimeout(() => setAffectedStakeholders(new Set()), 1500); // Clear after animation
           }
         } catch (error) {
-          console.error('Power rebalancing error, falling back to simple scaling:', error);
+          console.error(
+            "Power rebalancing error, falling back to simple scaling:",
+            error,
+          );
           toast({
             variant: "destructive",
             title: "Power Adjustment Error",
-            description: "Falling back to simple power adjustment. Some stakeholders may not be rebalanced.",
+            description:
+              "Falling back to simple power adjustment. Some stakeholders may not be rebalanced.",
           });
           // Fallback to simple power adjustment
-          setCurrentPower(prev => ({
+          setCurrentPower((prev) => ({
             ...prev,
-            [stakeholder]: newValue
+            [stakeholder]: newValue,
           }));
           recalculateImpacts(stakeholder, newValue);
         }
       } else {
         // Fallback to simple power adjustment without rebalancing
-        setCurrentPower(prev => ({
+        setCurrentPower((prev) => ({
           ...prev,
-          [stakeholder]: newValue
+          [stakeholder]: newValue,
         }));
         recalculateImpacts(stakeholder, newValue);
       }
     } else {
       // For sub-stakeholders, use continuous adjustment (old behavior)
-      const constraints = viewMode === "main" 
-        ? mainPowerConstraints[stakeholder]
-        : (subPowerConstraints as any)[stakeholder];
-      
+      const constraints =
+        viewMode === "main"
+          ? mainPowerConstraints[stakeholder]
+          : (subPowerConstraints as any)[stakeholder];
+
       if (!constraints) return;
-      
+
       const currentValue = currentPower[stakeholder] || constraints.default;
-      const newValue = Math.max(constraints.min, Math.min(constraints.max, currentValue + delta));
-      
+      const newValue = Math.max(
+        constraints.min,
+        Math.min(constraints.max, currentValue + delta),
+      );
+
       if (newValue === currentValue) return;
-      
-      setCurrentPower(prev => ({
+
+      setCurrentPower((prev) => ({
         ...prev,
-        [stakeholder]: newValue
+        [stakeholder]: newValue,
       }));
-      
+
       recalculateImpacts(stakeholder, newValue);
     }
   };
 
   const toggleCardExpansion = (stakeholderId: string) => {
-    setExpandedCards(prev => {
+    setExpandedCards((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(stakeholderId)) {
         newSet.delete(stakeholderId);
@@ -603,86 +697,107 @@ export default function HomePage() {
 
   const recalculateImpacts = (stakeholder: string, newPower: number) => {
     if (!currentScenario) return;
-    
-    const timeframes = ['immediate', 'fiveYear', 'tenYear'] as const;
+
+    const timeframes = ["immediate", "fiveYear", "tenYear"] as const;
     // Clone the FULL scenario, not just impacts
-    const newAdjustedScenario = adjustedImpacts 
+    const newAdjustedScenario = adjustedImpacts
       ? JSON.parse(JSON.stringify(adjustedImpacts))
       : JSON.parse(JSON.stringify(currentScenario));
-    
+
     const newAdjustedImpacts = newAdjustedScenario.impacts;
-    
+
     // Only apply trade-off matrix for main stakeholder view
     if (viewMode === "main") {
-      const allStakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
-      
+      const allStakeholders = [
+        "patients",
+        "providers",
+        "payers",
+        "government",
+        "suppliers",
+      ];
+
       // Calculate power delta from ORIGINAL/default power (not previous adjustment)
       // This ensures trade-off effects are cumulative from baseline, not incremental
-      const originalPower = currentScenario.defaultPower?.[stakeholder] || mainPowerConstraints[stakeholder]?.default || 5;
+      const originalPower =
+        currentScenario.defaultPower?.[stakeholder] ||
+        mainPowerConstraints[stakeholder]?.default ||
+        5;
       const powerDelta = newPower - originalPower;
-      
-      timeframes.forEach(timeframe => {
+
+      timeframes.forEach((timeframe) => {
         // 1. Update the adjusted stakeholder's own impact
-        let theoreticalScore = currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholder] || 
-                              currentScenario.impacts?.[timeframe]?.[stakeholder]?.score || 0;
-        
+        let theoreticalScore =
+          currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
+          currentScenario.impacts?.[timeframe]?.[stakeholder]?.score ||
+          0;
+
         let actualScore: number;
         if (theoreticalScore > 0) {
           actualScore = Math.round(theoreticalScore * (newPower / 10));
         } else {
           actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
         }
-        
+
         if (!newAdjustedImpacts[timeframe]) newAdjustedImpacts[timeframe] = {};
-        
+
         // Store the stakeholder's direct power benefit before applying trade-offs
         const directBenefitScore = Math.max(-10, Math.min(10, actualScore));
-        
+
         newAdjustedImpacts[timeframe][stakeholder] = {
           score: directBenefitScore,
-          power: newPower
+          power: newPower,
         };
-        
+
         // 2. Apply cross-stakeholder trade-off effects (seesaw dynamics)
         if (currentScenario.tradeOffMatrix && powerDelta !== 0) {
           const tradeOffs = currentScenario.tradeOffMatrix[stakeholder];
-          
+
           if (tradeOffs) {
-            allStakeholders.forEach(otherStakeholder => {
+            allStakeholders.forEach((otherStakeholder) => {
               if (otherStakeholder === stakeholder) return; // Skip self
-              
+
               const coefficient = tradeOffs[otherStakeholder] || 0;
               if (coefficient === 0) return; // No trade-off relationship
-              
+
               // Get the other stakeholder's ORIGINAL impact (before any adjustments)
-              const originalImpact = currentScenario.impacts?.[timeframe]?.[otherStakeholder];
+              const originalImpact =
+                currentScenario.impacts?.[timeframe]?.[otherStakeholder];
               if (!originalImpact) return;
-              
+
               // Get their theoretical impact
-              const otherTheoretical = currentScenario.theoreticalImpacts?.[timeframe]?.[otherStakeholder] ||
-                                      originalImpact.score || 0;
-              
+              const otherTheoretical =
+                currentScenario.theoreticalImpacts?.[timeframe]?.[
+                  otherStakeholder
+                ] ||
+                originalImpact.score ||
+                0;
+
               // Calculate their own power-adjusted impact first
               const otherPower = originalImpact.power;
               let otherBaseScore: number;
               if (otherTheoretical > 0) {
-                otherBaseScore = Math.round(otherTheoretical * (otherPower / 10));
+                otherBaseScore = Math.round(
+                  otherTheoretical * (otherPower / 10),
+                );
               } else {
-                otherBaseScore = Math.round(otherTheoretical * (1 - otherPower / 10));
+                otherBaseScore = Math.round(
+                  otherTheoretical * (1 - otherPower / 10),
+                );
               }
-              
+
               // Calculate trade-off effect: coefficient * (powerDelta / 10) * theoretical magnitude
               // This makes the effect proportional to: how much power changed, the strength of the relationship, and the base impact magnitude
               // Reduced by 50% to prevent trade-offs from overwhelming direct power benefits
-              const rawTradeOffEffect = coefficient * (powerDelta / 10) * Math.abs(otherTheoretical);
+              const rawTradeOffEffect =
+                coefficient * (powerDelta / 10) * Math.abs(otherTheoretical);
               const tradeOffEffect = Math.round(rawTradeOffEffect * 0.5);
-              
+
               // Apply the trade-off to their base score (not their already-adjusted score)
               const newScore = otherBaseScore + tradeOffEffect;
-              
+
               newAdjustedImpacts[timeframe][otherStakeholder] = {
                 score: Math.max(-10, Math.min(10, newScore)), // Clamp to valid range
-                power: otherPower
+                power: otherPower,
               };
             });
           }
@@ -690,20 +805,24 @@ export default function HomePage() {
       });
     } else {
       // Sub-stakeholder logic (no trade-off matrix for now)
-      timeframes.forEach(timeframe => {
+      timeframes.forEach((timeframe) => {
         const subData = currentScenario.subStakeholders?.[viewMode];
-        const theoreticalScore = subData?.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
-                                subData?.impacts?.[timeframe]?.[stakeholder]?.score || 0;
-        
+        const theoreticalScore =
+          subData?.theoreticalImpacts?.[timeframe]?.[stakeholder] ||
+          subData?.impacts?.[timeframe]?.[stakeholder]?.score ||
+          0;
+
         let actualScore: number;
         if (theoreticalScore > 0) {
           actualScore = Math.round(theoreticalScore * (newPower / 10));
         } else {
           actualScore = Math.round(theoreticalScore * (1 - newPower / 10));
         }
-        
+
         if (!newAdjustedScenario.subStakeholders) {
-          newAdjustedScenario.subStakeholders = JSON.parse(JSON.stringify(currentScenario.subStakeholders || {}));
+          newAdjustedScenario.subStakeholders = JSON.parse(
+            JSON.stringify(currentScenario.subStakeholders || {}),
+          );
         }
         if (!newAdjustedScenario.subStakeholders[viewMode]) {
           newAdjustedScenario.subStakeholders[viewMode] = { impacts: {} };
@@ -711,40 +830,57 @@ export default function HomePage() {
         if (!newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe]) {
           newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe] = {};
         }
-        newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe][stakeholder] = {
+        newAdjustedScenario.subStakeholders[viewMode].impacts[timeframe][
+          stakeholder
+        ] = {
           score: Math.max(-10, Math.min(10, actualScore)), // Clamp to valid range
-          power: newPower
+          power: newPower,
         };
       });
     }
-    
+
     setAdjustedImpacts(newAdjustedScenario);
   };
 
   const handleRecalculateJustifications = () => {
     if (!currentScenario || !currentScenarioId) return;
-    
+
     // Get current power levels
     const currentPowerLevels: PowerLevels = {
-      patients: currentPower.patients || (currentScenario as any).defaultPower?.patients || 3,
-      providers: currentPower.providers || (currentScenario as any).defaultPower?.providers || 7,
-      payers: currentPower.payers || (currentScenario as any).defaultPower?.payers || 8,
-      government: currentPower.government || (currentScenario as any).defaultPower?.government || 9,
-      suppliers: currentPower.suppliers || (currentScenario as any).defaultPower?.suppliers || 7,
+      patients:
+        currentPower.patients ||
+        (currentScenario as any).defaultPower?.patients ||
+        3,
+      providers:
+        currentPower.providers ||
+        (currentScenario as any).defaultPower?.providers ||
+        7,
+      payers:
+        currentPower.payers ||
+        (currentScenario as any).defaultPower?.payers ||
+        8,
+      government:
+        currentPower.government ||
+        (currentScenario as any).defaultPower?.government ||
+        9,
+      suppliers:
+        currentPower.suppliers ||
+        (currentScenario as any).defaultPower?.suppliers ||
+        7,
     };
-    
+
     // Show loading modal with snarky quotes
     setIsGenerating(true);
     setLoadingProgress(10);
-    
+
     // Start progress animation
     const progressInterval = setInterval(() => {
-      setLoadingProgress(prev => {
+      setLoadingProgress((prev) => {
         if (prev >= 90) return prev;
         return prev + Math.random() * 10;
       });
     }, 500);
-    
+
     // Random snarky quote
     const quotes = [
       "Consulting the oracle of stakeholder dynamics...",
@@ -757,7 +893,7 @@ export default function HomePage() {
       "Claude is reconsidering everything you just changed...",
     ];
     setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
-    
+
     recalculateJustificationsMutation.mutate(
       { scenarioId: currentScenarioId, currentPowerLevels },
       {
@@ -766,47 +902,63 @@ export default function HomePage() {
           setIsGenerating(false);
           setLoadingProgress(0);
         },
-      }
+      },
     );
   };
 
   const resetPower = () => {
     if (!currentScenario) return;
-    
+
     const initialPower: Record<string, number> = {};
-    
+
     if (viewMode === "main") {
-      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
-      stakeholders.forEach(stakeholder => {
-        initialPower[stakeholder] = currentScenario.defaultPower?.[stakeholder] || 
-                                   mainPowerConstraints[stakeholder]?.default || 5;
+      const stakeholders = [
+        "patients",
+        "providers",
+        "payers",
+        "government",
+        "suppliers",
+      ];
+      stakeholders.forEach((stakeholder) => {
+        initialPower[stakeholder] =
+          currentScenario.defaultPower?.[stakeholder] ||
+          mainPowerConstraints[stakeholder]?.default ||
+          5;
       });
     } else {
       const config = SUB_STAKEHOLDER_CONFIG[viewMode];
       if (config) {
-        config.keys.forEach(key => {
-          initialPower[key] = currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] || 
-                             (subPowerConstraints as any)[key]?.default || 5;
+        config.keys.forEach((key) => {
+          initialPower[key] =
+            currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] ||
+            (subPowerConstraints as any)[key]?.default ||
+            5;
         });
       }
     }
-    
+
     setCurrentPower(initialPower);
     setAdjustedImpacts(null); // Clear adjustments
   };
 
   const chartData = useMemo(() => {
     if (!currentScenario) return [];
-    return formatChartData(adjustedImpacts || currentScenario, timeframe, viewMode);
+    return formatChartData(
+      adjustedImpacts || currentScenario,
+      timeframe,
+      viewMode,
+    );
   }, [currentScenario, adjustedImpacts, timeframe, viewMode]);
-  
+
   // Generate a unique key based on scores to force re-render
   const visualizationKey = useMemo(() => {
-    return chartData.map(d => `${d.stakeholder}:${d.score}:${d.power}`).join('|');
+    return chartData
+      .map((d) => `${d.stakeholder}:${d.score}:${d.power}`)
+      .join("|");
   }, [chartData]);
 
   const exampleScenarios = [
-    "Mandatory AI-powered prior authorization for all procedures over $10,000",
+    "Standardized AI-powered prior authorization for all procedures",
     "Medicare negotiates prices for top 25 prescription medications",
     "Nurse practitioners granted full practice authority in all states",
     "Federal ban on hospital mergers in markets with fewer than 3 health systems",
@@ -999,23 +1151,31 @@ export default function HomePage() {
                       className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
-                      {filteredAndGroupedScenarios.map(([category, categoryScenarios]) => (
-                        <optgroup key={category} label={category}>
-                          {categoryScenarios.map((s: any) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
+                      {filteredAndGroupedScenarios.map(
+                        ([category, categoryScenarios]) => (
+                          <optgroup key={category} label={category}>
+                            {categoryScenarios.map((s: any) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ),
+                      )}
                     </select>
                     <button
                       onClick={() => {
-                        if (window.confirm(`Delete "${currentScenario?.name}"?`)) {
+                        if (
+                          window.confirm(`Delete "${currentScenario?.name}"?`)
+                        ) {
                           deleteMutation.mutate(currentScenarioId);
                         }
                       }}
-                      disabled={!currentScenario || deleteMutation.isPending || scenarios.length <= 1}
+                      disabled={
+                        !currentScenario ||
+                        deleteMutation.isPending ||
+                        scenarios.length <= 1
+                      }
                       className="flex-shrink-0 p-1.5 md:p-2 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 active:bg-destructive/30 disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Delete scenario"
                       data-testid="button-delete-scenario"
@@ -1099,7 +1259,10 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div key={visualizationKey} className="relative max-w-6xl mx-auto min-h-[480px] md:min-h-[360px] pb-20">
+                <div
+                  key={visualizationKey}
+                  className="relative max-w-6xl mx-auto min-h-[480px] md:min-h-[360px] pb-20"
+                >
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center overflow-visible"
@@ -1338,7 +1501,7 @@ export default function HomePage() {
                       itemIndex: number,
                       isSubView: boolean,
                     ) => {
-                      // Responsive values - mobile vs desktop 
+                      // Responsive values - mobile vs desktop
                       // Use top positioning for all cards so they expand downward naturally
                       const topRowTop = isMobile ? "4px" : "10px"; // Top row cards
                       const bottomRowTop = isMobile ? "260px" : "390px"; // Bottom row cards - positioned lower
@@ -1514,15 +1677,15 @@ export default function HomePage() {
                       <div
                         key={item.stakeholder}
                         className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign} ${
-                          affectedStakeholders.has(stakeholderId) 
-                            ? 'animate-pulse ring-2 ring-purple-400 dark:ring-purple-600' 
-                            : 'ring-0'
+                          affectedStakeholders.has(stakeholderId)
+                            ? "animate-pulse ring-2 ring-purple-400 dark:ring-purple-600"
+                            : "ring-0"
                         }`}
                         style={{
                           ...positioning.position,
                           width: positioning.width,
-                          transition: 'all 800ms cubic-bezier(0.4, 0, 0.2, 1)',
-                          transitionDelay: '200ms',
+                          transition: "all 800ms cubic-bezier(0.4, 0, 0.2, 1)",
+                          transitionDelay: "200ms",
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
@@ -1544,7 +1707,9 @@ export default function HomePage() {
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">{stripPowerReferences(justification)}</p>
+                                <p className="text-xs">
+                                  {stripPowerReferences(justification)}
+                                </p>
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -1580,7 +1745,9 @@ export default function HomePage() {
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">{stripPowerReferences(justification)}</p>
+                                <p className="text-xs">
+                                  {stripPowerReferences(justification)}
+                                </p>
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -1588,47 +1755,54 @@ export default function HomePage() {
 
                         {/* Power Bar UI */}
                         {(() => {
-                          const constraints = viewMode === "main"
-                            ? mainPowerConstraints[stakeholderId]
-                            : (subPowerConstraints as any)[stakeholderId];
-                          
+                          const constraints =
+                            viewMode === "main"
+                              ? mainPowerConstraints[stakeholderId]
+                              : (subPowerConstraints as any)[stakeholderId];
+
                           if (!constraints) return null;
-                          
-                          const power = currentPower[stakeholderId] || constraints.default;
+
+                          const power =
+                            currentPower[stakeholderId] || constraints.default;
                           // Fixed 1-10 scale for bar fill
                           const percentage = (power / 10) * 100;
                           const atMin = power <= constraints.min;
                           const atMax = power >= constraints.max;
-                          
+
                           return (
                             <div className="mt-1.5 md:mt-2">
                               {/* Power controls - no numeric labels */}
                               <div className="flex items-center gap-1">
                                 <button
-                                  onClick={(e) => adjustPower(stakeholderId, -1, e)}
+                                  onClick={(e) =>
+                                    adjustPower(stakeholderId, -1, e)
+                                  }
                                   disabled={atMin}
-                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMin ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMin ? "opacity-30 cursor-not-allowed" : ""}`}
                                   data-testid={`button-power-minus-${stakeholderId}`}
                                   aria-label="Decrease power"
                                 >
                                   <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
                                 </button>
-                                
+
                                 <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
-                                  <div 
+                                  <div
                                     className="h-full bg-purple-600"
-                                    style={{ 
+                                    style={{
                                       width: `${percentage}%`,
-                                      transition: 'width 800ms cubic-bezier(0.4, 0, 0.2, 1)',
+                                      transition:
+                                        "width 800ms cubic-bezier(0.4, 0, 0.2, 1)",
                                     }}
                                     data-testid={`power-bar-${stakeholderId}`}
                                   />
                                 </div>
-                                
+
                                 <button
-                                  onClick={(e) => adjustPower(stakeholderId, 1, e)}
+                                  onClick={(e) =>
+                                    adjustPower(stakeholderId, 1, e)
+                                  }
                                   disabled={atMax}
-                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMax ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMax ? "opacity-30 cursor-not-allowed" : ""}`}
                                   data-testid={`button-power-plus-${stakeholderId}`}
                                   aria-label="Increase power"
                                 >
@@ -1646,16 +1820,23 @@ export default function HomePage() {
                             data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
                             {(() => {
-                              const cleanText = stripPowerReferences(justification);
-                              const isExpanded = expandedCards.has(stakeholderId);
-                              const shouldTruncate = isMobile && cleanText.length > 110 && !isExpanded;
-                              
+                              const cleanText =
+                                stripPowerReferences(justification);
+                              const isExpanded =
+                                expandedCards.has(stakeholderId);
+                              const shouldTruncate =
+                                isMobile &&
+                                cleanText.length > 110 &&
+                                !isExpanded;
+
                               if (shouldTruncate) {
                                 return (
                                   <>
                                     {cleanText.substring(0, 110)}...{" "}
                                     <button
-                                      onClick={() => toggleCardExpansion(stakeholderId)}
+                                      onClick={() =>
+                                        toggleCardExpansion(stakeholderId)
+                                      }
                                       className="text-primary hover:underline font-medium"
                                       data-testid={`button-show-more-${stakeholderId}`}
                                     >
@@ -1664,22 +1845,26 @@ export default function HomePage() {
                                   </>
                                 );
                               }
-                              
+
                               return (
                                 <>
                                   {cleanText}
-                                  {isMobile && isExpanded && cleanText.length > 110 && (
-                                    <>
-                                      {" "}
-                                      <button
-                                        onClick={() => toggleCardExpansion(stakeholderId)}
-                                        className="text-primary hover:underline font-medium"
-                                        data-testid={`button-show-less-${stakeholderId}`}
-                                      >
-                                        Show less
-                                      </button>
-                                    </>
-                                  )}
+                                  {isMobile &&
+                                    isExpanded &&
+                                    cleanText.length > 110 && (
+                                      <>
+                                        {" "}
+                                        <button
+                                          onClick={() =>
+                                            toggleCardExpansion(stakeholderId)
+                                          }
+                                          className="text-primary hover:underline font-medium"
+                                          data-testid={`button-show-less-${stakeholderId}`}
+                                        >
+                                          Show less
+                                        </button>
+                                      </>
+                                    )}
                                 </>
                               );
                             })()}
@@ -1713,7 +1898,10 @@ export default function HomePage() {
                     </button>
                     <button
                       onClick={handleRecalculateJustifications}
-                      disabled={!currentScenario || recalculateJustificationsMutation.isPending}
+                      disabled={
+                        !currentScenario ||
+                        recalculateJustificationsMutation.isPending
+                      }
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white rounded-md border border-purple-700 shadow-sm text-xs md:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                       data-testid="button-recalculate-justifications"
                     >
@@ -1914,8 +2102,12 @@ export default function HomePage() {
                   className="text-sm md:text-base text-primary hover:underline flex items-center gap-1.5"
                   data-testid="link-linkedin"
                 >
-                  <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                  <svg
+                    className="w-4 h-4 md:w-5 md:h-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                   </svg>
                   LinkedIn
                 </a>
@@ -1926,8 +2118,12 @@ export default function HomePage() {
                   className="text-sm md:text-base text-primary hover:underline flex items-center gap-1.5"
                   data-testid="link-substack"
                 >
-                  <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+                  <svg
+                    className="w-4 h-4 md:w-5 md:h-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z" />
                   </svg>
                   Substack
                 </a>
@@ -1939,7 +2135,9 @@ export default function HomePage() {
 
       {/* Loading Modal - shows during generation or sub-stakeholder loading */}
       <Dialog
-        open={generateMutation.isPending || !!loadingSubStakeholder || isGenerating}
+        open={
+          generateMutation.isPending || !!loadingSubStakeholder || isGenerating
+        }
         onOpenChange={() => {}}
       >
         <DialogContent className="sm:max-w-md">
@@ -1948,8 +2146,8 @@ export default function HomePage() {
               {loadingSubStakeholder
                 ? "Loading Sub-Categories"
                 : isGenerating && !generateMutation.isPending
-                ? "Processing..."
-                : "Generating Analysis"}
+                  ? "Processing..."
+                  : "Generating Analysis"}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 text-center">
@@ -1987,7 +2185,7 @@ export default function HomePage() {
       {powerChangeTooltip && (
         <div
           className={`fixed z-50 px-2 py-1 bg-purple-600 text-white text-xs font-medium rounded shadow-lg pointer-events-none transition-opacity duration-500 ${
-            powerChangeTooltip.visible ? 'opacity-100' : 'opacity-0'
+            powerChangeTooltip.visible ? "opacity-100" : "opacity-0"
           }`}
           style={{
             left: powerChangeTooltip.x + 10,
