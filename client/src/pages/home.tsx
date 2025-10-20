@@ -1409,11 +1409,7 @@ export default function HomePage() {
                               strokeWidth={5}
                               strokeLinecap="round"
                               opacity={0.95}
-                              style={{
-                                transition:
-                                  "x2 800ms cubic-bezier(0.4, 0, 0.2, 1), y2 800ms cubic-bezier(0.4, 0, 0.2, 1), stroke 800ms cubic-bezier(0.4, 0, 0.2, 1)",
-                                transitionDelay: "100ms",
-                              }}
+                              className="spoke-transition"
                             />
 
                             {/* Circle at endpoint */}
