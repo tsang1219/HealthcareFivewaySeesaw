@@ -1023,12 +1023,16 @@ export default function HomePage() {
                       {generateMutation.isPending ? (
                         <>
                           <Loader2 className="w-3 h-3 md:w-3.5 md:h-3.5 animate-spin" />
-                          <span className="text-[11px] md:text-xs">{Math.round(loadingProgress)}%</span>
+                          <span className="text-[11px] md:text-xs">
+                            {Math.round(loadingProgress)}%
+                          </span>
                         </>
                       ) : (
                         <>
                           <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5" />
-                          <span className="text-[11px] md:text-xs">Generate</span>
+                          <span className="text-[11px] md:text-xs">
+                            Generate
+                          </span>
                         </>
                       )}
                     </button>
@@ -1246,7 +1250,9 @@ export default function HomePage() {
                         <div className="inline-block px-1.5 md:px-2 py-0.5 bg-muted rounded text-xs">
                           <span className="font-medium">
                             <span className="md:hidden">Conf:</span>
-                            <span className="hidden md:inline">Confidence:</span>
+                            <span className="hidden md:inline">
+                              Confidence:
+                            </span>
                           </span>{" "}
                           {currentScenario.confidenceLevel}
                         </div>
@@ -1299,12 +1305,12 @@ export default function HomePage() {
                                 </h4>
                                 <p className="text-xs text-muted-foreground leading-relaxed">
                                   Larger dots represent stakeholders with high
-                                  political power who can resist policy changes or
-                                  capture benefits through lobbying (e.g.,
-                                  Hospital systems with power 9-10). Smaller dots
-                                  represent stakeholders with weak advocacy who
-                                  cannot protect their interests (e.g., Individual
-                                  patients with power 1-2).
+                                  political power who can resist policy changes
+                                  or capture benefits through lobbying (e.g.,
+                                  Hospital systems with power 9-10). Smaller
+                                  dots represent stakeholders with weak advocacy
+                                  who cannot protect their interests (e.g.,
+                                  Individual patients with power 1-2).
                                 </p>
                               </div>
                             </div>
@@ -1377,10 +1383,10 @@ export default function HomePage() {
                                   Spoke Length = Impact Magnitude
                                 </h4>
                                 <p className="text-xs text-muted-foreground leading-relaxed">
-                                  Longer spokes represent larger impacts (positive
-                                  or negative). The length shows how much a policy
-                                  change affects each stakeholder group,
-                                  regardless of direction.
+                                  Longer spokes represent larger impacts
+                                  (positive or negative). The length shows how
+                                  much a policy change affects each stakeholder
+                                  group, regardless of direction.
                                 </p>
                               </div>
                             </div>
@@ -1394,15 +1400,16 @@ export default function HomePage() {
                       <h3 className="text-xs md:text-sm font-semibold text-blue-700 dark:text-blue-400">
                         Description
                       </h3>
-                      {currentScenario.insights && currentScenario.insights.length > 0 && (
-                        <button
-                          onClick={() => setShowKeyInsights(!showKeyInsights)}
-                          className="text-[10px] md:text-xs px-2 py-0.5 bg-blue-200 dark:bg-blue-900/50 hover:bg-blue-300 dark:hover:bg-blue-800/50 rounded text-blue-800 dark:text-blue-300 font-medium transition-colors"
-                          data-testid="button-condense"
-                        >
-                          {showKeyInsights ? 'Condense' : 'Expand'}
-                        </button>
-                      )}
+                      {currentScenario.insights &&
+                        currentScenario.insights.length > 0 && (
+                          <button
+                            onClick={() => setShowKeyInsights(!showKeyInsights)}
+                            className="text-[10px] md:text-xs px-2 py-0.5 bg-blue-200 dark:bg-blue-900/50 hover:bg-blue-300 dark:hover:bg-blue-800/50 rounded text-blue-800 dark:text-blue-300 font-medium transition-colors"
+                            data-testid="button-condense"
+                          >
+                            {showKeyInsights ? "Condense" : "Expand"}
+                          </button>
+                        )}
                     </div>
                     <p
                       className="text-sm text-foreground leading-snug"
@@ -1412,72 +1419,83 @@ export default function HomePage() {
                     </p>
 
                     {/* Key Insights - consolidated within same card */}
-                    {showKeyInsights && currentScenario.insights && currentScenario.insights.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-blue-200 dark:border-blue-900/50">
-                        <div className="space-y-1">
-                          {currentScenario.insights.map((insight: any, i: number) => {
-                            // Map insight types to emoji icons and labels
-                            const getInsightEmoji = (type: string) => {
-                              const emojiMap: Record<string, string> = {
-                                'power_dynamic': '⚡',
-                                'pattern': '📊',
-                                'second_order': '🔄',
-                                'variance': '⚠️',
-                                'quality': 'ℹ️',
-                                'winner_loser': '🎯',
-                                'tradeoff': '⚖️',
-                                'surprise': '💡',
-                                'surprising_winner': '🎯',
-                                'time_dependent': '⏱️',
-                                'time_shift': '⏱️',
-                                'counter_intuitive': '🤔'
-                              };
-                              return emojiMap[type] || '💡';
-                            };
+                    {showKeyInsights &&
+                      currentScenario.insights &&
+                      currentScenario.insights.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-blue-200 dark:border-blue-900/50">
+                          <div className="space-y-1">
+                            {currentScenario.insights.map(
+                              (insight: any, i: number) => {
+                                // Map insight types to emoji icons and labels
+                                const getInsightEmoji = (type: string) => {
+                                  const emojiMap: Record<string, string> = {
+                                    power_dynamic: "⚡",
+                                    pattern: "📊",
+                                    second_order: "🔄",
+                                    variance: "⚠️",
+                                    quality: "ℹ️",
+                                    winner_loser: "🎯",
+                                    tradeoff: "⚖️",
+                                    surprise: "💡",
+                                    surprising_winner: "🎯",
+                                    time_dependent: "⏱️",
+                                    time_shift: "⏱️",
+                                    counter_intuitive: "🤔",
+                                  };
+                                  return emojiMap[type] || "💡";
+                                };
 
-                            const getInsightLabel = (type: string) => {
-                              const labelMap: Record<string, string> = {
-                                'power_dynamic': 'Power Dynamic',
-                                'pattern': 'Pattern',
-                                'second_order': 'Second-Order Effect',
-                                'variance': 'Variance',
-                                'quality': 'Quality',
-                                'winner_loser': 'Winner/Loser',
-                                'tradeoff': 'Trade-off',
-                                'surprise': 'Surprise',
-                                'surprising_winner': 'Surprising Winner',
-                                'time_dependent': 'Time-Dependent',
-                                'time_shift': 'Time Shift',
-                                'counter_intuitive': 'Counter-Intuitive'
-                              };
-                              return labelMap[type] || type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
-                            };
+                                const getInsightLabel = (type: string) => {
+                                  const labelMap: Record<string, string> = {
+                                    power_dynamic: "Power Dynamic",
+                                    pattern: "Pattern",
+                                    second_order: "Second-Order Effect",
+                                    variance: "Variance",
+                                    quality: "Quality",
+                                    winner_loser: "Winner/Loser",
+                                    tradeoff: "Trade-off",
+                                    surprise: "Surprise",
+                                    surprising_winner: "Surprising Winner",
+                                    time_dependent: "Time-Dependent",
+                                    time_shift: "Time Shift",
+                                    counter_intuitive: "Counter-Intuitive",
+                                  };
+                                  return (
+                                    labelMap[type] ||
+                                    type
+                                      .replace("_", " ")
+                                      .replace(/\b\w/g, (l) => l.toUpperCase())
+                                  );
+                                };
 
-                            return (
-                              <div
-                                key={i}
-                                className="flex items-start gap-1.5"
-                                data-testid={`insight-${i}`}
-                              >
-                                <span className="text-base md:text-lg flex-shrink-0">
-                                  {getInsightEmoji(insight.type)}
-                                </span>
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-1 mb-0.5">
-                                    <span className="text-[9px] md:text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
-                                      {getInsightLabel(insight.type)}
+                                return (
+                                  <div
+                                    key={i}
+                                    className="flex items-start gap-1.5"
+                                    data-testid={`insight-${i}`}
+                                  >
+                                    <span className="text-base md:text-lg flex-shrink-0">
+                                      {getInsightEmoji(insight.type)}
                                     </span>
+                                    <div className="flex-1">
+                                      <div className="flex items-center gap-1 mb-0.5">
+                                        <span className="text-[9px] md:text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+                                          {getInsightLabel(insight.type)}
+                                        </span>
+                                      </div>
+                                      <p className="text-[11px] md:text-xs text-foreground leading-tight">
+                                        {stripPowerReferences(
+                                          insight.description,
+                                        )}
+                                      </p>
+                                    </div>
                                   </div>
-                                  <p className="text-[11px] md:text-xs text-foreground leading-tight">
-                                    {stripPowerReferences(insight.description)}
-                                  </p>
-                                </div>
-                              </div>
-                            );
-                          })}
+                                );
+                              },
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
                   </div>
                 </div>
 
@@ -1492,9 +1510,7 @@ export default function HomePage() {
                 )}
 
                 {/* Starburst chart with absolute positioned cards */}
-                <div
-                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4 border-2 border-dashed border-purple-400 rounded-lg"
-                >
+                <div className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4 border-2">
                   {/* SVG Chart - centered */}
                   <div
                     className="flex justify-center overflow-visible"
@@ -1642,7 +1658,8 @@ export default function HomePage() {
                               strokeLinecap="round"
                               opacity={0.95}
                               style={{
-                                transition: "x2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, y2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, stroke 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms"
+                                transition:
+                                  "x2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, y2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, stroke 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms",
                               }}
                             />
 
@@ -1655,7 +1672,8 @@ export default function HomePage() {
                               opacity={0.9}
                               filter="url(#iconShadow)"
                               style={{
-                                transition: "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms"
+                                transition:
+                                  "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
                               }}
                             />
 
@@ -2119,7 +2137,9 @@ export default function HomePage() {
                       data-testid="button-reset-power"
                     >
                       <RotateCcw className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      <span className="hidden md:inline">Reset to Defaults</span>
+                      <span className="hidden md:inline">
+                        Reset to Defaults
+                      </span>
                       <span className="md:hidden">Reset</span>
                     </button>
                   </div>
@@ -2137,7 +2157,9 @@ export default function HomePage() {
                       data-testid="button-recalculate-justifications"
                     >
                       <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      <span className="hidden md:inline">Recalculate Justifications</span>
+                      <span className="hidden md:inline">
+                        Recalculate Justifications
+                      </span>
                       <span className="md:hidden">Recalculate</span>
                     </button>
                   </div>
