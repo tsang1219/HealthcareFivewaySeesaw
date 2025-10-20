@@ -1024,7 +1024,10 @@ export default function HomePage() {
                           <span className="text-[11px] md:text-xs">{Math.round(loadingProgress)}%</span>
                         </>
                       ) : (
-                        <span className="text-[11px] md:text-xs">Generate</span>
+                        <>
+                          <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5" />
+                          <span className="text-[11px] md:text-xs">Generate</span>
+                        </>
                       )}
                     </button>
                     {showAdvancedFields && (
