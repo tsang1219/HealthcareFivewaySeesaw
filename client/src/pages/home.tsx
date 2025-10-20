@@ -987,15 +987,15 @@ export default function HomePage() {
 
         <div className="flex flex-col gap-1 md:gap-2">
           {/* Generate New Analysis - Updated Layout */}
-          <div className="bg-card border border-card-border rounded-lg p-3 md:p-3">
-            <div className="flex flex-col gap-2">
+          <div className="bg-card border border-card-border rounded-lg p-2 md:p-2">
+            <div className="flex flex-col gap-1.5">
               {/* Always visible: Description */}
               <div>
-                <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
+                <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                   Describe a healthcare scenario change (50-500 characters)
                 </label>
                 <div>
-                  <div className="flex gap-2 items-start">
+                  <div className="flex gap-1.5 items-start">
                     <input
                       type="text"
                       value={formData.description}
@@ -1007,33 +1007,33 @@ export default function HomePage() {
                       }
                       onFocus={() => setShowAdvancedFields(true)}
                       placeholder="Describe the policy change, technology innovation, or market shift..."
-                      className="px-2 md:px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm w-[60%] md:w-[80%]"
+                      className="px-1.5 md:px-2 py-1 md:py-1.5 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-xs w-[60%] md:w-[80%]"
                       disabled={generateMutation.isPending}
                       data-testid="textarea-description"
                     />
                     <button
                       onClick={handleGenerate}
                       disabled={generateMutation.isPending}
-                      className="bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white border border-purple-700 px-2 md:px-3 py-2 rounded-md text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 md:gap-2 whitespace-nowrap w-[40%] md:w-[15%]"
+                      className="bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white border border-purple-700 px-1.5 md:px-2 py-1 md:py-1.5 rounded-md text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 whitespace-nowrap w-[40%] md:w-[15%]"
                       data-testid="button-generate"
                     >
                       {generateMutation.isPending ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>{Math.round(loadingProgress)}%</span>
+                          <Loader2 className="w-3 h-3 md:w-3.5 md:h-3.5 animate-spin" />
+                          <span className="text-[11px] md:text-xs">{Math.round(loadingProgress)}%</span>
                         </>
                       ) : (
-                        <span>Generate</span>
+                        <span className="text-[11px] md:text-xs">Generate</span>
                       )}
                     </button>
                     {showAdvancedFields && (
                       <button
                         onClick={() => setShowAdvancedFields(false)}
-                        className="p-2 hover-elevate active-elevate-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                        className="p-1 md:p-1.5 hover-elevate active-elevate-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
                         title="Collapse form"
                         data-testid="button-collapse-form"
                       >
-                        <ChevronDown className="w-5 h-5" />
+                        <ChevronDown className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -1145,17 +1145,17 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="bg-card border border-card-border rounded-lg p-3 md:p-3">
-              <div className="flex gap-2 md:gap-6">
+            <div className="bg-card border border-card-border rounded-lg p-2 md:p-2">
+              <div className="flex gap-2 md:gap-4">
                 <div className="flex-1">
-                  <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
+                  <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                     Saved Scenarios
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className="flex-1 px-2 md:px-3 py-1.5 md:py-2 text-sm bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="flex-1 px-1.5 md:px-2 py-1 md:py-1.5 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-scenario"
                     >
                       {filteredAndGroupedScenarios.map(
@@ -1183,21 +1183,21 @@ export default function HomePage() {
                         deleteMutation.isPending ||
                         scenarios.length <= 1
                       }
-                      className="flex-shrink-0 p-1.5 md:p-2 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 active:bg-destructive/30 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="flex-shrink-0 p-1 md:p-1.5 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 active:bg-destructive/30 disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Delete scenario"
                       data-testid="button-delete-scenario"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3 h-3 md:w-3.5 md:h-3.5" />
                     </button>
                   </div>
                 </div>
 
                 {currentScenario && (
                   <div className="flex-shrink-0">
-                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
+                    <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                       Time Horizon
                     </label>
-                    <div className="flex gap-1 flex-wrap">
+                    <div className="flex gap-0.5 md:gap-1 flex-wrap">
                       {[
                         { value: "immediate", label: "Now" },
                         { value: "fiveYear", label: "5Y" },
@@ -1206,7 +1206,7 @@ export default function HomePage() {
                         <button
                           key={value}
                           onClick={() => setTimeframe(value as any)}
-                          className={`py-1.5 md:py-2 px-2 md:px-3 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+                          className={`py-1 md:py-1.5 px-1.5 md:px-2 rounded-md text-[11px] md:text-xs font-medium transition-colors whitespace-nowrap ${
                             timeframe === value
                               ? "bg-primary text-primary-foreground"
                               : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
