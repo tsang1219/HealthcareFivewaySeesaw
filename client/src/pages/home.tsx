@@ -2151,10 +2151,10 @@ export default function HomePage() {
           {/* Footer - Contact Section */}
           <div className="mt-2 md:mt-3 pt-1.5 md:pt-2 border-t border-border">
             <div className="text-center">
-              <h3 className="text-xs md:text-sm font-semibold mb-1 md:mb-2 text-foreground">
-                Contact Me
-              </h3>
-              <div className="flex justify-center items-center gap-3 md:gap-4">
+              <div className="flex justify-center items-center gap-2 md:gap-3">
+                <p className="text-xs md:text-sm text-muted-foreground">
+                  Have feedback or questions? Contact Andrew here:
+                </p>
                 <a
                   href="https://www.linkedin.com/in/tsang1219/"
                   target="_blank"
