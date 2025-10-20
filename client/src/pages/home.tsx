@@ -1497,7 +1497,7 @@ export default function HomePage() {
                 >
                   {/* SVG Chart - centered */}
                   <div
-                    className="flex justify-center overflow-visible -mt-[70px] md:mt-0"
+                    className="flex justify-center overflow-visible"
                     data-testid="starburst-chart"
                   >
                     <svg
