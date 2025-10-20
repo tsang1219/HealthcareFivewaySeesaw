@@ -1542,7 +1542,7 @@ export default function HomePage() {
                           (Math.PI * 2 * index) / chartData.length +
                           Math.PI / 2;
                         const centerX = 450;
-                        const centerY = 300;
+                        const centerY = 240;
 
                         // Calculate line length with baseline positioning
                         // Score = 0 stays at baseline, negative moves toward center, positive moves away
@@ -1699,7 +1699,7 @@ export default function HomePage() {
                       {/* Center dot */}
                       <circle
                         cx={450}
-                        cy={300}
+                        cy={240}
                         r={4}
                         fill="hsl(var(--muted-foreground))"
                         opacity={0.5}
