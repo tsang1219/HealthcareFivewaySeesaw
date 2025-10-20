@@ -1248,7 +1248,8 @@ export default function HomePage() {
                               opacity={0.95}
                               style={{
                                 transition:
-                                  "x2 0.5s ease, y2 0.5s ease, stroke 0.5s ease",
+                                  "x2 800ms cubic-bezier(0.4, 0, 0.2, 1), y2 800ms cubic-bezier(0.4, 0, 0.2, 1), stroke 800ms cubic-bezier(0.4, 0, 0.2, 1)",
+                                transitionDelay: "100ms",
                               }}
                             />
 
@@ -1262,7 +1263,8 @@ export default function HomePage() {
                               filter="url(#iconShadow)"
                               style={{
                                 transition:
-                                  "cx 0.5s ease, cy 0.5s ease, r 0.5s ease, fill 0.5s ease",
+                                  "cx 800ms cubic-bezier(0.4, 0, 0.2, 1), cy 800ms cubic-bezier(0.4, 0, 0.2, 1), r 800ms cubic-bezier(0.4, 0, 0.2, 1), fill 800ms cubic-bezier(0.4, 0, 0.2, 1)",
+                                transitionDelay: "150ms",
                               }}
                             />
 
