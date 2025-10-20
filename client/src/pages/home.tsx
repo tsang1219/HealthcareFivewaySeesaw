@@ -1511,9 +1511,9 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4 border-2">
-                  {/* SVG Chart - centered */}
+                  {/* SVG Chart - centered, moved up 100px on mobile */}
                   <div
-                    className="flex justify-center overflow-visible"
+                    className="flex justify-center overflow-visible -mt-[100px] md:mt-0"
                     data-testid="starburst-chart"
                   >
                     <svg
