@@ -1513,7 +1513,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={`${item.stakeholder}-${item.score}-${item.power}`}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 transition-all duration-500 ${positioning.textAlign} ${
+                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign} ${
                           affectedStakeholders.has(stakeholderId) 
                             ? 'animate-pulse ring-2 ring-purple-400 dark:ring-purple-600' 
                             : 'ring-0'
@@ -1521,6 +1521,8 @@ export default function HomePage() {
                         style={{
                           ...positioning.position,
                           width: positioning.width,
+                          transition: 'all 800ms cubic-bezier(0.4, 0, 0.2, 1)',
+                          transitionDelay: '200ms',
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
