@@ -1493,7 +1493,7 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4 border-2 border-dashed border-purple-400 rounded-lg"
+                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4"
                 >
                   {/* SVG Chart - centered */}
                   <div
@@ -1734,8 +1734,8 @@ export default function HomePage() {
                       const topRowTop = isMobile ? "4px" : "8px"; // Top row cards
                       const bottomRowTop = isMobile ? "260px" : "312px"; // Bottom row cards - positioned lower (80% of 390)
                       const centerTop = isMobile ? "415px" : "416px"; // Patients card - moved up 35px in mobile
-                      const cardWidth = isMobile ? "150px" : "220px";
-                      const centerWidth = isMobile ? "170px" : "240px";
+                      const cardWidth = isMobile ? "140px" : "220px";
+                      const centerWidth = isMobile ? "160px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "8px";
 
                       // For sub-stakeholder views, use index-based positioning with remapping
