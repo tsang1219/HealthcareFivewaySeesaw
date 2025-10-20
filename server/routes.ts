@@ -499,27 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const scenarioId = `gen_${Date.now()}`;
       const powerScenarioId = `ps_${scenarioId}`;
       
-      const scenario = {
-        id: scenarioId,
-        name: parsedData.scenarioName,
-        description: parsedData.scenarioDescription,
-        changeDrivers: formData.changeDrivers,
-        scope: 'national', // Default scope
-        confidenceLevel: parsedData.confidenceLevel,
-        confidenceReasoning: parsedData.confidenceReasoning,
-        theoreticalImpacts: parsedData.theoreticalImpacts || null,
-        defaultPower: defaultPower,
-        powerScenarioId: powerScenarioId,
-        impacts: parsedData.impacts,
-        justifications: parsedData.justifications,
-        subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
-        insights: parsedData.insights
-      };
-      
-      // Save scenario first
-      storage.saveScenario(scenario);
-      
-      // Save power relationships if provided
+      // Save power relationships FIRST (before scenario) to satisfy foreign key constraint
       if (parsedData.powerRelationships) {
         storage.savePowerScenario({
           id: powerScenarioId,
@@ -530,6 +510,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relationships: parsedData.powerRelationships
         });
       }
+      
+      const scenario = {
+        id: scenarioId,
+        name: parsedData.scenarioName,
+        description: parsedData.scenarioDescription,
+        changeDrivers: formData.changeDrivers,
+        scope: 'national', // Default scope
+        confidenceLevel: parsedData.confidenceLevel,
+        confidenceReasoning: parsedData.confidenceReasoning,
+        theoreticalImpacts: parsedData.theoreticalImpacts || null,
+        defaultPower: defaultPower,
+        powerScenarioId: parsedData.powerRelationships ? powerScenarioId : null,
+        impacts: parsedData.impacts,
+        justifications: parsedData.justifications,
+        subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
+        insights: parsedData.insights
+      };
+      
+      // Save scenario after power scenario
+      storage.saveScenario(scenario);
       
       res.json(scenario);
     } catch (error) {
