@@ -1862,7 +1862,7 @@ export default function HomePage() {
                         {viewMode === "main" && (
                           <button
                             onClick={() => handleDrillDown(stakeholderId)}
-                            className="mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1"
+                            className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
                             data-testid={`button-drill-down-${stakeholderId}`}
                           >
                             Drill-down →
