@@ -1777,11 +1777,9 @@ export default function HomePage() {
 
                                 <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                                   <div
-                                    className="h-full bg-purple-600"
+                                    className="h-full bg-purple-600 power-bar-transition"
                                     style={{
                                       width: `${percentage}%`,
-                                      transition:
-                                        "width 800ms cubic-bezier(0.4, 0, 0.2, 1)",
                                     }}
                                     data-testid={`power-bar-${stakeholderId}`}
                                   />
