@@ -1342,7 +1342,7 @@ export default function HomePage() {
                       // Use top positioning for all cards so they expand downward naturally
                       const topRowTop = isMobile ? "4px" : "10px"; // Top row cards
                       const bottomRowTop = isMobile ? "260px" : "390px"; // Bottom row cards - positioned lower
-                      const centerTop = isMobile ? "370px" : "430px"; // Patients card - below bottom row
+                      const centerTop = isMobile ? "390px" : "460px"; // Patients card - below bottom row (moved down to avoid spoke overlap)
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "10px";
