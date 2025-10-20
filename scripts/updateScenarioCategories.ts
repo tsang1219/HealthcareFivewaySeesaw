@@ -9,7 +9,6 @@ const scenarioUpdates = [
   { id: 'ps_003', name: 'Medicare Drug Price Negotiation Expansion', category: 'Regulatory-Driven' },
   { id: 'ps_005', name: 'State-Federal Public Option Partnership', category: 'Regulatory-Driven' },
   { id: 'ps_007', name: 'Site-Neutral Medicare Payment Reform', category: 'Regulatory-Driven' },
-  { id: 'ps_009', name: 'Medicare Advantage Market Dominance', category: 'Regulatory-Driven' },
   { id: 'ps_010', name: 'Advanced Practice Provider Scope Expansion', category: 'Regulatory-Driven' },
   { id: 'ex_001', name: 'Hospital Price Transparency Enforcement', category: 'Regulatory-Driven' },
   
@@ -17,6 +16,7 @@ const scenarioUpdates = [
   { id: 'ps_002', name: 'Regional Hospital System Consolidation', category: 'Market-Driven' },
   { id: 'ps_004', name: 'PBM-Insurer Vertical Integration Wave', category: 'Market-Driven' },
   { id: 'ps_006', name: 'Direct Employer-Provider Contracting Growth', category: 'Market-Driven' },
+  { id: 'ps_009', name: 'Medicare Advantage Market Dominance', category: 'Market-Driven' },
   
   // Technology Disruption scenarios
   { id: 'ps_008', name: 'Big Tech Healthcare Platform Entry', category: 'Technology Disruption' },
