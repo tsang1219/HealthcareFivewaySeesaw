@@ -86,6 +86,15 @@ export const DEFAULT_MAIN_POWER = {
   suppliers: 5      // Moderate: varies by sector
 };
 
+// Main stakeholder descriptions (from AI prompts)
+export const STAKEHOLDER_DESCRIPTIONS: Record<string, string> = {
+  Patients: "Dispersed interests, voting power offset by complexity and information asymmetry",
+  Providers: "Concentrated professional power, strong lobbying via AMA/AHA, essential workforce, credibility as 'experts'",
+  Payers: "Financial gatekeeper role, market concentration, sophisticated lobbying apparatus, employer alignment",
+  Government: "Monopoly on regulation, largest single payer 40%+ of spending, taxing authority, enforcement power",
+  Suppliers: "Control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs"
+};
+
 // Default power scores for sub-stakeholders
 export const DEFAULT_SUB_POWER = {
   patients: {

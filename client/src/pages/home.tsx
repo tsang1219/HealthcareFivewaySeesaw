@@ -53,6 +53,7 @@ import {
   SUB_STAKEHOLDER_CONFIG,
   getDotSize,
   getPowerLabel,
+  STAKEHOLDER_DESCRIPTIONS,
 } from "../../../src/utils";
 import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
@@ -2094,13 +2095,36 @@ export default function HomePage() {
                         </div>
 
                         {viewMode === "main" && (
-                          <button
-                            onClick={() => handleDrillDown(stakeholderId)}
-                            className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
-                            data-testid={`button-drill-down-${stakeholderId}`}
-                          >
-                            Drill-down →
-                          </button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                onClick={() => handleDrillDown(stakeholderId)}
+                                className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
+                                data-testid={`button-drill-down-${stakeholderId}`}
+                              >
+                                Drill-down →
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" className="max-w-sm">
+                              <div className="space-y-2">
+                                <p className="text-xs font-medium">{item.stakeholder}</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  {STAKEHOLDER_DESCRIPTIONS[item.stakeholder]}
+                                </p>
+                                <div className="border-t pt-2">
+                                  <p className="text-xs font-medium mb-1">Sub-stakeholders:</p>
+                                  <ul className="text-xs text-muted-foreground space-y-0.5">
+                                    {SUB_STAKEHOLDER_CONFIG[stakeholderId]?.names.map((name: string, idx: number) => (
+                                      <li key={idx} className="flex items-start gap-1.5">
+                                        <span className="mt-0.5">•</span>
+                                        <span>{name}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </TooltipContent>
+                          </Tooltip>
                         )}
                       </div>
                     );
