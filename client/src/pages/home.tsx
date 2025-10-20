@@ -966,17 +966,17 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-3 md:px-8 md:py-2">
-        <div className="mb-2 md:mb-3">
-          <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-foreground">
+      <div className="max-w-7xl mx-auto p-2 md:px-6 md:py-1">
+        <div className="mb-1">
+          <h1 className="text-xl md:text-3xl font-bold mb-0.5 md:mb-1 text-foreground">
             Healthcare Five-Way Seesaw
           </h1>
-          <p className="text-sm md:text-base text-muted-foreground">
+          <p className="text-xs md:text-sm text-muted-foreground">
             Weighing the trade-offs on the seesaw
           </p>
         </div>
 
-        <div className="flex flex-col gap-1 md:gap-2">
+        <div className="flex flex-col gap-1">
           {/* Generate New Analysis - Updated Layout */}
           <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
             <div className="flex flex-col gap-2">
@@ -1215,10 +1215,10 @@ export default function HomePage() {
           )}
 
           {/* Chart section - Always visible */}
-          <div className="md:p-6">
+          <div className="md:p-2">
             {currentScenario ? (
               <>
-                <div className="mb-1 md:mb-2">
+                <div className="mb-1">
                   <div className="flex items-start justify-between gap-2 mb-1 md:mb-1.5">
                     <h2
                       className="text-lg md:text-xl font-semibold text-foreground md:text-card-foreground"
@@ -1258,7 +1258,7 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  className="relative max-w-6xl mx-auto min-h-[480px] md:min-h-[360px] pb-20"
+                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[320px] pb-12"
                 >
                   {/* SVG Chart - centered */}
                   <div
@@ -1875,8 +1875,8 @@ export default function HomePage() {
                 </div>
 
                 {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
-                <div className="h-40 md:h-24 relative">
-                  <div className="absolute bottom-0 right-0 flex gap-2">
+                <div className="h-24 md:h-16 relative">
+                  <div className="absolute bottom-0 right-0 flex gap-1.5 md:gap-2">
                     <button
                       onClick={resetPower}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
@@ -2038,24 +2038,24 @@ export default function HomePage() {
 
                 {currentScenario.insights &&
                   currentScenario.insights.length > 0 && (
-                    <div className="mt-4 md:mt-6 border-t md:border-card-border pt-3 md:pt-4">
-                      <h3 className="text-base md:text-lg font-semibold mb-2 md:mb-3 text-foreground md:text-card-foreground">
+                    <div className="mt-2 md:mt-3 border-t md:border-card-border pt-2 md:pt-3">
+                      <h3 className="text-sm md:text-base font-semibold mb-1 md:mb-2 text-foreground md:text-card-foreground">
                         Key Insights
                       </h3>
-                      <div className="space-y-2 md:space-y-3">
+                      <div className="space-y-1 md:space-y-2">
                         {currentScenario.insights.map(
                           (insight: any, i: number) => (
                             <div
                               key={i}
-                              className="p-2 md:p-4 bg-muted rounded-lg"
+                              className="p-1.5 md:p-2 bg-muted rounded-lg"
                               data-testid={`insight-${i}`}
                             >
-                              <div className="flex flex-col gap-1">
-                                <span className="text-[10px] md:text-xs font-semibold uppercase text-muted-foreground">
+                              <div className="flex flex-col gap-0.5">
+                                <span className="text-[9px] md:text-[10px] font-semibold uppercase text-muted-foreground">
                                   {insight.type.replace("_", " ")}
                                 </span>
                                 <div className="flex-1">
-                                  <p className="text-xs md:text-sm text-foreground">
+                                  <p className="text-[11px] md:text-xs text-foreground leading-tight">
                                     {stripPowerReferences(insight.description)}
                                   </p>
                                 </div>
@@ -2078,12 +2078,12 @@ export default function HomePage() {
           </div>
 
           {/* Footer - Contact Section */}
-          <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-border">
+          <div className="mt-3 md:mt-4 pt-2 md:pt-3 border-t border-border">
             <div className="text-center">
-              <h3 className="text-sm md:text-base font-semibold mb-2 md:mb-3 text-foreground">
+              <h3 className="text-xs md:text-sm font-semibold mb-1 md:mb-2 text-foreground">
                 Contact Me
               </h3>
-              <div className="flex justify-center items-center gap-4 md:gap-6">
+              <div className="flex justify-center items-center gap-3 md:gap-4">
                 <a
                   href="https://www.linkedin.com/in/tsang1219/"
                   target="_blank"
