@@ -1067,11 +1067,9 @@ export default function HomePage() {
                     </label>
                     <div className="flex gap-1.5 md:gap-2 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
                       {[
-                        "Federal government",
-                        "State government",
-                        "Private sector",
+                        "Policy-driven",
+                        "Market-driven",
                         "Technology disruption",
-                        "Market forces",
                       ].map((driver) => (
                         <button
                           key={driver}

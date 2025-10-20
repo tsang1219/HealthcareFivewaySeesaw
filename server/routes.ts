@@ -17,7 +17,7 @@ function buildMainStakeholderPrompt(formData: any): string {
     government: mainPowerConstraints.government.default,
     suppliers: mainPowerConstraints.suppliers.default
   };
-  
+
   return `You are an expert healthcare policy analyst using power-weighted stakeholder analysis to predict REALISTIC outcomes, not theoretical ideals.
 
 SCENARIO TO ANALYZE:
@@ -36,22 +36,22 @@ ANALYSIS REQUIREMENTS:
    +7 to +10: Transformational opportunity (fundamental positive change)
 
 2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
-   
+
    STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
    - Analyze the direct policy effects WITHOUT considering power dynamics
    - These represent the "intended" or "theoretical" outcomes
    - Score based purely on the policy's design and intended effects
    - Example: If a policy is designed to benefit patients, theoretically score it positive for patients
-   
+
    STAGE 2: ACTUAL IMPACTS (what WILL happen in reality)
    - Apply power dynamics to the theoretical impacts using this formula:
-   
+
    FOR POSITIVE THEORETICAL IMPACTS (score > 0):
    actual = round(theoretical × (power / 10))
-   
+
    FOR NEGATIVE THEORETICAL IMPACTS (score < 0):
    actual = round(theoretical × (1 - power / 10))
-   
+
    INTERPRETATION:
    - High power stakeholders (8-10) capture MORE of positive impacts and AVOID negative impacts
    - Low power stakeholders (1-3) capture LESS of positive impacts and BEAR MORE negative impacts
@@ -60,14 +60,14 @@ ANALYSIS REQUIREMENTS:
 
 3. POWER SCALE (1-10) - CRITICAL FOR REALISTIC ANALYSIS:
    Power determines ability to shape policy outcomes and protect interests.
-   
+
    Scale:
    1-2: Very Weak - Cannot organize, no lobbying capacity, politically diffuse
    3-4: Weak - Limited organization, minimal political influence
    5-6: Moderate - Some organization, selective influence
    7-8: Strong - Well-organized, significant lobbying power
    9-10: Dominant - Concentrated interests, massive political resources
-   
+
    DEFAULT POWER VALUES (use these unless scenario specifically changes power):
    - patients: ${defaultPower.patients} (dispersed interests, voting power offset by complexity and information asymmetry)
    - providers: ${defaultPower.providers} (concentrated professional power, strong lobbying via AMA/AHA, essential workforce, credibility as "experts")
@@ -81,13 +81,13 @@ ANALYSIS REQUIREMENTS:
    - Can CAPTURE benefits even from neutral/negative policies
    - Shape implementation to their advantage
    - Delay or prevent enforcement
-   
+
    LOW POWER stakeholders (1-3):
    - CANNOT protect theoretical benefits
    - Cannot prevent harms even when obvious
    - Benefits often eroded during implementation
    - Bear disproportionate costs
-   
+
    MODERATE POWER (4-7):
    - Mixed outcomes, depends on coalitions
    - Can protect some interests in favorable conditions
@@ -99,7 +99,7 @@ ANALYSIS REQUIREMENTS:
 
 6. STAKEHOLDER GROUPS (MAIN ONLY):
    Analyze these 5 main stakeholder groups: patients, providers, payers, government, suppliers
-   
+
    NOTE: Sub-stakeholder analysis will be requested separately. Do NOT include sub-stakeholders.
 
 7. CRITICAL ANALYSIS PRINCIPLES:
@@ -118,12 +118,12 @@ ANALYSIS REQUIREMENTS:
 
 9. ZERO-SUM POWER RELATIONSHIPS (CRITICAL FOR INTERACTIVE SEESAW):
    Define power transfer mechanics for when users adjust stakeholder power interactively.
-   
+
    For each stakeholder, specify:
    - gainsFrom: Array of stakeholders who LOSE power when this stakeholder GAINS power
    - losesTo: Array of stakeholders who GAIN power when this stakeholder LOSES power
    - transferRatio: Proportion of power change redistributed (0.5-1.0)
-   
+
    SCENARIO-SPECIFIC GUIDELINES:
    - Direct opposition: High transferRatio (0.8-1.0)
      Example: In drug pricing policy, payers.gainsFrom = ["suppliers"], suppliers.losesTo = ["payers"]
@@ -131,7 +131,7 @@ ANALYSIS REQUIREMENTS:
      Example: In consolidation, providers.gainsFrom = ["payers", "patients"]
    - Political tension: gainsFrom = stakeholders in competitive/opposing positions
    - Zero-sum symmetry: If A gains from B, then B should lose to A (generally)
-   
+
    REALISTIC POLITICAL DYNAMICS:
    - Providers vs Payers: Natural opposition (market negotiations)
    - Government vs Industry: Regulatory tension (providers/payers/suppliers)
@@ -204,12 +204,12 @@ function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): stri
 
   const subKeys = subConfig.keys;
   const subNames = subConfig.names;
-  
+
   // Create the JSON template with the specific sub-stakeholder keys and their default power values
   const impactTemplate: Record<string, any> = {};
   const justificationTemplate: Record<string, string> = {};
   const theoreticalTemplate: Record<string, number> = {};
-  
+
   subKeys.forEach((key) => {
     const defaultPowerValue = subPowerConstraints[key]?.default || 5;
     impactTemplate[key] = { score: 0, power: defaultPowerValue };
@@ -262,55 +262,55 @@ ANALYSIS REQUIREMENTS:
    +7 to +10: Transformational opportunity
 
 2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
-   
+
    STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
    - Analyze the direct policy effects WITHOUT considering power dynamics
    - These represent the "intended" or "theoretical" outcomes
    - Score based purely on the policy's design and intended effects
-   
+
    STAGE 2: ACTUAL IMPACTS (what WILL happen in reality)
    - Apply power dynamics to the theoretical impacts using this formula:
-   
+
    FOR POSITIVE THEORETICAL IMPACTS (score > 0):
    actual = round(theoretical × (power / 10))
-   
+
    FOR NEGATIVE THEORETICAL IMPACTS (score < 0):
    actual = round(theoretical × (1 - power / 10))
-   
+
    INTERPRETATION:
    - High power sub-stakeholders capture MORE of positive impacts and AVOID negative impacts
    - Low power sub-stakeholders capture LESS of positive impacts and BEAR MORE negative impacts
 
 3. SUB-STAKEHOLDER POWER DYNAMICS (use these default power scores unless scenario changes them):
-   
+
    PATIENTS (Coverage Model Focus):
    - employerCommercial (Power: 4): Employer-sponsored insurance, stable coverage, employer advocacy but limited individual voice
    - medicare (Power: 8): 65+ and disabled, strong voting bloc, AARP representation, third-rail politics
    - medicaid (Power: 2): Low-income, 80M+ enrollees, weakest political voice, lower voter turnout
    - individualACA (Power: 3): Exchange market, subsidy-dependent, small segment, politically divided
    - uninsured (Power: 1): No coverage, no organized representation, most vulnerable, excluded from policy debates
-   
+
    PROVIDERS (Economic/Organizational Model Focus):
    - hospitalSystems (Power: 9): Highest provider power, market consolidation, AHA lobbying, control 70%+ of physician employment
    - independentPhysicians (Power: 6): Strong professional credibility and AMA, but declining segment, consolidation eroding power
    - behavioralHealth (Power: 4): Fragmented market, workforce shortage, growing policy focus but historically underfunded
    - postAcuteLTC (Power: 5): Medicare/Medicaid dependent (70%+ revenue), vulnerable to rate cuts, essential for hospital discharge
    - ambulatoryCenters (Power: 6): Cost-efficient alternative to hospitals, growing market share, consumer/payer support
-   
+
    PAYERS (Risk-Bearing Model Focus):
    - commercialInsurers (Power: 9): Market oligopoly (top 5 = 50%+), massive AHIP lobbying, vertical integration power
    - employerSelfInsured (Power: 7): Major purchasers (100M+ covered), business coalition advocacy, ERISA exemptions
    - pbms (Power: 8): Oligopoly control (top 3 = 80%+), opaque pricing power, control pharmaceutical access
    - medicareAdvantage (Power: 8): Fast-growing (50%+ of Medicare), highly profitable, strong lobbying, bipartisan support
    - medicaidManagedCare (Power: 6): State contract dependent, political risk, 70%+ of Medicaid, lower margins but large scale
-   
+
    GOVERNMENT (Political Entity + Function Focus):
    - federalExecutive (Power: 9): Direct regulatory authority, CMS controls 40%+ spending, FDA approval, rulemaking power
    - federalLegislative (Power: 10): Ultimate lawmaking authority, appropriations control, but gridlock and lobbying influence limit action
    - stateGovernment (Power: 7): Control Medicaid (50% funding), insurance regulation, professional licensing, constrained by federal rules
    - regulatoryBodies (Power: 6): Quality standard-setting, accreditation = market access (Joint Commission), private entities with public function
    - publicHealth (Power: 5): Pandemic response authority, NIH research funding, but chronically underfunded (3% of health spending)
-   
+
    SUPPLIERS (Product/Service Type Focus):
    - pharmaBiotech (Power: 9): Patent monopolies, highest margins (20-30%+), PhRMA mega-lobbying ($300M+/year), political target
    - medicalDevices (Power: 7): Less political heat than pharma, essential for procedures, AdvaMed lobbying, competitive markets
@@ -383,6 +383,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate a new scenario using AI
   app.post('/api/scenarios/generate', async (req, res) => {
     try {
+      const { description, changeDrivers } = req.body;
+
+      if (!description || description.length < 50) {
+        return res.status(400).json({ error: 'Description must be at least 50 characters' });
+      }
+
+      if (description.length > 500) {
+        return res.status(400).json({ error: 'Description must be less than 500 characters' });
+      }
+
+      const scenario = await generateScenario(description, changeDrivers || []);
+
+      // Determine category based on change drivers
+      let category = 'User-Generated';
+      if (changeDrivers && changeDrivers.length > 0) {
+        // Use the first selected driver as the category
+        // Map the driver names to match our category names
+        const driverToCategoryMap: Record<string, string> = {
+          'Policy-driven': 'Regulatory-Driven',
+          'Market-driven': 'Market-Driven',
+          'Technology disruption': 'Technology Disruption'
+        };
+        category = driverToCategoryMap[changeDrivers[0]] || 'User-Generated';
+      }
+
+      // Track user-generated scenarios in the DB with category
+      const scenarioId = `gen_${Date.now()}`;
+
       // Validate API key exists
       const apiKey = process.env.ANTHROPIC_API_KEY;
       if (!apiKey) {
@@ -392,14 +420,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         return;
       }
-      
+
       console.log('API key present:', apiKey.substring(0, 10) + '...');
-      
-      const formData = req.body;
-      const prompt = buildMainStakeholderPrompt(formData);
-      
+
+      const prompt = buildMainStakeholderPrompt(scenario); // Use the generated scenario object
+
       console.log('Making request to Anthropic API...');
-      
+
       const response = await fetch(CLAUDE_API_URL, {
         method: "POST",
         headers: { 
@@ -413,13 +440,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           messages: [{ role: "user", content: prompt }]
         })
       });
-      
+
       console.log('API response status:', response.status);
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Anthropic API Error Response:', errorText);
-        
+
         // Handle authentication errors
         if (response.status === 401) {
           res.status(500).json({ 
@@ -427,7 +454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           return;
         }
-        
+
         // Handle credit/billing errors
         if (response.status === 400) {
           try {
@@ -442,27 +469,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Fall through to generic error
           }
         }
-        
+
         // Generic error for other cases
         res.status(503).json({ 
           error: `AI service error (${response.status}). Please try again later.` 
         });
         return;
       }
-      
+
       const data = await response.json();
       let responseText = data.content[0].text;
-      
+
       console.log('Response length:', responseText.length);
       console.log('Stop reason:', data.stop_reason);
-      
+
       // Strip markdown code blocks
       responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      
+
       // Log snippet for debugging
       console.log('Response preview:', responseText.substring(0, 200) + '...');
       console.log('Response ending:', '...' + responseText.substring(responseText.length - 200));
-      
+
       let parsedData;
       try {
         parsedData = JSON.parse(responseText);
@@ -473,7 +500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           Math.max(0, parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') - 100),
           parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') + 100
         ));
-        
+
         // Check if response was cut off
         if (data.stop_reason === 'max_tokens') {
           res.status(500).json({ 
@@ -481,13 +508,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           return;
         }
-        
+
         res.status(500).json({ 
           error: 'Failed to parse AI response. The AI returned malformed data. Please try again.' 
         });
         return;
       }
-      
+
       // Extract default power values from the impacts
       const defaultPower: any = {};
       if (parsedData.impacts?.immediate) {
@@ -495,10 +522,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           defaultPower[stakeholder] = parsedData.impacts.immediate[stakeholder].power;
         });
       }
-      
-      const scenarioId = `gen_${Date.now()}`;
+
       const powerScenarioId = `ps_${scenarioId}`;
-      
+
       // Save power relationships FIRST (before scenario) to satisfy foreign key constraint
       if (parsedData.powerRelationships) {
         storage.savePowerScenario({
@@ -510,13 +536,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relationships: parsedData.powerRelationships
         });
       }
-      
-      const scenario = {
+
+      const scenarioOutput = {
+        ...scenario, // Merge in the input scenario data
         id: scenarioId,
+        category, // Add the determined category
         name: parsedData.scenarioName,
         description: parsedData.scenarioDescription,
-        changeDrivers: formData.changeDrivers,
-        scope: 'national', // Default scope
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
         theoreticalImpacts: parsedData.theoreticalImpacts || null,
@@ -527,11 +553,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
         insights: parsedData.insights
       };
-      
+
       // Save scenario after power scenario
-      storage.saveScenario(scenario);
-      
-      res.json(scenario);
+      storage.saveScenario(scenarioOutput);
+
+      res.json(scenarioOutput);
     } catch (error) {
       console.error('Generation error:', error);
       res.status(500).json({ error: (error as Error).message });
@@ -542,7 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/scenarios/:id/substakeholders/:stakeholder', async (req, res) => {
     try {
       const { id, stakeholder } = req.params;
-      
+
       // Validate stakeholder
       if (!['patients', 'providers', 'payers', 'government', 'suppliers'].includes(stakeholder)) {
         res.status(400).json({ error: `Invalid stakeholder: ${stakeholder}` });
@@ -551,7 +577,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Load the scenario
       const scenario = storage.loadScenario(id);
-      
+
       // Check if sub-stakeholders already exist for this stakeholder
       const existingSubImpacts = scenario.subStakeholders[stakeholder]?.impacts?.immediate || {};
       if (Object.keys(existingSubImpacts).length > 0) {
@@ -571,9 +597,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Build sub-stakeholder prompt
       const prompt = buildSubStakeholderPrompt(scenario, stakeholder);
-      
+
       console.log(`Generating sub-stakeholders for ${stakeholder} in scenario ${id}...`);
-      
+
       const response = await fetch(CLAUDE_API_URL, {
         method: "POST",
         headers: { 
@@ -587,18 +613,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           messages: [{ role: "user", content: prompt }]
         })
       });
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Anthropic API Error:', errorText);
-        
+
         if (response.status === 401) {
           res.status(500).json({ 
             error: 'Invalid API key. Please check your ANTHROPIC_API_KEY in environment secrets.' 
           });
           return;
         }
-        
+
         if (response.status === 400) {
           try {
             const errorData = JSON.parse(errorText);
@@ -612,45 +638,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Fall through
           }
         }
-        
+
         res.status(503).json({ 
           error: `AI service error (${response.status}). Please try again later.` 
         });
         return;
       }
-      
+
       const data = await response.json();
       let responseText = data.content[0].text;
-      
+
       console.log('Sub-stakeholder response length:', responseText.length);
       console.log('Stop reason:', data.stop_reason);
-      
+
       // Strip markdown code blocks
       responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      
+
       let parsedData;
       try {
         parsedData = JSON.parse(responseText);
       } catch (parseError: any) {
         console.error('JSON Parse Error:', parseError.message);
-        
+
         if (data.stop_reason === 'max_tokens') {
           res.status(500).json({ 
             error: 'Response too long - sub-stakeholder analysis was cut off. Please try again.' 
           });
           return;
         }
-        
+
         res.status(500).json({ 
           error: 'Failed to parse AI response. Please try again.' 
         });
         return;
       }
-      
+
       // Update scenario with sub-stakeholder data
       scenario.subStakeholders[stakeholder] = parsedData;
       storage.saveScenario(scenario);
-      
+
       console.log(`Successfully generated ${stakeholder} sub-stakeholders`);
       res.json(parsedData);
     } catch (error) {
@@ -663,7 +689,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { currentPowerLevels } = req.body;
-      
+
       const apiKey = process.env.ANTHROPIC_API_KEY;
       if (!apiKey) {
         console.error('ANTHROPIC_API_KEY is not set');
@@ -718,7 +744,7 @@ Return ONLY a JSON object with this structure:
 }`;
 
       console.log(`Recalculating justifications for scenario ${id}...`);
-      
+
       const response = await fetch(CLAUDE_API_URL, {
         method: "POST",
         headers: { 
@@ -732,20 +758,20 @@ Return ONLY a JSON object with this structure:
           messages: [{ role: "user", content: prompt }]
         })
       });
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Anthropic API Error:', errorText);
         res.status(503).json({ error: 'AI service error. Please try again later.' });
         return;
       }
-      
+
       const data = await response.json();
       let responseText = data.content[0].text;
-      
+
       // Strip markdown code blocks
       responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      
+
       let parsedJustifications;
       try {
         parsedJustifications = JSON.parse(responseText);
@@ -754,11 +780,11 @@ Return ONLY a JSON object with this structure:
         res.status(500).json({ error: 'Failed to parse AI response. Please try again.' });
         return;
       }
-      
+
       // Update scenario with new justifications
       scenario.justifications = parsedJustifications;
       storage.saveScenario(scenario);
-      
+
       console.log(`Successfully recalculated justifications for scenario ${id}`);
       res.json(parsedJustifications);
     } catch (error) {
