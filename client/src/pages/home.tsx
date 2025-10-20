@@ -1399,7 +1399,7 @@ export default function HomePage() {
                         <div className="space-y-0.5">
                           {currentScenario.insights.map(
                             (insight: any, i: number) => {
-                              // Map insight types to emoji icons
+                              // Map insight types to emoji icons and labels
                               const getInsightEmoji = (type: string) => {
                                 const emojiMap: Record<string, string> = {
                                   'power_dynamic': '⚡',
@@ -1409,9 +1409,31 @@ export default function HomePage() {
                                   'quality': 'ℹ️',
                                   'winner_loser': '🎯',
                                   'tradeoff': '⚖️',
-                                  'surprise': '💡'
+                                  'surprise': '💡',
+                                  'surprising_winner': '🎯',
+                                  'time_dependent': '⏱️',
+                                  'time_shift': '⏱️',
+                                  'counter_intuitive': '🤔'
                                 };
                                 return emojiMap[type] || '💡';
+                              };
+
+                              const getInsightLabel = (type: string) => {
+                                const labelMap: Record<string, string> = {
+                                  'power_dynamic': 'Power Dynamic',
+                                  'pattern': 'Pattern',
+                                  'second_order': 'Second-Order Effect',
+                                  'variance': 'Variance',
+                                  'quality': 'Quality',
+                                  'winner_loser': 'Winner/Loser',
+                                  'tradeoff': 'Trade-off',
+                                  'surprise': 'Surprise',
+                                  'surprising_winner': 'Surprising Winner',
+                                  'time_dependent': 'Time-Dependent',
+                                  'time_shift': 'Time Shift',
+                                  'counter_intuitive': 'Counter-Intuitive'
+                                };
+                                return labelMap[type] || type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
                               };
 
                               return (
@@ -1425,6 +1447,11 @@ export default function HomePage() {
                                       {getInsightEmoji(insight.type)}
                                     </span>
                                     <div className="flex-1">
+                                      <div className="flex items-center gap-1 mb-0.5">
+                                        <span className="text-[9px] md:text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+                                          {getInsightLabel(insight.type)}
+                                        </span>
+                                      </div>
                                       <p className="text-[11px] md:text-xs text-foreground leading-tight">
                                         {stripPowerReferences(insight.description)}
                                       </p>
