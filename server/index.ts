@@ -37,14 +37,6 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Seed database with examples
-  const { seedExamples } = await import("../src/seed");
-  seedExamples();
-  
-  // Run migration after seeding to add theoretical impacts to pre-seeded scenarios
-  const { migrateTheoreticalImpacts } = await import("./storage");
-  migrateTheoreticalImpacts();
-  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -76,4 +68,26 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
   });
+
+  // Initialize database in background after server starts
+  // This ensures deployment health checks pass even if seeding is slow or fails
+  (async () => {
+    try {
+      log("Starting database initialization...");
+      
+      // Seed database with examples
+      const { seedExamples } = await import("../src/seed");
+      await seedExamples();
+      
+      // Run migration after seeding to add theoretical impacts to pre-seeded scenarios
+      const { migrateTheoreticalImpacts } = await import("./storage");
+      await migrateTheoreticalImpacts();
+      
+      log("Database initialization completed successfully");
+    } catch (error) {
+      // Log error but don't crash the server
+      console.error("Database initialization failed:", error);
+      log("Warning: Database initialization failed, but server is running");
+    }
+  })();
 })();
