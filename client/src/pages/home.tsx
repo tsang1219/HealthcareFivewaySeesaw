@@ -1258,7 +1258,6 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  key={visualizationKey}
                   className="relative max-w-6xl mx-auto min-h-[480px] md:min-h-[360px] pb-20"
                 >
                   {/* SVG Chart - centered */}
@@ -1407,7 +1406,9 @@ export default function HomePage() {
                               strokeWidth={5}
                               strokeLinecap="round"
                               opacity={0.95}
-                              className="spoke-transition"
+                              style={{
+                                transition: "x2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, y2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms, stroke 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms"
+                              }}
                             />
 
                             {/* Circle at endpoint */}
@@ -1418,7 +1419,9 @@ export default function HomePage() {
                               fill={color}
                               opacity={0.9}
                               filter="url(#iconShadow)"
-                              className="dot-transition"
+                              style={{
+                                transition: "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms"
+                              }}
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
