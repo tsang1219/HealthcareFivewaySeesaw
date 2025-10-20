@@ -1517,8 +1517,8 @@ export default function HomePage() {
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[468px] h-[585px] md:w-[720px] md:h-[480px]"
-                      viewBox="0 0 900 600"
+                      className="overflow-visible w-[468px] h-[685px] md:w-[720px] md:h-[480px]"
+                      viewBox="0 0 900 700"
                       data-testid="starburst-svg"
                     >
                       {/* Define drop shadow filter for icons */}
