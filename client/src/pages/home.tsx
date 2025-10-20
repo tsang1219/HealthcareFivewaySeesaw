@@ -148,6 +148,7 @@ export default function HomePage() {
     change: string;
     visible: boolean;
   } | null>(null);
+  const [isPowerModified, setIsPowerModified] = useState(false);
 
   // Detect mobile viewport - check on every render for reliability
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -398,6 +399,7 @@ export default function HomePage() {
 
       setCurrentPower(initialPower);
       setAdjustedImpacts(null); // Reset adjusted impacts
+      setIsPowerModified(false); // Reset power modification flag
     }
   }, [currentScenario]);
 
@@ -657,6 +659,7 @@ export default function HomePage() {
         }));
         recalculateImpacts(stakeholder, newValue);
       }
+      setIsPowerModified(true); // Mark power as modified
     } else {
       // For sub-stakeholders, use continuous adjustment (old behavior)
       const constraints =
@@ -680,6 +683,7 @@ export default function HomePage() {
       }));
 
       recalculateImpacts(stakeholder, newValue);
+      setIsPowerModified(true); // Mark power as modified
     }
   };
 
@@ -897,6 +901,9 @@ export default function HomePage() {
     recalculateJustificationsMutation.mutate(
       { scenarioId: currentScenarioId, currentPowerLevels },
       {
+        onSuccess: () => {
+          setIsPowerModified(false); // Reset flag after successful recalculation
+        },
         onSettled: () => {
           clearInterval(progressInterval);
           setIsGenerating(false);
@@ -939,6 +946,7 @@ export default function HomePage() {
 
     setCurrentPower(initialPower);
     setAdjustedImpacts(null); // Clear adjustments
+    setIsPowerModified(false); // Reset power modification flag
   };
 
   const chartData = useMemo(() => {
@@ -1889,6 +1897,7 @@ export default function HomePage() {
                       onClick={handleRecalculateJustifications}
                       disabled={
                         !currentScenario ||
+                        !isPowerModified ||
                         recalculateJustificationsMutation.isPending
                       }
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white rounded-md border border-purple-700 shadow-sm text-xs md:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
