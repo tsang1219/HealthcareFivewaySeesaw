@@ -150,6 +150,7 @@ export default function HomePage() {
     visible: boolean;
   } | null>(null);
   const [isPowerModified, setIsPowerModified] = useState(false);
+  const [showKeyInsights, setShowKeyInsights] = useState(true);
 
   // Detect mobile viewport - check on every render for reliability
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -1384,86 +1385,95 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-md border border-blue-200 dark:border-blue-900/50">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="text-xs md:text-sm font-semibold text-blue-700 dark:text-blue-400">
+                        Description
+                      </h3>
+                      {currentScenario.insights && currentScenario.insights.length > 0 && (
+                        <button
+                          onClick={() => setShowKeyInsights(!showKeyInsights)}
+                          className="text-[10px] md:text-xs px-2 py-0.5 bg-blue-200 dark:bg-blue-900/50 hover:bg-blue-300 dark:hover:bg-blue-800/50 rounded text-blue-800 dark:text-blue-300 font-medium transition-colors"
+                          data-testid="button-condense"
+                        >
+                          {showKeyInsights ? 'Condense' : 'Expand'}
+                        </button>
+                      )}
+                    </div>
                     <p
                       className="text-sm text-foreground leading-snug"
                       data-testid="scenario-description"
                     >
                       {currentScenario.description}
                     </p>
-                  </div>
 
-                  {/* Key Insights - moved up from bottom */}
-                  {currentScenario.insights &&
-                    currentScenario.insights.length > 0 && (
-                      <div className="mt-1">
-                        <div className="space-y-0.5">
-                          {currentScenario.insights.map(
-                            (insight: any, i: number) => {
-                              // Map insight types to emoji icons and labels
-                              const getInsightEmoji = (type: string) => {
-                                const emojiMap: Record<string, string> = {
-                                  'power_dynamic': '⚡',
-                                  'pattern': '📊',
-                                  'second_order': '🔄',
-                                  'variance': '⚠️',
-                                  'quality': 'ℹ️',
-                                  'winner_loser': '🎯',
-                                  'tradeoff': '⚖️',
-                                  'surprise': '💡',
-                                  'surprising_winner': '🎯',
-                                  'time_dependent': '⏱️',
-                                  'time_shift': '⏱️',
-                                  'counter_intuitive': '🤔'
-                                };
-                                return emojiMap[type] || '💡';
+                    {/* Key Insights - consolidated within same card */}
+                    {showKeyInsights && currentScenario.insights && currentScenario.insights.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-blue-200 dark:border-blue-900/50">
+                        <div className="space-y-1">
+                          {currentScenario.insights.map((insight: any, i: number) => {
+                            // Map insight types to emoji icons and labels
+                            const getInsightEmoji = (type: string) => {
+                              const emojiMap: Record<string, string> = {
+                                'power_dynamic': '⚡',
+                                'pattern': '📊',
+                                'second_order': '🔄',
+                                'variance': '⚠️',
+                                'quality': 'ℹ️',
+                                'winner_loser': '🎯',
+                                'tradeoff': '⚖️',
+                                'surprise': '💡',
+                                'surprising_winner': '🎯',
+                                'time_dependent': '⏱️',
+                                'time_shift': '⏱️',
+                                'counter_intuitive': '🤔'
                               };
+                              return emojiMap[type] || '💡';
+                            };
 
-                              const getInsightLabel = (type: string) => {
-                                const labelMap: Record<string, string> = {
-                                  'power_dynamic': 'Power Dynamic',
-                                  'pattern': 'Pattern',
-                                  'second_order': 'Second-Order Effect',
-                                  'variance': 'Variance',
-                                  'quality': 'Quality',
-                                  'winner_loser': 'Winner/Loser',
-                                  'tradeoff': 'Trade-off',
-                                  'surprise': 'Surprise',
-                                  'surprising_winner': 'Surprising Winner',
-                                  'time_dependent': 'Time-Dependent',
-                                  'time_shift': 'Time Shift',
-                                  'counter_intuitive': 'Counter-Intuitive'
-                                };
-                                return labelMap[type] || type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                            const getInsightLabel = (type: string) => {
+                              const labelMap: Record<string, string> = {
+                                'power_dynamic': 'Power Dynamic',
+                                'pattern': 'Pattern',
+                                'second_order': 'Second-Order Effect',
+                                'variance': 'Variance',
+                                'quality': 'Quality',
+                                'winner_loser': 'Winner/Loser',
+                                'tradeoff': 'Trade-off',
+                                'surprise': 'Surprise',
+                                'surprising_winner': 'Surprising Winner',
+                                'time_dependent': 'Time-Dependent',
+                                'time_shift': 'Time Shift',
+                                'counter_intuitive': 'Counter-Intuitive'
                               };
+                              return labelMap[type] || type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                            };
 
-                              return (
-                                <div
-                                  key={i}
-                                  className="p-1 md:p-1.5 bg-blue-50 dark:bg-blue-950/30 rounded-md border border-blue-200 dark:border-blue-900/50"
-                                  data-testid={`insight-${i}`}
-                                >
-                                  <div className="flex items-start gap-1.5">
-                                    <span className="text-base md:text-lg flex-shrink-0">
-                                      {getInsightEmoji(insight.type)}
+                            return (
+                              <div
+                                key={i}
+                                className="flex items-start gap-1.5"
+                                data-testid={`insight-${i}`}
+                              >
+                                <span className="text-base md:text-lg flex-shrink-0">
+                                  {getInsightEmoji(insight.type)}
+                                </span>
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-1 mb-0.5">
+                                    <span className="text-[9px] md:text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+                                      {getInsightLabel(insight.type)}
                                     </span>
-                                    <div className="flex-1">
-                                      <div className="flex items-center gap-1 mb-0.5">
-                                        <span className="text-[9px] md:text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
-                                          {getInsightLabel(insight.type)}
-                                        </span>
-                                      </div>
-                                      <p className="text-[11px] md:text-xs text-foreground leading-tight">
-                                        {stripPowerReferences(insight.description)}
-                                      </p>
-                                    </div>
                                   </div>
+                                  <p className="text-[11px] md:text-xs text-foreground leading-tight">
+                                    {stripPowerReferences(insight.description)}
+                                  </p>
                                 </div>
-                              );
-                            },
-                          )}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
+                  </div>
                 </div>
 
                 {viewMode !== "main" && (
