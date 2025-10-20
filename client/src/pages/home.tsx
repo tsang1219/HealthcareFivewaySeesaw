@@ -1140,7 +1140,7 @@ export default function HomePage() {
           {scenarios.length > 0 && (
             <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
               <div className="flex gap-2 md:gap-6">
-                <div className="w-[60%] md:flex-1">
+                <div className="flex-1">
                   <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -1186,7 +1186,7 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div className="w-[40%] md:flex-none min-w-0">
+                  <div className="flex-shrink-0">
                     <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
                       Time Horizon
                     </label>
