@@ -1497,7 +1497,7 @@ export default function HomePage() {
                 >
                   {/* SVG Chart - centered */}
                   <div
-                    className="flex justify-center overflow-visible -mt-[130px] md:mt-0"
+                    className="flex justify-center overflow-visible -mt-[100px] md:mt-0"
                     data-testid="starburst-chart"
                   >
                     <svg
@@ -1733,7 +1733,7 @@ export default function HomePage() {
                       // Use top positioning for all cards so they expand downward naturally
                       const topRowTop = isMobile ? "4px" : "8px"; // Top row cards
                       const bottomRowTop = isMobile ? "260px" : "312px"; // Bottom row cards - positioned lower (80% of 390)
-                      const centerTop = isMobile ? "450px" : "416px"; // Patients card - below bottom row (80% of 520)
+                      const centerTop = isMobile ? "415px" : "416px"; // Patients card - moved up 35px in mobile
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "8px";
