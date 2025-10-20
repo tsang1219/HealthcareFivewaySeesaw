@@ -12,7 +12,6 @@ const scenarioUpdates = [
   { id: 'ps_009', name: 'Medicare Advantage Market Dominance', category: 'Regulatory-Driven' },
   { id: 'ps_010', name: 'Advanced Practice Provider Scope Expansion', category: 'Regulatory-Driven' },
   { id: 'ex_001', name: 'Hospital Price Transparency Enforcement', category: 'Regulatory-Driven' },
-  { id: 'ex_002', name: 'AI-Powered Prior Authorization Deployment', category: 'Regulatory-Driven' },
   
   // Market-Driven scenarios
   { id: 'ps_002', name: 'Regional Hospital System Consolidation', category: 'Market-Driven' },
@@ -21,6 +20,7 @@ const scenarioUpdates = [
   
   // Technology Disruption scenarios
   { id: 'ps_008', name: 'Big Tech Healthcare Platform Entry', category: 'Technology Disruption' },
+  { id: 'ex_002', name: 'AI-Powered Prior Authorization Deployment', category: 'Technology Disruption' },
 ];
 
 function updateScenarios() {
