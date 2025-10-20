@@ -2040,17 +2040,23 @@ export default function HomePage() {
                   })}
                 </div>
 
-                {/* Legend and Reset Buttons - Positioned bottom-right below cards */}
-                <div className="h-24 md:h-16 relative">
-                  <div className="absolute bottom-0 right-0 flex gap-1.5 md:gap-2">
+                {/* Action Buttons - Positioned in corners */}
+                <div className="h-12 md:h-14 relative">
+                  {/* Reset button - bottom-left */}
+                  <div className="absolute bottom-0 left-0">
                     <button
                       onClick={resetPower}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
                       data-testid="button-reset-power"
                     >
                       <RotateCcw className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      Reset to Defaults
+                      <span className="hidden md:inline">Reset to Defaults</span>
+                      <span className="md:hidden">Reset</span>
                     </button>
+                  </div>
+                  
+                  {/* Recalculate button - bottom-right */}
+                  <div className="absolute bottom-0 right-0">
                     <button
                       onClick={handleRecalculateJustifications}
                       disabled={
@@ -2062,144 +2068,9 @@ export default function HomePage() {
                       data-testid="button-recalculate-justifications"
                     >
                       <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      Recalculate Justifications
+                      <span className="hidden md:inline">Recalculate Justifications</span>
+                      <span className="md:hidden">Recalculate</span>
                     </button>
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <button
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/80 hover-elevate active-elevate-2 rounded-md border border-border shadow-sm text-xs md:text-sm font-medium text-foreground"
-                          data-testid="button-legend"
-                        >
-                          <Info className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                          Legend
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-md md:max-w-lg">
-                        <DialogHeader>
-                          <DialogTitle>Visualization Legend</DialogTitle>
-                          <DialogDescription>
-                            Understanding the Healthcare Five-Way Seesaw
-                            visualization
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          {/* Dot Size */}
-                          <div className="flex items-start gap-3">
-                            <div className="text-muted-foreground flex-shrink-0">
-                              <svg
-                                width="40"
-                                height="40"
-                                className="opacity-60"
-                              >
-                                <circle
-                                  cx="20"
-                                  cy="20"
-                                  r="6"
-                                  fill="currentColor"
-                                />
-                                <circle
-                                  cx="20"
-                                  cy="20"
-                                  r="15"
-                                  fill="currentColor"
-                                  opacity="0.4"
-                                />
-                              </svg>
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-sm mb-1">
-                                Dot Size = Stakeholder Power
-                              </h4>
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                Larger dots represent stakeholders with high
-                                political power who can resist policy changes or
-                                capture benefits through lobbying (e.g.,
-                                Hospital systems with power 9-10). Smaller dots
-                                represent stakeholders with weak advocacy who
-                                cannot protect their interests (e.g., Individual
-                                patients with power 1-2).
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Color Gradient */}
-                          <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0">
-                              <div
-                                className="w-10 h-10 rounded"
-                                style={{
-                                  background:
-                                    "linear-gradient(to right, #DC2626, #6B7280, #047857)",
-                                }}
-                              />
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-sm mb-1">
-                                Color = Impact Direction
-                              </h4>
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                <span
-                                  className="font-medium"
-                                  style={{ color: "#DC2626" }}
-                                >
-                                  Red
-                                </span>{" "}
-                                indicates negative impact (harm),{" "}
-                                <span
-                                  className="font-medium"
-                                  style={{ color: "#6B7280" }}
-                                >
-                                  gray
-                                </span>{" "}
-                                indicates neutral/minimal impact, and{" "}
-                                <span
-                                  className="font-medium"
-                                  style={{ color: "#047857" }}
-                                >
-                                  green
-                                </span>{" "}
-                                indicates positive impact (benefit).
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Seesaw Length */}
-                          <div className="flex items-start gap-3">
-                            <div className="flex-shrink-0">
-                              <svg width="40" height="40" viewBox="0 0 40 40">
-                                <line
-                                  x1="20"
-                                  y1="20"
-                                  x2="35"
-                                  y2="20"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  className="text-muted-foreground"
-                                />
-                                <circle
-                                  cx="37"
-                                  cy="20"
-                                  r="3"
-                                  fill="currentColor"
-                                  className="text-muted-foreground"
-                                />
-                              </svg>
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-sm mb-1">
-                                Spoke Length = Impact Magnitude
-                              </h4>
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                Longer spokes represent larger impacts (positive
-                                or negative). The length shows how much a policy
-                                change affects each stakeholder group,
-                                regardless of direction.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
                   </div>
                 </div>
 
