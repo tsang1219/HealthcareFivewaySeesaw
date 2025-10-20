@@ -1512,7 +1512,7 @@ export default function HomePage() {
 
                     return (
                       <div
-                        key={`${item.stakeholder}-${item.score}-${item.power}`}
+                        key={item.stakeholder}
                         className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 ${positioning.textAlign} ${
                           affectedStakeholders.has(stakeholderId) 
                             ? 'animate-pulse ring-2 ring-purple-400 dark:ring-purple-600' 
