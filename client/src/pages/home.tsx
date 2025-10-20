@@ -1151,8 +1151,8 @@ export default function HomePage() {
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
             <div className="bg-card border border-card-border rounded-lg p-2 md:p-2">
-              <div className="flex gap-2 md:gap-4">
-                <div className="flex-1">
+              <div className="flex flex-col md:flex-row gap-2 md:gap-4">
+                <div className="flex-1 md:flex-1">
                   <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -1202,7 +1202,7 @@ export default function HomePage() {
                     <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                       Time Horizon
                     </label>
-                    <div className="flex gap-0.5 md:gap-1 flex-wrap">
+                    <div className="flex gap-0.5 md:gap-1">
                       {[
                         { value: "immediate", label: "Now" },
                         { value: "fiveYear", label: "5Y" },
