@@ -1227,8 +1227,8 @@ export default function HomePage() {
           <div className="md:p-2">
             {currentScenario ? (
               <>
-                <div className="mb-1">
-                  <div className="flex items-start justify-between gap-2 mb-1 md:mb-1.5">
+                <div className="mb-0.5">
+                  <div className="flex items-start justify-between gap-2 mb-0.5 md:mb-1">
                     <h2
                       className="text-lg md:text-xl font-semibold text-foreground md:text-card-foreground"
                       data-testid="scenario-name"
@@ -1392,22 +1392,35 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  {/* Compact Key Insights Summary */}
+                  {/* Key Insights - moved up from bottom */}
                   {currentScenario.insights &&
                     currentScenario.insights.length > 0 && (
-                      <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-950/20 rounded-md border border-amber-200 dark:border-amber-900/40">
-                        <h3 className="text-xs md:text-sm font-semibold mb-1 text-amber-900 dark:text-amber-200 flex items-center gap-1">
-                          <Lightbulb className="w-3.5 h-3.5" />
+                      <div className="mt-1">
+                        <h3 className="text-xs md:text-sm font-semibold mb-0.5 text-foreground">
                           Key Insights
                         </h3>
-                        <ul className="space-y-0.5 text-xs md:text-sm text-foreground">
-                          {currentScenario.insights.slice(0, 3).map((insight, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0">•</span>
-                              <span className="leading-snug">{insight.text}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <div className="space-y-0.5">
+                          {currentScenario.insights.map(
+                            (insight: any, i: number) => (
+                              <div
+                                key={i}
+                                className="p-1 md:p-1.5 bg-muted rounded-md"
+                                data-testid={`insight-${i}`}
+                              >
+                                <div className="flex flex-col gap-0.5">
+                                  <span className="text-[9px] md:text-[10px] font-semibold uppercase text-muted-foreground">
+                                    {insight.type.replace("_", " ")}
+                                  </span>
+                                  <div className="flex-1">
+                                    <p className="text-[11px] md:text-xs text-foreground leading-tight">
+                                      {stripPowerReferences(insight.description)}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            ),
+                          )}
+                        </div>
                       </div>
                     )}
                 </div>
@@ -1424,7 +1437,7 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-8"
+                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4"
                 >
                   {/* SVG Chart - centered */}
                   <div
@@ -1835,7 +1848,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={item.stakeholder}
-                        className={`absolute rounded-lg p-1.5 md:p-2 bg-transparent z-10 card-transition ${positioning.textAlign} ${
+                        className={`absolute rounded-lg p-1 md:p-1.5 bg-transparent z-10 card-transition ${positioning.textAlign} ${
                           affectedStakeholders.has(stakeholderId)
                             ? "animate-pulse ring-2 ring-purple-400 dark:ring-purple-600"
                             : "ring-0"
@@ -1847,7 +1860,7 @@ export default function HomePage() {
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
                         <div
-                          className={`flex items-center mb-0.5 md:mb-1 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
+                          className={`flex items-center mb-0.5 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
                         >
                           {positioning.textAlign !== "text-right" && (
                             <Tooltip>
@@ -2041,7 +2054,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Action Buttons - Positioned in corners */}
-                <div className="h-12 md:h-14 relative">
+                <div className="h-10 md:h-12 relative">
                   {/* Reset button - bottom-left */}
                   <div className="absolute bottom-0 left-0">
                     <button
@@ -2073,37 +2086,6 @@ export default function HomePage() {
                     </button>
                   </div>
                 </div>
-
-                {currentScenario.insights &&
-                  currentScenario.insights.length > 0 && (
-                    <div className="mt-2 md:mt-3 border-t md:border-card-border pt-2 md:pt-3">
-                      <h3 className="text-sm md:text-base font-semibold mb-1 md:mb-2 text-foreground md:text-card-foreground">
-                        Key Insights
-                      </h3>
-                      <div className="space-y-1 md:space-y-2">
-                        {currentScenario.insights.map(
-                          (insight: any, i: number) => (
-                            <div
-                              key={i}
-                              className="p-1.5 md:p-2 bg-muted rounded-lg"
-                              data-testid={`insight-${i}`}
-                            >
-                              <div className="flex flex-col gap-0.5">
-                                <span className="text-[9px] md:text-[10px] font-semibold uppercase text-muted-foreground">
-                                  {insight.type.replace("_", " ")}
-                                </span>
-                                <div className="flex-1">
-                                  <p className="text-[11px] md:text-xs text-foreground leading-tight">
-                                    {stripPowerReferences(insight.description)}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  )}
               </>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
@@ -2116,7 +2098,7 @@ export default function HomePage() {
           </div>
 
           {/* Footer - Contact Section */}
-          <div className="mt-3 md:mt-4 pt-2 md:pt-3 border-t border-border">
+          <div className="mt-2 md:mt-3 pt-1.5 md:pt-2 border-t border-border">
             <div className="text-center">
               <h3 className="text-xs md:text-sm font-semibold mb-1 md:mb-2 text-foreground">
                 Contact Me
