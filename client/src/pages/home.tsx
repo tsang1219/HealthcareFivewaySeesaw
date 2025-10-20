@@ -42,6 +42,7 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Lightbulb,
 } from "lucide-react";
 import {
   formatChartData,
@@ -1252,6 +1253,25 @@ export default function HomePage() {
                       {currentScenario.description}
                     </p>
                   </div>
+
+                  {/* Compact Key Insights Summary */}
+                  {currentScenario.insights &&
+                    currentScenario.insights.length > 0 && (
+                      <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-950/20 rounded-md border border-amber-200 dark:border-amber-900/40">
+                        <h3 className="text-xs md:text-sm font-semibold mb-1 text-amber-900 dark:text-amber-200 flex items-center gap-1">
+                          <Lightbulb className="w-3.5 h-3.5" />
+                          Key Insights
+                        </h3>
+                        <ul className="space-y-0.5 text-xs md:text-sm text-foreground">
+                          {currentScenario.insights.slice(0, 3).map((insight, idx) => (
+                            <li key={idx} className="flex items-start gap-1.5">
+                              <span className="text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0">•</span>
+                              <span className="leading-snug">{insight.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                 </div>
 
                 {viewMode !== "main" && (
