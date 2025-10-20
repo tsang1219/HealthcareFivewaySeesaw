@@ -1420,11 +1420,7 @@ export default function HomePage() {
                               fill={color}
                               opacity={0.9}
                               filter="url(#iconShadow)"
-                              style={{
-                                transition:
-                                  "cx 800ms cubic-bezier(0.4, 0, 0.2, 1), cy 800ms cubic-bezier(0.4, 0, 0.2, 1), r 800ms cubic-bezier(0.4, 0, 0.2, 1), fill 800ms cubic-bezier(0.4, 0, 0.2, 1)",
-                                transitionDelay: "150ms",
-                              }}
+                              className="dot-transition"
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
