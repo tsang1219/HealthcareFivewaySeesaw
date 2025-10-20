@@ -1186,11 +1186,11 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div className="flex-shrink-0">
-                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
+                  <div className="flex-shrink-0 min-w-0">
+                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground text-right">
                       Time Horizon
                     </label>
-                    <div className="flex gap-1 flex-wrap">
+                    <div className="flex gap-1 justify-end">
                       {[
                         { value: "immediate", label: "Now" },
                         { value: "fiveYear", label: "5Y" },
