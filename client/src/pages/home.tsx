@@ -966,9 +966,9 @@ export default function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto p-2 md:px-6 md:py-1">
-        <div className="mb-1">
-          <h1 className="text-xl md:text-3xl font-bold mb-0.5 md:mb-1 text-foreground">
+      <div className="max-w-7xl mx-auto p-2 md:px-4 md:py-2">
+        <div className="mb-1 md:mb-2">
+          <h1 className="text-xl md:text-2xl font-bold mb-0.5 text-foreground">
             Healthcare Five-Way Seesaw
           </h1>
           <p className="text-xs md:text-sm text-muted-foreground">
@@ -976,9 +976,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 md:gap-2">
           {/* Generate New Analysis - Updated Layout */}
-          <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
+          <div className="bg-card border border-card-border rounded-lg p-3 md:p-3">
             <div className="flex flex-col gap-2">
               {/* Always visible: Description */}
               <div>
@@ -1136,7 +1136,7 @@ export default function HomePage() {
 
           {/* Saved Scenarios and Time Horizon */}
           {scenarios.length > 0 && (
-            <div className="bg-card border border-card-border rounded-lg p-3 md:p-4">
+            <div className="bg-card border border-card-border rounded-lg p-3 md:p-3">
               <div className="flex gap-2 md:gap-6">
                 <div className="flex-1">
                   <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-card-foreground">
@@ -1258,7 +1258,7 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[320px] pb-12"
+                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-8"
                 >
                   {/* SVG Chart - centered */}
                   <div
@@ -1266,7 +1266,7 @@ export default function HomePage() {
                     data-testid="starburst-chart"
                   >
                     <svg
-                      className="overflow-visible w-[468px] h-[585px] md:w-[900px] md:h-[600px]"
+                      className="overflow-visible w-[468px] h-[585px] md:w-[720px] md:h-[480px]"
                       viewBox="0 0 900 600"
                       data-testid="starburst-svg"
                     >
@@ -1496,12 +1496,12 @@ export default function HomePage() {
                     ) => {
                       // Responsive values - mobile vs desktop
                       // Use top positioning for all cards so they expand downward naturally
-                      const topRowTop = isMobile ? "4px" : "10px"; // Top row cards
-                      const bottomRowTop = isMobile ? "260px" : "390px"; // Bottom row cards - positioned lower
-                      const centerTop = isMobile ? "450px" : "520px"; // Patients card - below bottom row (moved down to avoid spoke overlap)
+                      const topRowTop = isMobile ? "4px" : "8px"; // Top row cards
+                      const bottomRowTop = isMobile ? "260px" : "312px"; // Bottom row cards - positioned lower (80% of 390)
+                      const centerTop = isMobile ? "450px" : "416px"; // Patients card - below bottom row (80% of 520)
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
-                      const leftRightPos = isMobile ? "4px" : "10px";
+                      const leftRightPos = isMobile ? "4px" : "8px";
 
                       // For sub-stakeholder views, use index-based positioning with remapping
                       if (isSubView) {
