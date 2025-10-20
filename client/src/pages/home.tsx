@@ -1071,10 +1071,10 @@ export default function HomePage() {
               {showAdvancedFields && (
                 <>
                   <div>
-                    <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2 text-foreground md:text-card-foreground">
+                    <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-foreground md:text-card-foreground">
                       Change Drivers
                     </label>
-                    <div className="flex gap-1.5 md:gap-2 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
+                    <div className="flex gap-1 md:gap-1.5 overflow-x-auto md:flex-wrap pb-2 md:pb-0">
                       {[
                         "Policy-driven",
                         "Market-driven",
@@ -1101,7 +1101,7 @@ export default function HomePage() {
                             }
                           }}
                           disabled={generateMutation.isPending}
-                          className={`px-2 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap ${
+                          className={`px-1.5 md:px-2 py-1 md:py-1.5 rounded-md text-[11px] md:text-xs font-medium transition-colors whitespace-nowrap ${
                             formData.changeDrivers.includes(driver)
                               ? "bg-primary text-primary-foreground"
                               : "bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
