@@ -1153,7 +1153,7 @@ export default function HomePage() {
           {scenarios.length > 0 && (
             <div className="bg-card border border-card-border rounded-lg p-2 md:p-2">
               <div className="flex gap-2 md:gap-4">
-                <div className="flex-shrink-0 w-[45%] md:flex-1">
+                <div className="flex-shrink-0 w-[58%] md:flex-1">
                   <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -1161,7 +1161,7 @@ export default function HomePage() {
                     <select
                       value={currentScenarioId}
                       onChange={(e) => setCurrentScenarioId(e.target.value)}
-                      className="flex-1 px-1.5 md:px-2 py-1 md:py-1.5 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="flex-1 px-1.5 md:px-2 py-1 md:py-1.5 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring truncate"
                       data-testid="select-scenario"
                     >
                       {filteredAndGroupedScenarios.map(
