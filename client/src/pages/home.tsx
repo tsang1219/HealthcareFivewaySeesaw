@@ -1396,10 +1396,7 @@ export default function HomePage() {
                       </h3>
                       {currentScenario.insights && currentScenario.insights.length > 0 && (
                         <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setShowKeyInsights((prev) => !prev);
-                          }}
+                          onClick={() => setShowKeyInsights(!showKeyInsights)}
                           className="text-[10px] md:text-xs px-2 py-0.5 bg-blue-200 dark:bg-blue-900/50 hover:bg-blue-300 dark:hover:bg-blue-800/50 rounded text-blue-800 dark:text-blue-300 font-medium transition-colors"
                           data-testid="button-condense"
                         >
@@ -1496,11 +1493,11 @@ export default function HomePage() {
 
                 {/* Starburst chart with absolute positioned cards */}
                 <div
-                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4"
+                  className="relative max-w-6xl mx-auto min-h-[420px] md:min-h-[280px] pb-4 border-2 border-dashed border-purple-400 rounded-lg"
                 >
                   {/* SVG Chart - centered */}
                   <div
-                    className="flex justify-center overflow-visible -mt-[100px] md:mt-0"
+                    className="flex justify-center overflow-visible -mt-[130px] md:mt-0"
                     data-testid="starburst-chart"
                   >
                     <svg
@@ -1736,7 +1733,7 @@ export default function HomePage() {
                       // Use top positioning for all cards so they expand downward naturally
                       const topRowTop = isMobile ? "4px" : "8px"; // Top row cards
                       const bottomRowTop = isMobile ? "260px" : "312px"; // Bottom row cards - positioned lower (80% of 390)
-                      const centerTop = isMobile ? "415px" : "416px"; // Patients card - moved up 35px in mobile
+                      const centerTop = isMobile ? "450px" : "416px"; // Patients card - below bottom row (80% of 520)
                       const cardWidth = isMobile ? "150px" : "220px";
                       const centerWidth = isMobile ? "170px" : "240px";
                       const leftRightPos = isMobile ? "4px" : "8px";
