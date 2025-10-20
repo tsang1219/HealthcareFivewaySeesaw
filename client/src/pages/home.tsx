@@ -87,7 +87,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 // Utility function to remove power score references from text (but preserve "power" used in context)
 const stripPowerReferences = (text: string): string => {
@@ -114,6 +114,7 @@ const stripPowerReferences = (text: string): string => {
 
 export default function HomePage() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [currentScenarioId, setCurrentScenarioId] = useState("");
   const [timeframe, setTimeframe] = useState<
     "immediate" | "fiveYear" | "tenYear"
