@@ -352,4 +352,26 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Starburst visualization transitions */
+  .spoke-transition {
+    transition: x2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms,
+                y2 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms,
+                stroke 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms;
+  }
+
+  .dot-transition {
+    transition: cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms,
+                cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms,
+                r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms,
+                fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms;
+  }
+
+  .card-transition {
+    transition: all 800ms cubic-bezier(0.4, 0, 0.2, 1) 200ms;
+  }
+
+  .power-bar-transition {
+    transition: width 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }
