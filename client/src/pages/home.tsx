@@ -53,7 +53,6 @@ import {
   SUB_STAKEHOLDER_CONFIG,
   getDotSize,
   getPowerLabel,
-  STAKEHOLDER_DESCRIPTIONS,
 } from "../../../src/utils";
 import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
@@ -88,7 +87,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
 
 // Utility function to remove power score references from text (but preserve "power" used in context)
 const stripPowerReferences = (text: string): string => {
@@ -1153,7 +1151,7 @@ export default function HomePage() {
           {scenarios.length > 0 && (
             <div className="bg-card border border-card-border rounded-lg p-2 md:p-2">
               <div className="flex gap-2 md:gap-4">
-                <div className="flex-shrink-0 w-[35%] md:w-[280px]">
+                <div className="flex-1">
                   <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                     Saved Scenarios
                   </label>
@@ -1199,11 +1197,11 @@ export default function HomePage() {
                 </div>
 
                 {currentScenario && (
-                  <div className="flex-1">
+                  <div className="flex-shrink-0">
                     <label className="block text-[11px] md:text-xs font-medium mb-0.5 md:mb-1 text-card-foreground">
                       Time Horizon
                     </label>
-                    <div className="flex gap-0.5 md:gap-1">
+                    <div className="flex gap-0.5 md:gap-1 flex-wrap">
                       {[
                         { value: "immediate", label: "Now" },
                         { value: "fiveYear", label: "5Y" },
@@ -2096,36 +2094,13 @@ export default function HomePage() {
                         </div>
 
                         {viewMode === "main" && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                onClick={() => handleDrillDown(stakeholderId)}
-                                className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
-                                data-testid={`button-drill-down-${stakeholderId}`}
-                              >
-                                Drill-down →
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="max-w-sm">
-                              <div className="space-y-2">
-                                <p className="text-xs font-medium">{item.stakeholder}</p>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                  {STAKEHOLDER_DESCRIPTIONS[item.stakeholder]}
-                                </p>
-                                <div className="border-t pt-2">
-                                  <p className="text-xs font-medium mb-1">Sub-stakeholders:</p>
-                                  <ul className="text-xs text-muted-foreground space-y-0.5">
-                                    {SUB_STAKEHOLDER_CONFIG[stakeholderId]?.names.map((name: string, idx: number) => (
-                                      <li key={idx} className="flex items-start gap-1.5">
-                                        <span className="mt-0.5">•</span>
-                                        <span>{name}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              </div>
-                            </TooltipContent>
-                          </Tooltip>
+                          <button
+                            onClick={() => handleDrillDown(stakeholderId)}
+                            className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
+                            data-testid={`button-drill-down-${stakeholderId}`}
+                          >
+                            Drill-down →
+                          </button>
                         )}
                       </div>
                     );
@@ -2146,7 +2121,7 @@ export default function HomePage() {
                       <span className="md:hidden">Reset</span>
                     </button>
                   </div>
-
+                  
                   {/* Recalculate button - bottom-right */}
                   <div className="absolute bottom-0 right-0">
                     <button
