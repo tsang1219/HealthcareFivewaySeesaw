@@ -196,6 +196,13 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 }`;
 }
 
+function generateScenario(description: string, changeDrivers: string[]) {
+  return {
+    description,
+    changeDrivers
+  };
+}
+
 function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): string {
   const subConfig = SUB_STAKEHOLDER_CONFIG[mainStakeholder];
   if (!subConfig) {
@@ -393,7 +400,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Description must be less than 500 characters' });
       }
 
-      const scenario = await generateScenario(description, changeDrivers || []);
+      const scenario = generateScenario(description, changeDrivers || []);
 
       // Determine category based on change drivers
       let category = 'User-Generated';
