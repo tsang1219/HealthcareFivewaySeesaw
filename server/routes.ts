@@ -544,12 +544,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Build scenario output with all required database fields
+      // For user-generated scenarios, we default changeType to 'policy' and scope to 'national'
       const scenarioOutput = {
         ...scenario, // Merge in the input scenario data
         id: scenarioId,
         category, // Add the determined category
         name: parsedData.scenarioName,
         description: parsedData.scenarioDescription,
+        changeType: 'policy', // User-generated scenarios default to policy changes
+        changeDrivers: changeDrivers || [],
+        scope: 'national', // User-generated scenarios default to national scope
         confidenceLevel: parsedData.confidenceLevel,
         confidenceReasoning: parsedData.confidenceReasoning,
         theoreticalImpacts: parsedData.theoreticalImpacts || null,
