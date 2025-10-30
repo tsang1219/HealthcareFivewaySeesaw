@@ -131,6 +131,24 @@ const stripPowerReferences = (text: string): string => {
     .trim(); // Remove leading/trailing whitespace
 };
 
+// Helper function to convert numeric power to PowerProfile object
+const numericPowerToProfile = (power: number): PowerProfile => {
+  return {
+    policyPower: power,
+    marketPower: power,
+    operationalPower: power,
+    publicPower: power,
+    regulatoryPower: power,
+  };
+};
+
+// Helper function to ensure value is a PowerProfile
+const ensurePowerProfile = (value: number | PowerProfile | undefined, defaultValue: number): PowerProfile => {
+  if (!value) return numericPowerToProfile(defaultValue);
+  if (typeof value === 'number') return numericPowerToProfile(value);
+  return value;
+};
+
 export default function HomePage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -153,7 +171,7 @@ export default function HomePage() {
     string | null
   >(null);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set()); // Track which cards are expanded on mobile
-  const [currentPower, setCurrentPower] = useState<Record<string, number>>({});
+  const [currentPower, setCurrentPower] = useState<Record<string, number | PowerProfile>>({});
   const [adjustedImpacts, setAdjustedImpacts] = useState<any>(null);
   const [powerRelationships, setPowerRelationships] =
     useState<PowerRelationships | null>(null);
@@ -412,7 +430,7 @@ export default function HomePage() {
       loadPowerRelationships();
 
       // Initialize currentPower from scenario defaults - always use main stakeholder defaults when switching scenarios
-      const initialPower: Record<string, number> = {};
+      const initialPower: Record<string, number | PowerProfile> = {};
       const stakeholders = [
         "patients",
         "providers",
@@ -421,10 +439,11 @@ export default function HomePage() {
         "suppliers",
       ];
       stakeholders.forEach((stakeholder) => {
-        initialPower[stakeholder] =
-          currentScenario.defaultPower?.[stakeholder] ||
+        const numericPower = currentScenario.defaultPower?.[stakeholder] ||
           mainPowerConstraints[stakeholder]?.default ||
           5;
+        // Convert to PowerProfile for consistency
+        initialPower[stakeholder] = numericPowerToProfile(numericPower);
       });
 
       setCurrentPower(initialPower);
@@ -602,7 +621,11 @@ export default function HomePage() {
         stakeholder,
       )
     ) {
-      const currentValue = currentPower[stakeholder] || 5;
+      // Extract numeric value from PowerProfile or use as number
+      const currentPowerValue = currentPower[stakeholder];
+      const currentValue = typeof currentPowerValue === 'number' 
+        ? currentPowerValue 
+        : currentPowerValue?.policyPower || 5;
       const newValue =
         delta > 0
           ? cycleToNextPowerState(stakeholder as StakeholderId, currentValue)
@@ -616,27 +639,33 @@ export default function HomePage() {
       // Apply zero-sum rebalancing if we have power relationships
       if (powerRelationships) {
         try {
+          // Extract numeric values from PowerProfile objects for rebalancing
+          const extractNumericPower = (value: number | PowerProfile | undefined, defaultVal: number): number => {
+            if (!value) return defaultVal;
+            return typeof value === 'number' ? value : value.policyPower;
+          };
+          
           const currentPowerLevels: PowerLevels = {
-            patients:
-              currentPower.patients ||
-              (currentScenario as any).defaultPower?.patients ||
-              3,
-            providers:
-              currentPower.providers ||
-              (currentScenario as any).defaultPower?.providers ||
-              7,
-            payers:
-              currentPower.payers ||
-              (currentScenario as any).defaultPower?.payers ||
-              8,
-            government:
-              currentPower.government ||
-              (currentScenario as any).defaultPower?.government ||
-              9,
-            suppliers:
-              currentPower.suppliers ||
-              (currentScenario as any).defaultPower?.suppliers ||
-              7,
+            patients: extractNumericPower(
+              currentPower.patients,
+              (currentScenario as any).defaultPower?.patients || 3
+            ),
+            providers: extractNumericPower(
+              currentPower.providers,
+              (currentScenario as any).defaultPower?.providers || 7
+            ),
+            payers: extractNumericPower(
+              currentPower.payers,
+              (currentScenario as any).defaultPower?.payers || 8
+            ),
+            government: extractNumericPower(
+              currentPower.government,
+              (currentScenario as any).defaultPower?.government || 9
+            ),
+            suppliers: extractNumericPower(
+              currentPower.suppliers,
+              (currentScenario as any).defaultPower?.suppliers || 7
+            ),
           };
 
           const { newPowerLevels, affected } = applyPowerRebalancing(
@@ -646,8 +675,14 @@ export default function HomePage() {
             powerRelationships,
           );
 
+          // Convert numeric power levels to PowerProfile objects
+          const powerProfileLevels: Record<string, PowerProfile> = {};
+          Object.keys(newPowerLevels).forEach((key) => {
+            powerProfileLevels[key] = numericPowerToProfile(newPowerLevels[key as StakeholderId]);
+          });
+
           // Update all affected power levels
-          setCurrentPower(newPowerLevels as Record<string, number>);
+          setCurrentPower(powerProfileLevels);
 
           // Recalculate impacts for all affected stakeholders
           const allAffected = [stakeholder, ...affected];
@@ -677,7 +712,7 @@ export default function HomePage() {
           // Fallback to simple power adjustment
           setCurrentPower((prev) => ({
             ...prev,
-            [stakeholder]: newValue,
+            [stakeholder]: numericPowerToProfile(newValue),
           }));
           recalculateImpacts(stakeholder, newValue);
         }
@@ -685,7 +720,7 @@ export default function HomePage() {
         // Fallback to simple power adjustment without rebalancing
         setCurrentPower((prev) => ({
           ...prev,
-          [stakeholder]: newValue,
+          [stakeholder]: numericPowerToProfile(newValue),
         }));
         recalculateImpacts(stakeholder, newValue);
       }
@@ -699,7 +734,11 @@ export default function HomePage() {
 
       if (!constraints) return;
 
-      const currentValue = currentPower[stakeholder] || constraints.default;
+      // Extract numeric value from PowerProfile or use as number
+      const currentPowerValue = currentPower[stakeholder];
+      const currentValue = typeof currentPowerValue === 'number' 
+        ? currentPowerValue 
+        : currentPowerValue?.policyPower || constraints.default;
       const newValue = Math.max(
         constraints.min,
         Math.min(constraints.max, currentValue + delta),
@@ -709,7 +748,7 @@ export default function HomePage() {
 
       setCurrentPower((prev) => ({
         ...prev,
-        [stakeholder]: newValue,
+        [stakeholder]: numericPowerToProfile(newValue),
       }));
 
       recalculateImpacts(stakeholder, newValue);
@@ -946,7 +985,7 @@ export default function HomePage() {
   const resetPower = () => {
     if (!currentScenario) return;
 
-    const initialPower: Record<string, number> = {};
+    const initialPower: Record<string, number | PowerProfile> = {};
 
     if (viewMode === "main") {
       const stakeholders = [
@@ -957,19 +996,21 @@ export default function HomePage() {
         "suppliers",
       ];
       stakeholders.forEach((stakeholder) => {
-        initialPower[stakeholder] =
-          currentScenario.defaultPower?.[stakeholder] ||
+        const numericPower = currentScenario.defaultPower?.[stakeholder] ||
           mainPowerConstraints[stakeholder]?.default ||
           5;
+        // Convert to PowerProfile for consistency
+        initialPower[stakeholder] = numericPowerToProfile(numericPower);
       });
     } else {
       const config = SUB_STAKEHOLDER_CONFIG[viewMode];
       if (config) {
         config.keys.forEach((key) => {
-          initialPower[key] =
-            currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] ||
+          const numericPower = currentScenario.subStakeholders?.[viewMode]?.defaultPower?.[key] ||
             (subPowerConstraints as any)[key]?.default ||
             5;
+          // Convert to PowerProfile for consistency
+          initialPower[key] = numericPowerToProfile(numericPower);
         });
       }
     }
