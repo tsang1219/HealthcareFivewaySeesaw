@@ -1,0 +1,54 @@
+Add baseline power profiles to the database. Create a new constant object in a new file called powerProfiles.ts with power scores for all 5 main stakeholders AND their 25 sub-stakeholders (5 per main stakeholder).
+
+Each stakeholder needs 4 power dimensions (0-10 scale):
+- marketPower: pricing leverage, commercial control
+- policyPower: lobbying, regulatory influence
+- operationalPower: delivery control, infrastructure, tech
+- publicPower: sympathy, legitimacy, media favor
+
+MAIN STAKEHOLDERS:
+
+patients: {marketPower: 2, policyPower: 3, operationalPower: 1, publicPower: 8}
+providers: {marketPower: 9, policyPower: 8, operationalPower: 9, publicPower: 4}
+payers: {marketPower: 8, policyPower: 9, operationalPower: 7, publicPower: 2}
+government: {marketPower: 6, policyPower: 10, operationalPower: 5, publicPower: 5}
+suppliers: {marketPower: 7, policyPower: 9, operationalPower: 8, publicPower: 3}
+
+SUB-STAKEHOLDERS:
+
+PATIENTS:
+- commercial (Commercially Insured): {marketPower: 3, policyPower: 2, operationalPower: 1, publicPower: 6}
+- medicare (Medicare Beneficiaries): {marketPower: 2, policyPower: 5, operationalPower: 1, publicPower: 9}
+- medicaid (Medicaid Recipients): {marketPower: 1, policyPower: 2, operationalPower: 1, publicPower: 7}
+- uninsured (Uninsured/Underinsured): {marketPower: 1, policyPower: 1, operationalPower: 1, publicPower: 9}
+- advocacy (Patient Advocacy Orgs): {marketPower: 2, policyPower: 4, operationalPower: 2, publicPower: 8}
+
+PROVIDERS:
+- hospitals (Hospital Systems): {marketPower: 9, policyPower: 9, operationalPower: 8, publicPower: 4}
+- physicians (Independent Physician Groups): {marketPower: 6, policyPower: 7, operationalPower: 9, publicPower: 6}
+- behavioral (Behavioral Health): {marketPower: 4, policyPower: 3, operationalPower: 6, publicPower: 7}
+- postAcute (Post-Acute & Long-Term Care): {marketPower: 5, policyPower: 4, operationalPower: 7, publicPower: 5}
+- ambulatory (Ambulatory Specialty Services): {marketPower: 7, policyPower: 5, operationalPower: 8, publicPower: 4}
+
+PAYERS:
+- insurers (Insurance Carriers): {marketPower: 9, policyPower: 9, operationalPower: 8, publicPower: 2}
+- employers (Employers): {marketPower: 7, policyPower: 7, operationalPower: 5, publicPower: 5}
+- pbms (PBMs): {marketPower: 9, policyPower: 8, operationalPower: 9, publicPower: 1}
+- govPrograms (Government Programs): {marketPower: 8, policyPower: 10, operationalPower: 6, publicPower: 6}
+- brokers (Insurance Brokers): {marketPower: 4, policyPower: 5, operationalPower: 4, publicPower: 3}
+
+GOVERNMENT:
+- programAdmin (Healthcare Program Administration): {marketPower: 7, policyPower: 10, operationalPower: 6, publicPower: 5}
+- regulatory (Regulatory Oversight): {marketPower: 5, policyPower: 10, operationalPower: 7, publicPower: 6}
+- publicHealth (Public Health Agencies): {marketPower: 3, policyPower: 7, operationalPower: 6, publicPower: 7}
+- policy (Healthcare Policy & Legislation): {marketPower: 6, policyPower: 10, operationalPower: 4, publicPower: 5}
+- stateLocal (State & Local Government): {marketPower: 5, policyPower: 8, operationalPower: 6, publicPower: 6}
+
+SUPPLIERS:
+- pharma (Pharmaceutical Companies): {marketPower: 9, policyPower: 10, operationalPower: 8, publicPower: 2}
+- devices (Medical Device Manufacturers): {marketPower: 8, policyPower: 8, operationalPower: 9, publicPower: 4}
+- healthIT (Health IT): {marketPower: 8, policyPower: 7, operationalPower: 10, publicPower: 4}
+- digital (Digital Health/Startups): {marketPower: 5, policyPower: 4, operationalPower: 7, publicPower: 6}
+- services (Healthcare Industry Services): {marketPower: 6, policyPower: 6, operationalPower: 7, publicPower: 3}
+
+Structure this as a nested object with main stakeholders containing their sub-stakeholder power profiles. Export it as a constant.
