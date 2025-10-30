@@ -140,27 +140,32 @@ export function formatChartData(scenario: any, timeframe: string, viewMode: stri
       { 
         stakeholder: 'Patients', 
         score: impacts.patients?.score || 0,
-        power: impacts.patients?.power || DEFAULT_MAIN_POWER.patients
+        power: impacts.patients?.power || DEFAULT_MAIN_POWER.patients,
+        mechanismLabel: impacts.patients?.mechanismLabel || null
       },
       { 
         stakeholder: 'Providers', 
         score: impacts.providers?.score || 0,
-        power: impacts.providers?.power || DEFAULT_MAIN_POWER.providers
+        power: impacts.providers?.power || DEFAULT_MAIN_POWER.providers,
+        mechanismLabel: impacts.providers?.mechanismLabel || null
       },
       { 
         stakeholder: 'Payers', 
         score: impacts.payers?.score || 0,
-        power: impacts.payers?.power || DEFAULT_MAIN_POWER.payers
+        power: impacts.payers?.power || DEFAULT_MAIN_POWER.payers,
+        mechanismLabel: impacts.payers?.mechanismLabel || null
       },
       { 
         stakeholder: 'Government', 
         score: impacts.government?.score || 0,
-        power: impacts.government?.power || DEFAULT_MAIN_POWER.government
+        power: impacts.government?.power || DEFAULT_MAIN_POWER.government,
+        mechanismLabel: impacts.government?.mechanismLabel || null
       },
       { 
         stakeholder: 'Suppliers', 
         score: impacts.suppliers?.score || 0,
-        power: impacts.suppliers?.power || DEFAULT_MAIN_POWER.suppliers
+        power: impacts.suppliers?.power || DEFAULT_MAIN_POWER.suppliers,
+        mechanismLabel: impacts.suppliers?.mechanismLabel || null
       }
     ];
   }
@@ -174,7 +179,8 @@ export function formatChartData(scenario: any, timeframe: string, viewMode: stri
   return config.keys.map((key, i) => ({
     stakeholder: config.names[i],
     score: subData?.impacts?.[timeframe]?.[key]?.score || 0,
-    power: subData?.impacts?.[timeframe]?.[key]?.power || (DEFAULT_SUB_POWER as any)?.[viewMode]?.[key] || 5
+    power: subData?.impacts?.[timeframe]?.[key]?.power || (DEFAULT_SUB_POWER as any)?.[viewMode]?.[key] || 5,
+    mechanismLabel: subData?.impacts?.[timeframe]?.[key]?.mechanismLabel || null
   }));
 }
 

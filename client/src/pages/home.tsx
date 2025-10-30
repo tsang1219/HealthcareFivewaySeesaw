@@ -2124,7 +2124,7 @@ export default function HomePage() {
                             }}
                             data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                           >
-                            {getImpactLabel(item.score)}
+                            {item.mechanismLabel || getImpactLabel(item.score)}
                           </span>
                           {positioning.textAlign === "text-right" && (
                             <Tooltip>
