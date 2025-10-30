@@ -2051,6 +2051,26 @@ export default function HomePage() {
                                 : Package
                         : getSubStakeholderIcon(item.stakeholder);
 
+                    // Determine if this card is expanded
+                    const isExpanded = expandedCards.has(stakeholderId);
+                    
+                    // Get theoretical and actual values for comparison row
+                    const theoreticalValue = viewMode === "main" 
+                      ? (currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0)
+                      : (currentScenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0);
+                    
+                    const actualValue = item.score;
+                    
+                    // Get current power value (extract from PowerProfile or use directly)
+                    const currentPowerValue = currentPower[stakeholderId];
+                    const powerValue = typeof currentPowerValue === 'number' 
+                      ? currentPowerValue 
+                      : currentPowerValue?.policyPower || 5;
+                    
+                    // Check if there's an active power dimension
+                    const activeDimension = getActivePowerDimension(currentScenario?.scenarioType);
+                    const hasActiveDimension = !!activeDimension;
+
                     return (
                       <div
                         key={item.stakeholder}
@@ -2065,216 +2085,178 @@ export default function HomePage() {
                         }}
                         data-testid={`card-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
                       >
+                        {/* Clickable Card Header */}
                         <div
-                          className={`flex items-center mb-0.5 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
+                          onClick={() => toggleCardExpansion(stakeholderId)}
+                          className="cursor-pointer"
                         >
-                          {positioning.textAlign !== "text-right" && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div>
-                                  <IconComponent
-                                    className="w-3 h-3"
-                                    style={{
-                                      color: getScoreGradientColor(item.score),
-                                      filter:
-                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                    }}
-                                  />
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">
-                                  {stripPowerReferences(justification)}
-                                </p>
-                              </TooltipContent>
-                            </Tooltip>
-                          )}
-                          {viewMode !== "main" ? (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <button
-                                  onClick={() => setDetailDialogOpen({
-                                    mainStakeholder: viewMode,
-                                    subStakeholderKey: stakeholderId
-                                  })}
-                                  className="font-semibold text-xs hover:underline hover:text-primary transition-colors"
-                                  data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                                >
-                                  {item.stakeholder}
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="max-w-sm">
-                                <p className="text-xs italic">
-                                  {SUB_STAKEHOLDER_DETAILS[viewMode]?.[stakeholderId]?.tagline || "Click for details"}
-                                </p>
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : (
-                            <span
-                              className="font-semibold text-xs"
-                              data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                            >
-                              {item.stakeholder}
-                            </span>
-                          )}
-                          <span
-                            className="text-xs px-1 py-0.5 rounded text-white"
-                            style={{
-                              backgroundColor: getScoreGradientColor(
-                                item.score,
-                              ),
-                            }}
-                            data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                          <div
+                            className={`flex items-center mb-0.5 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
                           >
-                            {item.mechanismLabel || getImpactLabel(item.score)}
-                          </span>
-                          {positioning.textAlign === "text-right" && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div>
-                                  <IconComponent
-                                    className="w-3 h-3"
-                                    style={{
-                                      color: getScoreGradientColor(item.score),
-                                      filter:
-                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                    }}
-                                  />
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="max-w-xs">
-                                <p className="text-xs">
-                                  {stripPowerReferences(justification)}
-                                </p>
-                              </TooltipContent>
-                            </Tooltip>
+                            {positioning.textAlign !== "text-right" && (
+                              <div>
+                                <IconComponent
+                                  className="w-3 h-3"
+                                  style={{
+                                    color: getScoreGradientColor(item.score),
+                                    filter:
+                                      "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {viewMode !== "main" ? (
+                              <span
+                                className="font-semibold text-xs"
+                                data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                              >
+                                {item.stakeholder}
+                              </span>
+                            ) : (
+                              <span
+                                className="font-semibold text-xs"
+                                data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                              >
+                                {item.stakeholder}
+                              </span>
+                            )}
+                            <span
+                              className="text-xs px-1 py-0.5 rounded text-white"
+                              style={{
+                                backgroundColor: getScoreGradientColor(
+                                  item.score,
+                                ),
+                              }}
+                              data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                            >
+                              {item.mechanismLabel || getImpactLabel(item.score)}
+                            </span>
+                            <span className="text-xs font-medium">{actualValue}</span>
+                            {positioning.textAlign === "text-right" && (
+                              <div>
+                                <IconComponent
+                                  className="w-3 h-3"
+                                  style={{
+                                    color: getScoreGradientColor(item.score),
+                                    filter:
+                                      "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {/* Chevron Icon */}
+                            {isExpanded ? (
+                              <ChevronUp className="w-3 h-3 transition-transform duration-200" />
+                            ) : (
+                              <ChevronDown className="w-3 h-3 transition-transform duration-200" />
+                            )}
+                          </div>
+
+                          {/* Truncated Justification (collapsed state) */}
+                          {!isExpanded && (
+                            <div className="mt-1">
+                              <p
+                                className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight line-clamp-2"
+                                data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                              >
+                                {stripPowerReferences(justification)}
+                              </p>
+                            </div>
                           )}
                         </div>
 
-                        {/* Power Bar UI */}
-                        {(() => {
-                          const constraints =
-                            viewMode === "main"
-                              ? mainPowerConstraints[stakeholderId]
-                              : (subPowerConstraints as any)[stakeholderId];
+                        {/* Expanded Content */}
+                        {isExpanded && (
+                          <div className="mt-1">
+                            {/* Full Justification */}
+                            <p
+                              className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
+                              data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                            >
+                              {stripPowerReferences(justification)}
+                            </p>
 
-                          if (!constraints) return null;
-
-                          const power =
-                            currentPower[stakeholderId] || constraints.default;
-                          // Fixed 1-10 scale for bar fill
-                          const percentage = (power / 10) * 100;
-                          const atMin = power <= constraints.min;
-                          const atMax = power >= constraints.max;
-
-                          return (
-                            <div className="mt-1.5 md:mt-2">
-                              {/* Power controls - no numeric labels */}
-                              <div className="flex items-center gap-1">
-                                <button
-                                  onClick={(e) =>
-                                    adjustPower(stakeholderId, -1, e)
-                                  }
-                                  disabled={atMin}
-                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMin ? "opacity-30 cursor-not-allowed" : ""}`}
-                                  data-testid={`button-power-minus-${stakeholderId}`}
-                                  aria-label="Decrease power"
-                                >
-                                  <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
-                                </button>
-
-                                <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
-                                  <div
-                                    className="h-full bg-purple-600 power-bar-transition"
-                                    style={{
-                                      width: `${percentage}%`,
-                                    }}
-                                    data-testid={`power-bar-${stakeholderId}`}
-                                  />
-                                </div>
-
-                                <button
-                                  onClick={(e) =>
-                                    adjustPower(stakeholderId, 1, e)
-                                  }
-                                  disabled={atMax}
-                                  className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMax ? "opacity-30 cursor-not-allowed" : ""}`}
-                                  data-testid={`button-power-plus-${stakeholderId}`}
-                                  aria-label="Increase power"
-                                >
-                                  <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" />
-                                </button>
-                              </div>
+                            {/* Theoretical→Actual Comparison Row */}
+                            <div className="mt-1 text-[10px] md:text-xs text-muted-foreground">
+                              <span>Theoretical: {theoreticalValue} → Actual: {actualValue} (power: {powerValue}/10)</span>
                             </div>
-                          );
-                        })()}
 
-                        {/* Justification text - always visible on mobile (truncated) and desktop (full) */}
-                        <div className="mt-1">
-                          <p
-                            className="text-[11px] md:text-xs text-gray-700 dark:text-gray-300 leading-tight py-1 md:py-0"
-                            data-testid={`justification-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                          >
-                            {(() => {
-                              const cleanText =
-                                stripPowerReferences(justification);
-                              const isExpanded =
-                                expandedCards.has(stakeholderId);
-                              const shouldTruncate =
-                                isMobile &&
-                                cleanText.length > 110 &&
-                                !isExpanded;
+                            {/* Power Controls (only if active dimension) */}
+                            {hasActiveDimension && (() => {
+                              const constraints =
+                                viewMode === "main"
+                                  ? mainPowerConstraints[stakeholderId]
+                                  : (subPowerConstraints as any)[stakeholderId];
 
-                              if (shouldTruncate) {
-                                return (
-                                  <>
-                                    {cleanText.substring(0, 110)}...{" "}
-                                    <button
-                                      onClick={() =>
-                                        toggleCardExpansion(stakeholderId)
-                                      }
-                                      className="text-primary hover:underline font-medium"
-                                      data-testid={`button-show-more-${stakeholderId}`}
-                                    >
-                                      Show more
-                                    </button>
-                                  </>
-                                );
-                              }
+                              if (!constraints) return null;
+
+                              const power =
+                                currentPower[stakeholderId] || constraints.default;
+                              // Extract numeric power value
+                              const numericPower = typeof power === 'number' ? power : power?.policyPower || constraints.default;
+                              // Fixed 1-10 scale for bar fill
+                              const percentage = (numericPower / 10) * 100;
+                              const atMin = numericPower <= constraints.min;
+                              const atMax = numericPower >= constraints.max;
 
                               return (
-                                <>
-                                  {cleanText}
-                                  {isMobile &&
-                                    isExpanded &&
-                                    cleanText.length > 110 && (
-                                      <>
-                                        {" "}
-                                        <button
-                                          onClick={() =>
-                                            toggleCardExpansion(stakeholderId)
-                                          }
-                                          className="text-primary hover:underline font-medium"
-                                          data-testid={`button-show-less-${stakeholderId}`}
-                                        >
-                                          Show less
-                                        </button>
-                                      </>
-                                    )}
-                                </>
+                                <div className="mt-1.5 md:mt-2">
+                                  {/* Power controls - no numeric labels */}
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        adjustPower(stakeholderId, -1, e);
+                                      }}
+                                      disabled={atMin}
+                                      className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMin ? "opacity-30 cursor-not-allowed" : ""}`}
+                                      data-testid={`button-power-minus-${stakeholderId}`}
+                                      aria-label="Decrease power"
+                                    >
+                                      <Minus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                                    </button>
+
+                                    <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
+                                      <div
+                                        className="h-full bg-purple-600 power-bar-transition"
+                                        style={{
+                                          width: `${percentage}%`,
+                                        }}
+                                        data-testid={`power-bar-${stakeholderId}`}
+                                      />
+                                    </div>
+
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        adjustPower(stakeholderId, 1, e);
+                                      }}
+                                      disabled={atMax}
+                                      className={`flex-shrink-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center bg-muted border border-border hover-elevate active-elevate-2 transition-all duration-500 ${atMax ? "opacity-30 cursor-not-allowed" : ""}`}
+                                      data-testid={`button-power-plus-${stakeholderId}`}
+                                      aria-label="Increase power"
+                                    >
+                                      <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                                    </button>
+                                  </div>
+                                </div>
                               );
                             })()}
-                          </p>
-                        </div>
 
-                        {viewMode === "main" && (
-                          <button
-                            onClick={() => handleDrillDown(stakeholderId)}
-                            className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
-                            data-testid={`button-drill-down-${stakeholderId}`}
-                          >
-                            Drill-down →
-                          </button>
+                            {/* Drill-down button (main view only) */}
+                            {viewMode === "main" && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDrillDown(stakeholderId);
+                                }}
+                                className={`mt-0.5 md:mt-1 text-xs text-primary hover:underline font-medium flex items-center gap-1 ${positioning.textAlign === "text-right" ? "ml-auto" : ""}`}
+                                data-testid={`button-drill-down-${stakeholderId}`}
+                              >
+                                Drill-down →
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     );
