@@ -2098,12 +2098,7 @@ export default function HomePage() {
                               {positioning.textAlign !== "text-right" && (
                                 <div>
                                   <IconComponent
-                                    className="w-3 h-3"
-                                    style={{
-                                      color: getScoreGradientColor(item.score),
-                                      filter:
-                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                    }}
+                                    className="w-3 h-3 text-foreground"
                                   />
                                 </div>
                               )}
@@ -2125,12 +2120,7 @@ export default function HomePage() {
                               {positioning.textAlign === "text-right" && (
                                 <div>
                                   <IconComponent
-                                    className="w-3 h-3"
-                                    style={{
-                                      color: getScoreGradientColor(item.score),
-                                      filter:
-                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                    }}
+                                    className="w-3 h-3 text-foreground"
                                   />
                                 </div>
                               )}
