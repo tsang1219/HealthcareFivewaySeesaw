@@ -2090,66 +2090,75 @@ export default function HomePage() {
                           onClick={() => toggleCardExpansion(stakeholderId)}
                           className="cursor-pointer"
                         >
-                          <div
-                            className={`flex items-center mb-0.5 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
-                          >
-                            {positioning.textAlign !== "text-right" && (
-                              <div>
-                                <IconComponent
-                                  className="w-3 h-3"
-                                  style={{
-                                    color: getScoreGradientColor(item.score),
-                                    filter:
-                                      "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                  }}
-                                />
-                              </div>
-                            )}
-                            {viewMode !== "main" ? (
-                              <span
-                                className="font-semibold text-xs"
-                                data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                              >
-                                {item.stakeholder}
-                              </span>
-                            ) : (
-                              <span
-                                className="font-semibold text-xs"
-                                data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                              >
-                                {item.stakeholder}
-                              </span>
-                            )}
-                            <span
-                              className="text-xs px-1 py-0.5 rounded text-white"
-                              style={{
-                                backgroundColor: getScoreGradientColor(
-                                  item.score,
-                                ),
-                              }}
-                              data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                          <div className="flex flex-col gap-0.5">
+                            {/* Top row: Icon, Name, Chevron */}
+                            <div
+                              className={`flex items-center ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"} gap-1`}
                             >
-                              {item.mechanismLabel || getImpactLabel(item.score)}
-                            </span>
-                            <span className="text-xs font-medium">{actualValue}</span>
-                            {positioning.textAlign === "text-right" && (
-                              <div>
-                                <IconComponent
-                                  className="w-3 h-3"
-                                  style={{
-                                    color: getScoreGradientColor(item.score),
-                                    filter:
-                                      "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
-                                  }}
-                                />
-                              </div>
-                            )}
-                            {/* Chevron Icon */}
-                            {isExpanded ? (
-                              <ChevronUp className="w-3 h-3 transition-transform duration-200" />
-                            ) : (
-                              <ChevronDown className="w-3 h-3 transition-transform duration-200" />
-                            )}
+                              {positioning.textAlign !== "text-right" && (
+                                <div>
+                                  <IconComponent
+                                    className="w-3 h-3"
+                                    style={{
+                                      color: getScoreGradientColor(item.score),
+                                      filter:
+                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
+                                    }}
+                                  />
+                                </div>
+                              )}
+                              {viewMode !== "main" ? (
+                                <span
+                                  className="font-semibold text-xs"
+                                  data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                                >
+                                  {item.stakeholder}
+                                </span>
+                              ) : (
+                                <span
+                                  className="font-semibold text-xs"
+                                  data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                                >
+                                  {item.stakeholder}
+                                </span>
+                              )}
+                              {positioning.textAlign === "text-right" && (
+                                <div>
+                                  <IconComponent
+                                    className="w-3 h-3"
+                                    style={{
+                                      color: getScoreGradientColor(item.score),
+                                      filter:
+                                        "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))",
+                                    }}
+                                  />
+                                </div>
+                              )}
+                              {/* Chevron Icon */}
+                              {isExpanded ? (
+                                <ChevronUp className="w-3 h-3 transition-transform duration-200" />
+                              ) : (
+                                <ChevronDown className="w-3 h-3 transition-transform duration-200" />
+                              )}
+                            </div>
+                            
+                            {/* Bottom row: Impact label and score - always visible */}
+                            <div
+                              className={`flex items-center gap-1 ${positioning.textAlign === "text-right" ? "justify-end" : positioning.textAlign === "text-center" ? "justify-center" : "justify-start"}`}
+                            >
+                              <span
+                                className="text-xs px-1 py-0.5 rounded text-white"
+                                style={{
+                                  backgroundColor: getScoreGradientColor(
+                                    item.score,
+                                  ),
+                                }}
+                                data-testid={`score-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                              >
+                                {item.mechanismLabel || getImpactLabel(item.score)}
+                              </span>
+                              <span className="text-xs font-medium">{actualValue}</span>
+                            </div>
                           </div>
 
                           {/* Truncated Justification (collapsed state) */}
