@@ -35,7 +35,33 @@ ANALYSIS REQUIREMENTS:
    +4 to +6: Significant win (material benefit, meaningful improvement)
    +7 to +10: Transformational opportunity (fundamental positive change)
 
-2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
+2. MECHANISM LABELS - Replace "win/loss" language with specific economic mechanisms:
+   
+   For each stakeholder impact, include a mechanismLabel field that describes the PRIMARY mechanism driving the impact.
+   
+   Choose from these mechanism categories:
+   - "Revenue pressure" (negative revenue impact)
+   - "Revenue opportunity" (positive revenue impact)
+   - "Cost relief" (reduced costs/expenses)
+   - "Cost burden" (increased costs/expenses)
+   - "Market advantage" (competitive positioning improvement)
+   - "Market disadvantage" (competitive positioning decline)
+   - "Regulatory burden" (compliance/administrative complexity)
+   - "Regulatory relief" (reduced compliance burden)
+   - "Access improvement" (better service/product access)
+   - "Access barriers" (reduced service/product access)
+   - "Administrative complexity" (operational challenges)
+   - "Operational efficiency" (streamlined operations)
+   - "Pricing power" (ability to set favorable prices)
+   - "Price pressure" (forced price reductions)
+   
+   Guidelines:
+   - Choose the SINGLE most dominant mechanism for each impact
+   - Match mechanism to stakeholder type (e.g., providers → revenue/cost, patients → access/cost)
+   - Consider both direct and indirect mechanisms
+   - Be specific and actionable
+
+3. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
 
    STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
    - Analyze the direct policy effects WITHOUT considering power dynamics
@@ -58,7 +84,7 @@ ANALYSIS REQUIREMENTS:
    - Example: theoretical=+6, power=3 → actual=round(6×0.3)=2
    - Example: theoretical=-6, power=8 → actual=round(-6×0.2)=-1
 
-3. POWER SCALE (1-10) - CRITICAL FOR REALISTIC ANALYSIS:
+4. POWER SCALE (1-10) - CRITICAL FOR REALISTIC ANALYSIS:
    Power determines ability to shape policy outcomes and protect interests.
 
    Scale:
@@ -75,7 +101,7 @@ ANALYSIS REQUIREMENTS:
    - government: ${defaultPower.government} (monopoly on regulation, largest single payer 40%+ of spending, taxing authority, enforcement power)
    - suppliers: ${defaultPower.suppliers} (control of innovation pipeline, patent monopolies, high margins enable aggressive lobbying, essential inputs)
 
-4. POWER-WEIGHTED REALITY PRINCIPLE:
+5. POWER-WEIGHTED REALITY PRINCIPLE:
    HIGH POWER stakeholders (8-10):
    - Can BLOCK harmful policies or water them down
    - Can CAPTURE benefits even from neutral/negative policies
@@ -92,31 +118,31 @@ ANALYSIS REQUIREMENTS:
    - Mixed outcomes, depends on coalitions
    - Can protect some interests in favorable conditions
 
-5. TIMEFRAMES TO ANALYZE:
+6. TIMEFRAMES TO ANALYZE:
    - Immediate (0-12 months): Direct implementation effects + initial power plays
    - Five Year (5 years): Market adaptation shaped by power dynamics
    - Ten Year (10 years): Long-term equilibrium reflecting power structures
 
-6. STAKEHOLDER GROUPS (MAIN ONLY):
+7. STAKEHOLDER GROUPS (MAIN ONLY):
    Analyze these 5 main stakeholder groups: patients, providers, payers, government, suppliers
 
    NOTE: Sub-stakeholder analysis will be requested separately. Do NOT include sub-stakeholders.
 
-7. CRITICAL ANALYSIS PRINCIPLES:
+8. CRITICAL ANALYSIS PRINCIPLES:
    - Theoretical scores represent pure policy effects
    - Actual scores MUST apply the power formula correctly
    - Justifications should reference the theoretical outcome and how power modified it
    - Identify second-order effects shaped by power (especially 5Y/10Y)
    - Be realistic: change takes time, powerful actors resist, weak actors suffer
 
-8. INSIGHT GENERATION:
+9. INSIGHT GENERATION:
    Generate 3-5 insights emphasizing power dynamics:
    - pattern: Winners/losers determined by power, unlikely coalitions
    - second_order: How power creates cascading effects and unintended consequences
    - variance: How power determines differential outcomes
    - quality: Confidence level, prediction reliability
 
-9. ZERO-SUM POWER RELATIONSHIPS (CRITICAL FOR INTERACTIVE SEESAW):
+10. ZERO-SUM POWER RELATIONSHIPS (CRITICAL FOR INTERACTIVE SEESAW):
    Define power transfer mechanics for when users adjust stakeholder power interactively.
 
    For each stakeholder, specify:
@@ -163,25 +189,25 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
   },
   "impacts": {
     "immediate": {
-      "patients": {"score": 0, "power": ${defaultPower.patients}},
-      "providers": {"score": 0, "power": ${defaultPower.providers}},
-      "payers": {"score": 0, "power": ${defaultPower.payers}},
-      "government": {"score": 0, "power": ${defaultPower.government}},
-      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+      "patients": {"score": 0, "power": ${defaultPower.patients}, "mechanismLabel": "Access improvement"},
+      "providers": {"score": 0, "power": ${defaultPower.providers}, "mechanismLabel": "Revenue pressure"},
+      "payers": {"score": 0, "power": ${defaultPower.payers}, "mechanismLabel": "Cost burden"},
+      "government": {"score": 0, "power": ${defaultPower.government}, "mechanismLabel": "Regulatory burden"},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}, "mechanismLabel": "Market advantage"}
     },
     "fiveYear": {
-      "patients": {"score": 0, "power": ${defaultPower.patients}},
-      "providers": {"score": 0, "power": ${defaultPower.providers}},
-      "payers": {"score": 0, "power": ${defaultPower.payers}},
-      "government": {"score": 0, "power": ${defaultPower.government}},
-      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+      "patients": {"score": 0, "power": ${defaultPower.patients}, "mechanismLabel": "Access improvement"},
+      "providers": {"score": 0, "power": ${defaultPower.providers}, "mechanismLabel": "Revenue pressure"},
+      "payers": {"score": 0, "power": ${defaultPower.payers}, "mechanismLabel": "Cost burden"},
+      "government": {"score": 0, "power": ${defaultPower.government}, "mechanismLabel": "Regulatory burden"},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}, "mechanismLabel": "Market advantage"}
     },
     "tenYear": {
-      "patients": {"score": 0, "power": ${defaultPower.patients}},
-      "providers": {"score": 0, "power": ${defaultPower.providers}},
-      "payers": {"score": 0, "power": ${defaultPower.payers}},
-      "government": {"score": 0, "power": ${defaultPower.government}},
-      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}}
+      "patients": {"score": 0, "power": ${defaultPower.patients}, "mechanismLabel": "Access improvement"},
+      "providers": {"score": 0, "power": ${defaultPower.providers}, "mechanismLabel": "Revenue pressure"},
+      "payers": {"score": 0, "power": ${defaultPower.payers}, "mechanismLabel": "Cost burden"},
+      "government": {"score": 0, "power": ${defaultPower.government}, "mechanismLabel": "Regulatory burden"},
+      "suppliers": {"score": 0, "power": ${defaultPower.suppliers}, "mechanismLabel": "Market advantage"}
     }
   },
   "justifications": {
@@ -219,7 +245,7 @@ function buildSubStakeholderPrompt(scenario: any, mainStakeholder: string): stri
 
   subKeys.forEach((key) => {
     const defaultPowerValue = subPowerConstraints[key]?.default || 5;
-    impactTemplate[key] = { score: 0, power: defaultPowerValue };
+    impactTemplate[key] = { score: 0, power: defaultPowerValue, mechanismLabel: "Access improvement" };
     justificationTemplate[key] = "...";
     theoreticalTemplate[key] = 0;
   });
@@ -268,7 +294,12 @@ ANALYSIS REQUIREMENTS:
    +4 to +6: Significant win
    +7 to +10: Transformational opportunity
 
-2. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
+2. MECHANISM LABELS - Include for each sub-stakeholder impact:
+   Choose the PRIMARY mechanism from: "Revenue pressure", "Revenue opportunity", "Cost relief", "Cost burden", 
+   "Market advantage", "Market disadvantage", "Regulatory burden", "Regulatory relief", "Access improvement", 
+   "Access barriers", "Administrative complexity", "Operational efficiency", "Pricing power", "Price pressure"
+
+3. TWO-STAGE ANALYSIS - THEORETICAL vs ACTUAL IMPACTS:
 
    STAGE 1: THEORETICAL IMPACTS (what SHOULD happen in an ideal world)
    - Analyze the direct policy effects WITHOUT considering power dynamics

@@ -28,6 +28,7 @@ db.exec(`
     timeframe TEXT NOT NULL,
     score INTEGER NOT NULL CHECK(score BETWEEN -10 AND 10),
     power INTEGER NOT NULL CHECK(power BETWEEN 1 AND 10),
+    mechanism_label TEXT,
     PRIMARY KEY (scenario_id, stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
@@ -48,6 +49,7 @@ db.exec(`
     timeframe TEXT NOT NULL,
     score INTEGER NOT NULL CHECK(score BETWEEN -10 AND 10),
     power INTEGER NOT NULL CHECK(power BETWEEN 1 AND 10),
+    mechanism_label TEXT,
     PRIMARY KEY (scenario_id, parent_stakeholder, sub_stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
@@ -171,6 +173,26 @@ try {
   }
 }
 
+// Migration: Add mechanism_label column to main_impacts if it doesn't exist
+try {
+  db.prepare(`ALTER TABLE main_impacts ADD COLUMN mechanism_label TEXT`).run();
+  console.log('[Migration] Added mechanism_label column to main_impacts table');
+} catch (e: any) {
+  if (!e.message.includes('duplicate column')) {
+    console.error('[Migration] Error adding mechanism_label column to main_impacts:', e);
+  }
+}
+
+// Migration: Add mechanism_label column to sub_impacts if it doesn't exist
+try {
+  db.prepare(`ALTER TABLE sub_impacts ADD COLUMN mechanism_label TEXT`).run();
+  console.log('[Migration] Added mechanism_label column to sub_impacts table');
+} catch (e: any) {
+  if (!e.message.includes('duplicate column')) {
+    console.error('[Migration] Error adding mechanism_label column to sub_impacts:', e);
+  }
+}
+
 // Migration function: Reverse-engineer theoretical impacts for pre-seeded scenarios
 function migrateTheoreticalImpacts() {
   const allScenarios = db.prepare('SELECT id, theoretical_impacts, default_power FROM scenarios').all() as any[];
@@ -257,7 +279,7 @@ export class MemStorage implements IStorage {
     if (!scenario) throw new Error(`Scenario ${scenarioId} not found`);
 
     const mainImpacts = db.prepare(
-      'SELECT stakeholder, timeframe, score, power FROM main_impacts WHERE scenario_id = ?'
+      'SELECT stakeholder, timeframe, score, power, mechanism_label FROM main_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
 
     const mainJusts = db.prepare(
@@ -265,7 +287,7 @@ export class MemStorage implements IStorage {
     ).all(scenarioId) as any[];
 
     const subImpacts = db.prepare(
-      'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power FROM sub_impacts WHERE scenario_id = ?'
+      'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power, mechanism_label FROM sub_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
 
     const subJusts = db.prepare(
@@ -315,6 +337,7 @@ export class MemStorage implements IStorage {
         score: actualImpact, // Use actual impact for display
         power: row.power,
         theoretical: theoretical, // Store theoretical impact
+        mechanismLabel: row.mechanism_label || null,
       };
     });
 
@@ -331,7 +354,11 @@ export class MemStorage implements IStorage {
     };
 
     subImpacts.forEach(row => {
-      subStakeholders[row.parent_stakeholder].impacts[row.timeframe][row.sub_stakeholder] = { score: row.score, power: row.power };
+      subStakeholders[row.parent_stakeholder].impacts[row.timeframe][row.sub_stakeholder] = { 
+        score: row.score, 
+        power: row.power,
+        mechanismLabel: row.mechanism_label || null
+      };
     });
 
     subJusts.forEach(row => {
@@ -393,9 +420,9 @@ export class MemStorage implements IStorage {
       db.prepare('DELETE FROM sub_justifications WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM insights WHERE scenario_id = ?').run(scenario.id);
 
-      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?)');
+      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?, ?)');
       const justStmt = db.prepare('INSERT INTO main_justifications VALUES (?, ?, ?, ?)');
-      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?)');
+      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?, ?)');
       const subJustStmt = db.prepare('INSERT INTO sub_justifications VALUES (?, ?, ?, ?, ?)');
       const insightStmt = db.prepare('INSERT INTO insights (scenario_id, insight_type, description, significance, timeframe) VALUES (?, ?, ?, ?, ?)');
 
@@ -403,7 +430,8 @@ export class MemStorage implements IStorage {
         // Store theoretical impacts, and actual impacts based on default power
         Object.entries(scenario.impacts[timeframe]).forEach(([stakeholder, data]: [string, any]) => {
           const power = data.power || 5; // Default to medium power if missing
-          impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power); // data.score is the actual impact
+          const mechanismLabel = data.mechanismLabel || null;
+          impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power, mechanismLabel); // data.score is the actual impact
         });
         Object.entries(scenario.justifications[timeframe]).forEach(([stakeholder, text]: [string, any]) => {
           justStmt.run(scenario.id, stakeholder, timeframe, text);
@@ -414,7 +442,8 @@ export class MemStorage implements IStorage {
         ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
           Object.entries(data.impacts[timeframe]).forEach(([sub, subData]: [string, any]) => {
             const power = subData.power || 5; // Default to medium power if missing
-            subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score, power);
+            const mechanismLabel = subData.mechanismLabel || null;
+            subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score, power, mechanismLabel);
           });
           Object.entries(data.justifications[timeframe]).forEach(([sub, text]: [string, any]) => {
             subJustStmt.run(scenario.id, parent, sub, timeframe, text);
