@@ -56,6 +56,8 @@ import {
 } from "../../../src/utils";
 import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
+import { SUB_STAKEHOLDER_DETAILS } from "../../../shared/subStakeholderDetails";
+import { SubStakeholderDetailDialog } from "@/components/SubStakeholderDetailDialog";
 import {
   mainPowerConstraints,
   subPowerConstraints,
@@ -153,6 +155,10 @@ export default function HomePage() {
   } | null>(null);
   const [isPowerModified, setIsPowerModified] = useState(false);
   const [showKeyInsights, setShowKeyInsights] = useState(true);
+  const [detailDialogOpen, setDetailDialogOpen] = useState<{
+    mainStakeholder: string;
+    subStakeholderKey: string;
+  } | null>(null);
 
   // Detect mobile viewport - check on every render for reliability
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -1957,12 +1963,34 @@ export default function HomePage() {
                               </TooltipContent>
                             </Tooltip>
                           )}
-                          <span
-                            className="font-semibold text-xs"
-                            data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
-                          >
-                            {item.stakeholder}
-                          </span>
+                          {viewMode !== "main" ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  onClick={() => setDetailDialogOpen({
+                                    mainStakeholder: viewMode,
+                                    subStakeholderKey: stakeholderId
+                                  })}
+                                  className="font-semibold text-xs hover:underline hover:text-primary transition-colors"
+                                  data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                                >
+                                  {item.stakeholder}
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="max-w-sm">
+                                <p className="text-xs italic">
+                                  {SUB_STAKEHOLDER_DETAILS[viewMode]?.[stakeholderId]?.tagline || "Click for details"}
+                                </p>
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <span
+                              className="font-semibold text-xs"
+                              data-testid={`text-stakeholder-${item.stakeholder.toLowerCase().replace(/ /g, "-")}`}
+                            >
+                              {item.stakeholder}
+                            </span>
+                          )}
                           <span
                             className="text-xs px-1 py-0.5 rounded text-white"
                             style={{
@@ -2282,6 +2310,16 @@ export default function HomePage() {
         >
           {powerChangeTooltip.change}
         </div>
+      )}
+
+      {/* Sub-Stakeholder Detail Dialog */}
+      {detailDialogOpen && (
+        <SubStakeholderDetailDialog
+          mainStakeholder={detailDialogOpen.mainStakeholder}
+          subStakeholderKey={detailDialogOpen.subStakeholderKey}
+          isOpen={true}
+          onClose={() => setDetailDialogOpen(null)}
+        />
       )}
     </div>
   );
