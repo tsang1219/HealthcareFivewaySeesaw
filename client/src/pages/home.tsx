@@ -2592,20 +2592,27 @@ export default function HomePage() {
             </Sheet>
           );
         } else {
-          // Desktop: Popover (hover near cursor)
-          return (
-            <Popover open={powerPanelOpen} onOpenChange={setPowerPanelOpen}>
-              <PopoverContent 
-                className="w-auto p-0" 
-                side="top"
-                align="center"
-                onMouseEnter={() => setPowerPanelOpen(true)}
-                onMouseLeave={() => setPowerPanelOpen(false)}
-              >
-                {panelContent}
-              </PopoverContent>
-            </Popover>
-          );
+          // Desktop: Fixed positioned panel (appears in center of screen)
+          return powerPanelOpen ? (
+            <div 
+              className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 bg-card border border-border rounded-lg shadow-lg"
+              role="region"
+              aria-label="Power Details"
+              onMouseEnter={() => {
+                // Keep panel open while hovering over it
+                if (powerPanelHoverTimeout) {
+                  clearTimeout(powerPanelHoverTimeout);
+                  setPowerPanelHoverTimeout(null);
+                }
+              }}
+              onMouseLeave={() => {
+                // Close panel when mouse leaves
+                setPowerPanelOpen(false);
+              }}
+            >
+              {panelContent}
+            </div>
+          ) : null;
         }
       })()}
     </div>
