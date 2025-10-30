@@ -1,0 +1,183 @@
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
+import {
+  POWER_DIMENSION_COLORS,
+  POWER_DIMENSION_LABELS,
+  POWER_DIMENSION_DESCRIPTIONS,
+  calculateImpactReduction,
+  getScenarioTypeBadge,
+} from "../../../src/utils/powerUtils";
+import type { PowerProfile } from "../../../shared/powerProfiles";
+
+interface PowerDisplayPanelProps {
+  stakeholderName: string;
+  stakeholderIcon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  scenarioType?: string;
+  activeDimension: keyof PowerProfile;
+  powerProfile: PowerProfile;
+  theoreticalImpact: number;
+  actualImpact: number;
+  justification: string;
+  iconColor?: string;
+}
+
+export function PowerDisplayPanel({
+  stakeholderName,
+  stakeholderIcon: IconComponent,
+  scenarioType,
+  activeDimension,
+  powerProfile,
+  theoreticalImpact,
+  actualImpact,
+  justification,
+  iconColor,
+}: PowerDisplayPanelProps) {
+  const dimensions: Array<keyof PowerProfile> = [
+    "policyPower",
+    "marketPower",
+    "operationalPower",
+    "publicPower",
+  ];
+
+  const impactReduction = calculateImpactReduction(theoreticalImpact, actualImpact);
+
+  return (
+    <div className="p-4 space-y-3 max-w-sm" data-testid="power-display-panel">
+      {/* Header */}
+      <div className="flex items-center gap-2 pb-2 border-b">
+        <IconComponent
+          className="w-5 h-5"
+          style={{ color: iconColor }}
+        />
+        <h3 className="font-semibold text-sm flex-1" data-testid="panel-stakeholder-name">
+          {stakeholderName}
+        </h3>
+        <Badge variant="outline" className="text-xs" data-testid="panel-scenario-badge">
+          {getScenarioTypeBadge(scenarioType)}
+        </Badge>
+      </div>
+
+      {/* Power Dimensions */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1 mb-1">
+          <span className="text-xs font-medium text-muted-foreground">Power Dimensions</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Info className="w-3 h-3 text-muted-foreground cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="text-xs">
+                The highlighted dimension is active for this scenario type. It determines how power affects impact.
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
+        {dimensions.map((dimension) => {
+          const isActive = dimension === activeDimension;
+          const value = powerProfile[dimension];
+          const color = POWER_DIMENSION_COLORS[dimension];
+          const label = POWER_DIMENSION_LABELS[dimension];
+          const description = POWER_DIMENSION_DESCRIPTIONS[dimension];
+
+          return (
+            <div
+              key={dimension}
+              className={`space-y-1 ${isActive ? "" : "opacity-50"}`}
+              data-testid={`power-dimension-${dimension}`}
+            >
+              <div className="flex items-center justify-between">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`text-xs ${isActive ? "font-semibold" : "font-normal"}`}
+                        style={isActive ? { color } : {}}
+                      >
+                        {label}
+                      </span>
+                      {isActive && (
+                        <Info className="w-3 h-3 cursor-help" style={{ color }} />
+                      )}
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="max-w-xs">
+                    <p className="text-xs">{description}</p>
+                  </TooltipContent>
+                </Tooltip>
+                <span className={`text-xs ${isActive ? "font-bold" : ""}`}>
+                  {value}/10
+                </span>
+              </div>
+              <div className="relative h-2 bg-secondary rounded-full overflow-hidden">
+                <div
+                  className="absolute top-0 left-0 h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${(value / 10) * 100}%`,
+                    backgroundColor: isActive ? color : "hsl(var(--muted-foreground) / 0.3)",
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Impact Comparison */}
+      <div className="pt-2 border-t space-y-2">
+        <h4 className="text-xs font-semibold text-muted-foreground">Impact Comparison</h4>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">Theoretical</p>
+            <p
+              className="text-lg font-bold"
+              data-testid="panel-theoretical-impact"
+              style={{
+                color:
+                  theoreticalImpact > 0
+                    ? "hsl(142, 71%, 45%)"
+                    : theoreticalImpact < 0
+                      ? "hsl(0, 84%, 60%)"
+                      : "inherit",
+              }}
+            >
+              {theoreticalImpact > 0 ? "+" : ""}
+              {theoreticalImpact}
+            </p>
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">Actual</p>
+            <p
+              className="text-lg font-bold"
+              data-testid="panel-actual-impact"
+              style={{
+                color:
+                  actualImpact > 0
+                    ? "hsl(142, 71%, 45%)"
+                    : actualImpact < 0
+                      ? "hsl(0, 84%, 60%)"
+                      : "inherit",
+              }}
+            >
+              {actualImpact > 0 ? "+" : ""}
+              {actualImpact}
+            </p>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground italic" data-testid="panel-impact-explanation">
+          {POWER_DIMENSION_LABELS[activeDimension]} {impactReduction}
+        </p>
+      </div>
+
+      {/* Justification */}
+      <div className="pt-2 border-t">
+        <h4 className="text-xs font-semibold text-muted-foreground mb-1">Analysis</h4>
+        <p className="text-xs leading-relaxed" data-testid="panel-justification">
+          {justification}
+        </p>
+      </div>
+    </div>
+  );
+}

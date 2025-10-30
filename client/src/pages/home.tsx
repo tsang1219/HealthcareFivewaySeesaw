@@ -58,6 +58,12 @@ import type { Scenario } from "../../../src/types";
 import { apiRequest } from "@/lib/queryClient";
 import { SUB_STAKEHOLDER_DETAILS } from "../../../shared/subStakeholderDetails";
 import { SubStakeholderDetailDialog } from "@/components/SubStakeholderDetailDialog";
+import { PowerDisplayPanel } from "@/components/PowerDisplayPanel";
+import {
+  calculateAggregatePower,
+  getActivePowerDimension,
+} from "../../../src/utils/powerUtils";
+import { POWER_PROFILES } from "../../../shared/powerProfiles";
 import {
   mainPowerConstraints,
   subPowerConstraints,
@@ -89,6 +95,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 
 // Utility function to remove power score references from text (but preserve "power" used in context)
@@ -159,6 +176,9 @@ export default function HomePage() {
     mainStakeholder: string;
     subStakeholderKey: string;
   } | null>(null);
+  const [powerPanelStakeholder, setPowerPanelStakeholder] = useState<string | null>(null);
+  const [powerPanelOpen, setPowerPanelOpen] = useState(false);
+  const [powerPanelHoverTimeout, setPowerPanelHoverTimeout] = useState<NodeJS.Timeout | null>(null);
 
   // Detect mobile viewport - check on every render for reliability
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -1650,6 +1670,44 @@ export default function HomePage() {
                         const iconSize = circleRadius * 1.2;
                         // Always show icon since we have baseline positioning
                         const showIcon = true;
+                        
+                        // Get stakeholder ID from name
+                        const getStakeholderIdFromName = (name: string, currentViewMode: string): string => {
+                          if (currentViewMode === "main") {
+                            return name.toLowerCase();
+                          }
+                          // For sub-stakeholders, map the display name to the key
+                          const nameToKeyMap: Record<string, string> = {
+                            "Medicare": "medicare",
+                            "Medicaid": "medicaid",
+                            "Uninsured": "uninsured",
+                            "Commercial": "private-insured",
+                            "Advocacy": "advocacy",
+                            "Hospitals": "hospital-systems",
+                            "Physicians": "independent-physicians",
+                            "Behavioral": "behavioral",
+                            "Post-Acute": "post-acute",
+                            "Ambulatory": "ambulatory",
+                            "Insurers": "insurers",
+                            "Employers": "employers",
+                            "PBMs": "pbms",
+                            "Gov Programs": "gov-programs",
+                            "Brokers": "brokers",
+                            "Program Admin": "program-admin",
+                            "Regulatory": "regulatory",
+                            "Public Health": "public-health",
+                            "Policy": "policy",
+                            "State/Local": "state-local",
+                            "Pharma": "pharma",
+                            "Devices": "devices",
+                            "Health IT": "health-it",
+                            "Digital": "digital",
+                            "Services": "services",
+                          };
+                          return nameToKeyMap[name] || name.toLowerCase().replace(/ /g, "-");
+                        };
+                        
+                        const stakeholderId = getStakeholderIdFromName(item.stakeholder, viewMode);
 
                         return (
                           <g key={item.stakeholder}>
@@ -1669,7 +1727,7 @@ export default function HomePage() {
                               }}
                             />
 
-                            {/* Circle at endpoint */}
+                            {/* Circle at endpoint - Interactive for power panel */}
                             <circle
                               cx={endX}
                               cy={endY}
@@ -1678,9 +1736,34 @@ export default function HomePage() {
                               opacity={0.9}
                               filter="url(#iconShadow)"
                               style={{
+                                cursor: "pointer",
                                 transition:
                                   "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
                               }}
+                              onMouseEnter={() => {
+                                if (!isMobile) {
+                                  // Desktop: hover with 300ms delay
+                                  const timeout = setTimeout(() => {
+                                    setPowerPanelStakeholder(stakeholderId);
+                                    setPowerPanelOpen(true);
+                                  }, 300);
+                                  setPowerPanelHoverTimeout(timeout);
+                                }
+                              }}
+                              onMouseLeave={() => {
+                                if (!isMobile && powerPanelHoverTimeout) {
+                                  clearTimeout(powerPanelHoverTimeout);
+                                  setPowerPanelHoverTimeout(null);
+                                }
+                              }}
+                              onClick={() => {
+                                if (isMobile) {
+                                  // Mobile: tap to lock panel open
+                                  setPowerPanelStakeholder(stakeholderId);
+                                  setPowerPanelOpen(true);
+                                }
+                              }}
+                              data-testid={`power-dot-${stakeholderId}`}
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
@@ -2321,6 +2404,169 @@ export default function HomePage() {
           onClose={() => setDetailDialogOpen(null)}
         />
       )}
+
+      {/* Power Display Panel - Desktop (Popover) and Mobile (Sheet) */}
+      {powerPanelStakeholder && currentScenario && (() => {
+        const stakeholderId = powerPanelStakeholder;
+        
+        // Get icon and name
+        const iconMap: Record<string, any> = {
+          patients: Users,
+          providers: Building2,
+          payers: CreditCard,
+          government: Landmark,
+          suppliers: Package,
+          medicare: Heart,
+          medicaid: UserCheck,
+          uninsured: UserX,
+          "private-insured": Shield,
+          advocacy: Megaphone,
+          "hospital-systems": Hospital,
+          "independent-physicians": Stethoscope,
+          behavioral: Brain,
+          "post-acute": Bed,
+          ambulatory: Activity,
+          insurers: Shield,
+          employers: Building,
+          pbms: Pill,
+          "gov-programs": BadgeDollarSign,
+          brokers: Handshake,
+          "program-admin": FileText,
+          regulatory: Scale,
+          "public-health": HeartPulse,
+          policy: BookOpen,
+          "state-local": MapPin,
+          pharma: Tablets,
+          devices: Syringe,
+          "health-it": Laptop,
+          digital: Smartphone,
+          services: Wrench,
+        };
+        const IconComponent = iconMap[stakeholderId] || Package;
+        
+        // Get stakeholder name
+        const nameMap: Record<string, string> = {
+          patients: "Patients",
+          providers: "Providers",
+          payers: "Payers",
+          government: "Government",
+          suppliers: "Suppliers",
+          medicare: "Medicare",
+          medicaid: "Medicaid",
+          uninsured: "Uninsured",
+          "private-insured": "Private Insured",
+          advocacy: "Advocacy",
+          "hospital-systems": "Hospital Systems",
+          "independent-physicians": "Independent Physicians",
+          behavioral: "Behavioral",
+          "post-acute": "Post-Acute",
+          ambulatory: "Ambulatory",
+          insurers: "Insurers",
+          employers: "Employers",
+          pbms: "PBMs",
+          "gov-programs": "Gov Programs",
+          brokers: "Brokers",
+          "program-admin": "Program Admin",
+          regulatory: "Regulatory",
+          "public-health": "Public Health",
+          policy: "Policy",
+          "state-local": "State/Local",
+          pharma: "Pharma",
+          devices: "Devices",
+          "health-it": "Health IT",
+          digital: "Digital",
+          services: "Services",
+        };
+        const stakeholderName = nameMap[stakeholderId] || stakeholderId;
+        
+        // Calculate power profile
+        let powerProfile: any;
+        if (viewMode === "main") {
+          // Aggregate power for main stakeholders
+          powerProfile = calculateAggregatePower(stakeholderId, currentPower);
+        } else {
+          // Individual sub-stakeholder power
+          const mainStakeholder = viewMode;
+          const subProfile = POWER_PROFILES[mainStakeholder]?.sub?.[stakeholderId];
+          if (!subProfile) return null;
+          
+          // Ensure we have a PowerProfile object
+          const currentPowerValue = currentPower[stakeholderId];
+          if (currentPowerValue && typeof currentPowerValue === 'object') {
+            powerProfile = currentPowerValue;
+          } else {
+            powerProfile = subProfile;
+          }
+        }
+        
+        // Get active dimension
+        const activeDimension = getActivePowerDimension(currentScenario.scenarioType);
+        
+        // Get theoretical and actual impacts
+        let theoreticalImpact = 0;
+        let actualImpact = 0;
+        let justification = "";
+        
+        if (viewMode === "main") {
+          theoreticalImpact = currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholderId] || 0;
+          actualImpact = currentScenario.impacts?.[timeframe]?.[stakeholderId]?.score || 0;
+          justification = currentScenario.justifications?.[timeframe]?.[stakeholderId] || "";
+        } else {
+          const subData = currentScenario.subStakeholders?.[viewMode];
+          theoreticalImpact = subData?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || 0;
+          actualImpact = subData?.impacts?.[timeframe]?.[stakeholderId]?.score || 0;
+          justification = subData?.justifications?.[timeframe]?.[stakeholderId] || "";
+        }
+        
+        // Strip power references from justification
+        justification = stripPowerReferences(justification);
+        
+        // Get icon color
+        const iconColor = getScoreGradientColor(actualImpact);
+        
+        const panelContent = (
+          <PowerDisplayPanel
+            stakeholderName={stakeholderName}
+            stakeholderIcon={IconComponent}
+            scenarioType={currentScenario.scenarioType}
+            activeDimension={activeDimension}
+            powerProfile={powerProfile}
+            theoreticalImpact={theoreticalImpact}
+            actualImpact={actualImpact}
+            justification={justification}
+            iconColor={iconColor}
+          />
+        );
+        
+        if (isMobile) {
+          // Mobile: Sheet (drawer from bottom)
+          return (
+            <Sheet open={powerPanelOpen} onOpenChange={setPowerPanelOpen}>
+              <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle className="sr-only">Power Details</SheetTitle>
+                </SheetHeader>
+                {panelContent}
+              </SheetContent>
+            </Sheet>
+          );
+        } else {
+          // Desktop: Popover (hover near cursor)
+          return (
+            <Popover open={powerPanelOpen} onOpenChange={setPowerPanelOpen}>
+              <PopoverContent 
+                className="w-auto p-0" 
+                side="top"
+                align="center"
+                onMouseEnter={() => setPowerPanelOpen(true)}
+                onMouseLeave={() => setPowerPanelOpen(false)}
+              >
+                {panelContent}
+              </PopoverContent>
+            </Popover>
+          );
+        }
+      })()}
     </div>
   );
 }
