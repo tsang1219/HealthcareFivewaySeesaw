@@ -18,12 +18,15 @@ export const SCENARIO_TYPE_TO_POWER_DIMENSION: Record<string, keyof PowerProfile
  * @returns The power-adjusted actual impact
  */
 export function calculateActualImpact(theoreticalImpact: number, powerLevel: number): number {
+  // Ensure powerLevel is an integer
+  const power = Math.round(powerLevel);
+  
   if (theoreticalImpact > 0) {
     // Positive impacts: higher power captures more benefit
-    return Math.round(theoreticalImpact * (powerLevel / 10));
+    return Math.round(theoreticalImpact * (power / 10));
   } else if (theoreticalImpact < 0) {
     // Negative impacts: higher power avoids more harm
-    return Math.round(theoreticalImpact * (1 - powerLevel / 10));
+    return Math.round(theoreticalImpact * (1 - power / 10));
   }
   return 0;
 }
@@ -53,12 +56,12 @@ export function getRelevantPowerLevel(
   // If no scenario type, use overall weighted average
   if (!scenarioType || !SCENARIO_TYPE_TO_POWER_DIMENSION[scenarioType]) {
     // Use weighted average: policy (40%), market (30%), operational (20%), public (10%)
-    return Math.round(
+    const weightedAverage = 
       profile.policyPower * 0.4 +
       profile.marketPower * 0.3 +
       profile.operationalPower * 0.2 +
-      profile.publicPower * 0.1
-    );
+      profile.publicPower * 0.1;
+    return Math.round(weightedAverage);
   }
 
   // Get the specific power dimension for this scenario type
