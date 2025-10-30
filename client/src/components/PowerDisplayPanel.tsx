@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
 import {
@@ -89,9 +90,9 @@ export function PowerDisplayPanel({
               data-testid={`power-dimension-${dimension}`}
             >
               <div className="flex items-center justify-between">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="flex items-center gap-1">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <div className="flex items-center gap-1 cursor-pointer">
                       <span
                         className={`text-xs ${isActive ? "font-semibold" : "font-normal"}`}
                         style={isActive ? { color } : {}}
@@ -102,11 +103,11 @@ export function PowerDisplayPanel({
                         <Info className="w-3 h-3 cursor-help" style={{ color }} />
                       )}
                     </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" className="max-w-xs">
+                  </PopoverTrigger>
+                  <PopoverContent side="right" className="max-w-xs w-64">
                     <p className="text-xs">{description}</p>
-                  </TooltipContent>
-                </Tooltip>
+                  </PopoverContent>
+                </Popover>
                 <span className={`text-xs ${isActive ? "font-bold" : ""}`}>
                   {value}/10
                 </span>
