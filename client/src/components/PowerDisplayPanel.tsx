@@ -2,7 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Info } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Info, Pin } from "lucide-react";
+import { useState } from "react";
 import {
   POWER_DIMENSION_COLORS,
   POWER_DIMENSION_LABELS,
@@ -42,7 +44,21 @@ export function PowerDisplayPanel({
     "publicPower",
   ];
 
+  const [pinnedDimensions, setPinnedDimensions] = useState<Set<keyof PowerProfile>>(new Set());
+
   const impactReduction = calculateImpactReduction(theoreticalImpact, actualImpact);
+
+  const togglePin = (dimension: keyof PowerProfile) => {
+    setPinnedDimensions((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(dimension)) {
+        newSet.delete(dimension);
+      } else {
+        newSet.add(dimension);
+      }
+      return newSet;
+    });
+  };
 
   return (
     <div className="p-4 space-y-3 max-w-sm" data-testid="power-display-panel">
@@ -90,7 +106,7 @@ export function PowerDisplayPanel({
               data-testid={`power-dimension-${dimension}`}
             >
               <div className="flex items-center justify-between">
-                <Popover>
+                <Popover open={pinnedDimensions.has(dimension) ? true : undefined}>
                   <PopoverTrigger asChild>
                     <div className="flex items-center gap-1 cursor-pointer">
                       <span
@@ -105,7 +121,20 @@ export function PowerDisplayPanel({
                     </div>
                   </PopoverTrigger>
                   <PopoverContent side="right" className="max-w-xs w-64">
-                    <p className="text-xs">{description}</p>
+                    <div className="space-y-2">
+                      <p className="text-xs">{description}</p>
+                      <div className="flex justify-end">
+                        <Button
+                          variant={pinnedDimensions.has(dimension) ? "default" : "ghost"}
+                          size="sm"
+                          className="h-6 text-xs gap-1"
+                          onClick={() => togglePin(dimension)}
+                        >
+                          <Pin className="w-3 h-3" />
+                          {pinnedDimensions.has(dimension) ? "Pinned" : "Pin"}
+                        </Button>
+                      </div>
+                    </div>
                   </PopoverContent>
                 </Popover>
                 <span className={`text-xs ${isActive ? "font-bold" : ""}`}>
