@@ -59,6 +59,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { SUB_STAKEHOLDER_DETAILS } from "../../../shared/subStakeholderDetails";
 import { SubStakeholderDetailDialog } from "@/components/SubStakeholderDetailDialog";
 import { PowerDisplayPanel } from "@/components/PowerDisplayPanel";
+import { ImpactScoreLegend } from "@/components/ImpactScoreLegend";
 import {
   calculateAggregatePower,
   getActivePowerDimension,
@@ -1313,6 +1314,7 @@ export default function HomePage() {
                       {currentScenario.name}
                     </h2>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <ImpactScoreLegend />
                       {currentScenario.confidenceLevel && (
                         <div className="inline-block px-1.5 md:px-2 py-0.5 bg-muted rounded text-xs">
                           <span className="font-medium">
