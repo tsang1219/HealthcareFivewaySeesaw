@@ -8,6 +8,7 @@ db.exec(`
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     description TEXT NOT NULL,
+    scenario_type TEXT,
     change_type TEXT NOT NULL,
     change_drivers TEXT NOT NULL,
     scope TEXT NOT NULL,
@@ -20,7 +21,7 @@ db.exec(`
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id)
   );
-  
+
   CREATE TABLE IF NOT EXISTS main_impacts (
     scenario_id TEXT NOT NULL,
     stakeholder TEXT NOT NULL,
@@ -30,7 +31,7 @@ db.exec(`
     PRIMARY KEY (scenario_id, stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE TABLE IF NOT EXISTS main_justifications (
     scenario_id TEXT NOT NULL,
     stakeholder TEXT NOT NULL,
@@ -39,7 +40,7 @@ db.exec(`
     PRIMARY KEY (scenario_id, stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE TABLE IF NOT EXISTS sub_impacts (
     scenario_id TEXT NOT NULL,
     parent_stakeholder TEXT NOT NULL,
@@ -50,7 +51,7 @@ db.exec(`
     PRIMARY KEY (scenario_id, parent_stakeholder, sub_stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE TABLE IF NOT EXISTS sub_justifications (
     scenario_id TEXT NOT NULL,
     parent_stakeholder TEXT NOT NULL,
@@ -60,7 +61,7 @@ db.exec(`
     PRIMARY KEY (scenario_id, parent_stakeholder, sub_stakeholder, timeframe),
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE TABLE IF NOT EXISTS insights (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     scenario_id TEXT NOT NULL,
@@ -70,13 +71,13 @@ db.exec(`
     timeframe TEXT,
     FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE INDEX IF NOT EXISTS idx_main_impacts_scenario ON main_impacts(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_main_justifications_scenario ON main_justifications(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_sub_impacts_scenario ON sub_impacts(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_sub_justifications_scenario ON sub_justifications(scenario_id);
   CREATE INDEX IF NOT EXISTS idx_insights_scenario ON insights(scenario_id);
-  
+
   CREATE TABLE IF NOT EXISTS power_scenarios (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -89,7 +90,7 @@ db.exec(`
     suppliers_power INTEGER NOT NULL CHECK(suppliers_power BETWEEN 1 AND 10),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
-  
+
   CREATE TABLE IF NOT EXISTS power_relationships (
     power_scenario_id TEXT NOT NULL,
     stakeholder_id TEXT NOT NULL,
@@ -99,7 +100,7 @@ db.exec(`
     PRIMARY KEY (power_scenario_id, stakeholder_id),
     FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE TABLE IF NOT EXISTS power_justifications (
     power_scenario_id TEXT NOT NULL,
     stakeholder_id TEXT NOT NULL,
@@ -109,7 +110,7 @@ db.exec(`
     PRIMARY KEY (power_scenario_id, stakeholder_id, power_level, timeframe),
     FOREIGN KEY (power_scenario_id) REFERENCES power_scenarios(id) ON DELETE CASCADE
   );
-  
+
   CREATE INDEX IF NOT EXISTS idx_power_relationships_scenario ON power_relationships(power_scenario_id);
   CREATE INDEX IF NOT EXISTS idx_power_justifications_scenario ON power_justifications(power_scenario_id);
   CREATE INDEX IF NOT EXISTS idx_scenarios_power_scenario ON scenarios(power_scenario_id);
@@ -146,7 +147,7 @@ try {
 
 // Migration: Add category column if it doesn't exist
 try {
-  db.prepare(`ALTER TABLE scenarios ADD COLUMN category TEXT DEFAULT 'Regulatory-Driven'`).run();
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN category TEXT DEFAULT 'User-Generated'`).run();
   console.log('[Migration] Added category column to scenarios table');
 } catch (e: any) {
   if (!e.message.includes('duplicate column')) {
@@ -160,38 +161,48 @@ try {
   // Column already exists
 }
 
+// Migration: Add scenario_type column if it doesn't exist
+try {
+  db.prepare(`ALTER TABLE scenarios ADD COLUMN scenario_type TEXT`).run();
+  console.log('[Migration] Added scenario_type column to scenarios table');
+} catch (e: any) {
+  if (!e.message.includes('duplicate column')) {
+    console.error('[Migration] Error adding scenario_type column:', e);
+  }
+}
+
 // Migration function: Reverse-engineer theoretical impacts for pre-seeded scenarios
 function migrateTheoreticalImpacts() {
   const allScenarios = db.prepare('SELECT id, theoretical_impacts, default_power FROM scenarios').all() as any[];
   console.log(`[DEBUG] Total scenarios in DB: ${allScenarios.length}`);
   console.log(`[DEBUG] Sample scenario data:`, allScenarios[0]);
-  
+
   const scenarios = db.prepare('SELECT id FROM scenarios WHERE theoretical_impacts IS NULL').all() as any[];
   console.log(`[DEBUG] Scenarios needing migration (theoretical_impacts IS NULL): ${scenarios.length}`);
-  
+
   if (scenarios.length === 0) {
     console.log('[DEBUG] No scenarios to migrate - all have theoretical_impacts populated');
     return;
   }
-  
+
   console.log(`Migrating ${scenarios.length} scenarios to add theoretical impacts...`);
-  
+
   scenarios.forEach(({ id }) => {
     const mainImpacts = db.prepare(
       'SELECT stakeholder, timeframe, score, power FROM main_impacts WHERE scenario_id = ?'
     ).all(id) as any[];
-    
+
     const subImpacts = db.prepare(
       'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power FROM sub_impacts WHERE scenario_id = ?'
     ).all(id) as any[];
-    
+
     // Reverse-engineer theoretical impacts from stored scores and powers
     const theoreticalImpacts: any = { immediate: {}, fiveYear: {}, tenYear: {} };
     const defaultPower: any = {};
-    
+
     mainImpacts.forEach(row => {
       const { stakeholder, timeframe, score, power } = row;
-      
+
       // Reverse the power formula to get theoretical impact
       let theoretical: number;
       if (score > 0) {
@@ -204,24 +215,24 @@ function migrateTheoreticalImpacts() {
       } else {
         theoretical = 0;
       }
-      
+
       theoreticalImpacts[timeframe][stakeholder] = theoretical;
-      
+
       // Store default power (use first timeframe encountered)
       if (!defaultPower[stakeholder]) {
         defaultPower[stakeholder] = power;
       }
     });
-    
+
     // For sub-stakeholders, we'll just use the stored scores as theoretical (simpler approach)
     // since the primary use case is adjusting main stakeholder power
-    
+
     // Update the scenario with theoretical impacts and default power
     db.prepare(
       'UPDATE scenarios SET theoretical_impacts = ?, default_power = ? WHERE id = ?'
     ).run(JSON.stringify(theoreticalImpacts), JSON.stringify(defaultPower), id);
   });
-  
+
   console.log('Migration complete!');
 }
 
@@ -244,38 +255,73 @@ export class MemStorage implements IStorage {
   loadScenario(scenarioId: string) {
     const scenario = db.prepare('SELECT * FROM scenarios WHERE id = ?').get(scenarioId) as any;
     if (!scenario) throw new Error(`Scenario ${scenarioId} not found`);
-    
+
     const mainImpacts = db.prepare(
       'SELECT stakeholder, timeframe, score, power FROM main_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
-    
+
     const mainJusts = db.prepare(
       'SELECT stakeholder, timeframe, justification FROM main_justifications WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
-    
+
     const subImpacts = db.prepare(
       'SELECT parent_stakeholder, sub_stakeholder, timeframe, score, power FROM sub_impacts WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
-    
+
     const subJusts = db.prepare(
       'SELECT parent_stakeholder, sub_stakeholder, timeframe, justification FROM sub_justifications WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
-    
+
     const insights = db.prepare(
       'SELECT insight_type, description, significance, timeframe FROM insights WHERE scenario_id = ?'
     ).all(scenarioId) as any[];
-    
+
     const impacts: any = { immediate: {}, fiveYear: {}, tenYear: {} };
     const justifications: any = { immediate: {}, fiveYear: {}, tenYear: {} };
+
+    const theoreticalImpactsData = scenario.theoretical_impacts ? JSON.parse(scenario.theoretical_impacts) : null;
+    const scenarioType = scenario.scenario_type;
+
+    // Power adjustment function
+    const calculateActualImpact = (theoreticalImpact: number, powerLevel: number): number => {
+      if (theoreticalImpact > 0) {
+        return theoreticalImpact * (powerLevel / 10);
+      } else if (theoreticalImpact < 0) {
+        return theoreticalImpact * (1 - powerLevel / 10);
+      }
+      return 0;
+    };
+
+    // Map scenario types to power levels
+    const scenarioPowerMap: { [key: string]: number } = {
+      policy: 10, // Example: policy has high power
+      market: 8,  // Example: market has significant power
+      technology: 6, // Example: technology has moderate power
+      crisis: 4,   // Example: crisis has lower power
+      default: 5 // Default power level
+    };
+
+    const getPowerLevel = (type: string | undefined): number => {
+      return scenarioPowerMap[type] || scenarioPowerMap.default;
+    };
     
+    const currentPowerLevel = getPowerLevel(scenarioType);
+
     mainImpacts.forEach(row => {
-      impacts[row.timeframe][row.stakeholder] = { score: row.score, power: row.power };
+      const theoretical = theoreticalImpactsData?.[row.timeframe]?.[row.stakeholder] ?? row.score;
+      const actualImpact = calculateActualImpact(theoretical, currentPowerLevel);
+
+      impacts[row.timeframe][row.stakeholder] = {
+        score: actualImpact, // Use actual impact for display
+        power: row.power,
+        theoretical: theoretical, // Store theoretical impact
+      };
     });
-    
+
     mainJusts.forEach(row => {
       justifications[row.timeframe][row.stakeholder] = row.justification;
     });
-    
+
     const subStakeholders: any = {
       patients: { impacts: { immediate: {}, fiveYear: {}, tenYear: {} }, justifications: { immediate: {}, fiveYear: {}, tenYear: {} } },
       providers: { impacts: { immediate: {}, fiveYear: {}, tenYear: {} }, justifications: { immediate: {}, fiveYear: {}, tenYear: {} } },
@@ -283,25 +329,26 @@ export class MemStorage implements IStorage {
       government: { impacts: { immediate: {}, fiveYear: {}, tenYear: {} }, justifications: { immediate: {}, fiveYear: {}, tenYear: {} } },
       suppliers: { impacts: { immediate: {}, fiveYear: {}, tenYear: {} }, justifications: { immediate: {}, fiveYear: {}, tenYear: {} } }
     };
-    
+
     subImpacts.forEach(row => {
       subStakeholders[row.parent_stakeholder].impacts[row.timeframe][row.sub_stakeholder] = { score: row.score, power: row.power };
     });
-    
+
     subJusts.forEach(row => {
       subStakeholders[row.parent_stakeholder].justifications[row.timeframe][row.sub_stakeholder] = row.justification;
     });
-    
+
     return {
       id: scenario.id,
       name: scenario.name,
       description: scenario.description,
+      scenarioType: scenario.scenario_type,
       changeType: scenario.change_type,
       changeDrivers: scenario.change_drivers.split(';'),
       scope: scenario.scope,
       confidenceLevel: scenario.confidence_level,
       confidenceReasoning: scenario.confidence_reasoning,
-      theoreticalImpacts: scenario.theoretical_impacts ? JSON.parse(scenario.theoretical_impacts) : null,
+      theoreticalImpacts: theoreticalImpactsData,
       defaultPower: scenario.default_power ? JSON.parse(scenario.default_power) : null,
       tradeOffMatrix: scenario.trade_off_matrix ? JSON.parse(scenario.trade_off_matrix) : null,
       powerScenarioId: scenario.power_scenario_id,
@@ -321,15 +368,16 @@ export class MemStorage implements IStorage {
   saveScenario(scenario: any) {
     const insert = db.transaction(() => {
       db.prepare(`
-        INSERT OR REPLACE INTO scenarios (id, name, description, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix, power_scenario_id, category)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO scenarios (id, name, description, scenario_type, change_type, change_drivers, scope, confidence_level, confidence_reasoning, theoretical_impacts, default_power, trade_off_matrix, power_scenario_id, category)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         scenario.id,
         scenario.name,
         scenario.description,
-        scenario.changeType || 'policy', // Default to 'policy' if not provided
+        scenario.scenarioType || null,
+        scenario.changeType,
         scenario.changeDrivers.join(';'),
-        scenario.scope,
+        scenario.scope || 'National',
         scenario.confidenceLevel || null,
         scenario.confidenceReasoning || null,
         scenario.theoreticalImpacts ? JSON.stringify(scenario.theoreticalImpacts) : null,
@@ -338,29 +386,30 @@ export class MemStorage implements IStorage {
         scenario.powerScenarioId || null,
         scenario.category || 'User-Generated'
       );
-      
+
       db.prepare('DELETE FROM main_impacts WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM main_justifications WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM sub_impacts WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM sub_justifications WHERE scenario_id = ?').run(scenario.id);
       db.prepare('DELETE FROM insights WHERE scenario_id = ?').run(scenario.id);
-      
+
       const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?)');
       const justStmt = db.prepare('INSERT INTO main_justifications VALUES (?, ?, ?, ?)');
       const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?)');
       const subJustStmt = db.prepare('INSERT INTO sub_justifications VALUES (?, ?, ?, ?, ?)');
       const insightStmt = db.prepare('INSERT INTO insights (scenario_id, insight_type, description, significance, timeframe) VALUES (?, ?, ?, ?, ?)');
-      
+
       ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+        // Store theoretical impacts, and actual impacts based on default power
         Object.entries(scenario.impacts[timeframe]).forEach(([stakeholder, data]: [string, any]) => {
           const power = data.power || 5; // Default to medium power if missing
-          impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power);
+          impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power); // data.score is the actual impact
         });
         Object.entries(scenario.justifications[timeframe]).forEach(([stakeholder, text]: [string, any]) => {
           justStmt.run(scenario.id, stakeholder, timeframe, text);
         });
       });
-      
+
       Object.entries(scenario.subStakeholders).forEach(([parent, data]: [string, any]) => {
         ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
           Object.entries(data.impacts[timeframe]).forEach(([sub, subData]: [string, any]) => {
@@ -372,12 +421,12 @@ export class MemStorage implements IStorage {
           });
         });
       });
-      
+
       scenario.insights.forEach((insight: any) => {
         insightStmt.run(scenario.id, insight.type, insight.description, insight.significance, insight.timeframe || null);
       });
     });
-    
+
     insert();
   }
 

@@ -29,11 +29,11 @@ export interface Scenario {
 }
 
 export interface StakeholderImpacts {
-  patients: { score: number; power: number };
-  providers: { score: number; power: number };
-  payers: { score: number; power: number };
-  government: { score: number; power: number };
-  suppliers: { score: number; power: number };
+  patients: { score: number; power: number; theoretical?: number };
+  providers: { score: number; power: number; theoretical?: number };
+  payers: { score: number; power: number; theoretical?: number };
+  government: { score: number; power: number; theoretical?: number };
+  suppliers: { score: number; power: number; theoretical?: number };
 }
 
 export interface StakeholderJustifications {
@@ -46,9 +46,9 @@ export interface StakeholderJustifications {
 
 export interface SubStakeholderData {
   impacts: {
-    immediate: Record<string, { score: number; power: number }>;
-    fiveYear: Record<string, { score: number; power: number }>;
-    tenYear: Record<string, { score: number; power: number }>;
+    immediate: Record<string, { score: number; power: number; theoretical?: number }>;
+    fiveYear: Record<string, { score: number; power: number; theoretical?: number }>;
+    tenYear: Record<string, { score: number; power: number; theoretical?: number }>;
   };
   justifications: {
     immediate: Record<string, string>;
