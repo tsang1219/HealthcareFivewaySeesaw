@@ -1,0 +1,94 @@
+
+Add interactive power display when users interact with stakeholder dots on the seesaw:
+
+INTERACTION PATTERN:
+- Desktop: Hover over stakeholder dot → power tooltip appears after 300ms
+- Mobile: Tap stakeholder dot → power panel locks in place, tap elsewhere to close
+- Works for BOTH main view (5 stakeholders) and drill-down view (5 sub-stakeholders)
+
+WHAT TO SHOW:
+When user interacts with a stakeholder dot, display a panel containing:
+
+1. Header: Stakeholder name + icon
+2. Current scenario type badge (e.g., "POLICY SCENARIO")
+3. Active power dimension (highlighted): "[Policy Power: 8/10]" with visual bar
+4. Inactive dimensions (grayed): Market, Operational, Public (show values but non-interactive)
+5. Impact comparison:
+   - "Theoretical: +7" 
+   - "Actual: +2"
+   - Small explainer: "Strong policy power reduces negative impact by 75%"
+6. Current justification text
+
+POSITIONING:
+- Try to position near the stakeholder dot but avoid covering the seesaw center
+- If it would overlap with existing justification cards, replace that card temporarily
+- On mobile, panel slides up from bottom as a drawer
+
+AGGREGATE POWER:
+Yes, main stakeholders (Payers, Providers, etc.) should show their aggregate power score - calculate as average of their 5 sub-stakeholders' power in that dimension. 
+
+For example:
+Payers aggregate policyPower = average of (insurers: 9, employers: 7, pbms: 8, govPrograms: 10, brokers: 5) = 7.8
+
+Store both:
+- Main stakeholder aggregate power (for main view)
+- Individual sub-stakeholder power (for drill-down view)
+
+VISUAL DESIGN:
+- Active dimension: Bold, colored bar (blue for policy, green for market, purple for operational, orange for public)
+- Inactive dimensions: Gray, 50% opacity, smaller text
+- Add small "Why does this matter?" tooltip explaining why this dimension is active
+- Smooth fade in/out animations (300ms)
+
+Create this in a new component called PowerDisplayPanel that can be reused for both main and sub-stakeholder views.
+```
+
+---
+
+## Updated Phase 5
+```
+Phase 5: Make Power Interactive with Sliders
+
+Add ability to adjust the active power dimension:
+
+WHEN POWER PANEL IS OPEN:
+1. Add a slider/stepper control ONLY for the active power dimension (0-10)
+2. Other 3 dimensions remain read-only (grayed out with lock icon)
+3. As user drags slider:
+   - Recalculate actualImpact using new power value in real-time
+   - Animate stakeholder dot smoothly moving to new position on seesaw
+   - Update "Actual: X" value in the panel
+   - Debounce recalculation by 150ms to avoid lag
+
+VISUAL FEEDBACK:
+- Show what changed: "Theoretical: +7 → Actual: +5 (was +2)"
+- Justification text changes to: "[Power adjusted - refresh to update explanation]"
+- Add small "Refresh Explanation" button (⟳ icon) that calls AI for new justification
+
+USER ACTIONS:
+- "Reset" button: Restore baseline power for this stakeholder
+- "Reset All" button: Restore all stakeholders to baseline (in scenario controls area)
+- Power changes are temporary - regenerating a new scenario resets to baseline
+
+DRILL-DOWN VIEW:
+When in sub-stakeholder view (e.g., viewing 5 types of Payers):
+- Each sub-stakeholder has independent power that can be adjusted
+- Main stakeholder aggregate power updates automatically as average
+- Show small indicator: "Main: Payers aggregate policy power is now 8.2 (was 7.8)"
+
+Don't implement AI justification refresh yet - just update the numbers and positions.
+Why This Works Better
+Space efficiency: You're replacing the existing justification card location instead of adding more UI clutter
+
+Mobile-friendly: Tap-to-lock pattern is standard mobile UX (like Instagram story interactions)
+
+Contextual: Power only shows when you're actively looking at a stakeholder, not competing for attention
+
+Drill-down compatible: Same interaction pattern works for both views - users learn it once
+
+Progressive disclosure: You see impact numbers first, power details on demand, AI refresh only if you want it
+
+The key insight: The seesaw dots ARE the navigation. Clicking them reveals the machinery underneath.
+
+
+
