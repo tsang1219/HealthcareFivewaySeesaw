@@ -85,10 +85,18 @@ FORMATTING RULES:
 - Avoid vague language - be definitive about impacts
 - Show WHY impacts occur, not just THAT they occur
 
+6. SCENARIO TYPE CLASSIFICATION:
+   Classify the scenario into one of these types:
+   - 'policy': Government regulations, legislation, federal/state programs (e.g., "Medicare negotiates drug prices")
+   - 'market': Corporate strategy, M&A, new market entrants (e.g., "Amazon enters primary care")
+   - 'technology': Technical innovation, AI/automation, digital disruption (e.g., "AI replaces radiologists")
+   - 'crisis': Public outcry, viral incidents, scandal-driven change (e.g., "Viral video of denied coverage")
+
 OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
 {
   "scenarioName": "Brief name (max 40 chars)",
   "scenarioDescription": "One sentence description",
+  "scenarioType": "policy|market|technology|crisis",
   "confidenceLevel": "high|medium|low",
   "confidenceReasoning": "1-2 sentence explanation",
   "impacts": {
@@ -201,6 +209,7 @@ async function generateScenario(formData: ScenarioFormData): Promise<Scenario> {
     id: `gen_${Date.now()}`,
     name: parsedData.scenarioName,
     description: parsedData.scenarioDescription,
+    scenarioType: parsedData.scenarioType,
     changeType: formData.changeType,
     changeDrivers: formData.changeDrivers,
     financialScale: formData.financialScale,

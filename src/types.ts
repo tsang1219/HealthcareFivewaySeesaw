@@ -2,6 +2,7 @@ export interface Scenario {
   id: string;
   name: string;
   description: string;
+  scenarioType?: 'policy' | 'market' | 'technology' | 'crisis';
   changeType: 'policy' | 'technology' | 'business' | 'market';
   changeDrivers: string[];
   financialScale: string;
