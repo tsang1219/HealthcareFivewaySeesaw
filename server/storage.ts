@@ -324,21 +324,21 @@ export class MemStorage implements IStorage {
     };
 
     const getPowerLevel = (type: string | undefined): number => {
-      return type ? (scenarioPowerMap[type] || scenarioPowerMap.default) : scenarioPowerMap.default;
+      return scenarioPowerMap[type] || scenarioPowerMap.default;
     };
-    
+
     const currentPowerLevel = getPowerLevel(scenarioType);
 
     // If there are main impacts in the database, use those
     if (mainImpacts.length > 0) {
       mainImpacts.forEach((row) => {
         let theoreticalValue = theoreticalImpactsData?.[row.timeframe]?.[row.stakeholder] ?? row.score;
-        
+
         // Handle both formats: theoretical_impacts can be a number OR an object with {score, power}
         const theoretical = typeof theoreticalValue === 'object' && theoreticalValue !== null 
           ? (theoreticalValue.score ?? row.score)
           : theoreticalValue;
-          
+
         const actualImpact = calculateActualImpact(theoretical, currentPowerLevel);
 
         impacts[row.timeframe][row.stakeholder] = {
@@ -353,21 +353,21 @@ export class MemStorage implements IStorage {
       const defaultPower = scenario.default_power ? JSON.parse(scenario.default_power) : {};
       const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
       const timeframes = ['immediate', 'fiveYear', 'tenYear'];
-      
+
       timeframes.forEach(timeframe => {
         stakeholders.forEach(stakeholder => {
           let theoreticalValue = theoreticalImpactsData[timeframe]?.[stakeholder] ?? 0;
-          
+
           // Handle both formats: theoretical_impacts can be a number OR an object with {score, power}
           const theoretical = typeof theoreticalValue === 'object' && theoreticalValue !== null
             ? (theoreticalValue.score ?? 0)
             : theoreticalValue;
-          
+
           const power = defaultPower[stakeholder] ?? 5;
-          
+
           // Apply power adjustment to theoretical impact
           const actualScore = calculateActualImpact(theoretical, power);
-          
+
           impacts[timeframe][stakeholder] = {
             score: Math.max(-10, Math.min(10, Math.round(actualScore))), // Clamp to -10..10 and ensure integer
             power: power,
@@ -464,17 +464,12 @@ export class MemStorage implements IStorage {
       const insightStmt = db.prepare('INSERT INTO insights (scenario_id, insight_type, description, significance, timeframe) VALUES (?, ?, ?, ?, ?)');
 
       ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
-        // Skip timeframes that don't exist (for on-demand loading)
-        if (!scenario.impacts[timeframe]) return;
-        
         // Store theoretical impacts, and actual impacts based on default power
         Object.entries(scenario.impacts[timeframe]).forEach(([stakeholder, data]: [string, any]) => {
           const power = data.power || 5; // Default to medium power if missing
           const mechanismLabel = data.mechanismLabel || null;
           impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power, mechanismLabel); // data.score is the actual impact
         });
-        
-        if (!scenario.justifications[timeframe]) return;
         Object.entries(scenario.justifications[timeframe]).forEach(([stakeholder, text]: [string, any]) => {
           justStmt.run(scenario.id, stakeholder, timeframe, text);
         });
@@ -482,16 +477,11 @@ export class MemStorage implements IStorage {
 
       Object.entries(scenario.subStakeholders).forEach(([parent, data]: [string, any]) => {
         ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
-          // Skip timeframes that don't exist for this sub-stakeholder
-          if (!data.impacts[timeframe]) return;
-          
           Object.entries(data.impacts[timeframe]).forEach(([sub, subData]: [string, any]) => {
             const power = subData.power || 5; // Default to medium power if missing
             const mechanismLabel = subData.mechanismLabel || null;
             subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score, power, mechanismLabel);
           });
-          
-          if (!data.justifications[timeframe]) return;
           Object.entries(data.justifications[timeframe]).forEach(([sub, text]: [string, any]) => {
             subJustStmt.run(scenario.id, parent, sub, timeframe, text);
           });
@@ -500,47 +490,6 @@ export class MemStorage implements IStorage {
 
       scenario.insights.forEach((insight: any) => {
         insightStmt.run(scenario.id, insight.type, insight.description, insight.significance, insight.timeframe || null);
-      });
-    });
-
-    insert();
-  }
-
-  addScenarioTimeframe(scenarioId: string, timeframe: 'immediate' | 'fiveYear' | 'tenYear', timeframeData: any) {
-    const insert = db.transaction(() => {
-      // Delete existing data for this timeframe
-      db.prepare('DELETE FROM main_impacts WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
-      db.prepare('DELETE FROM main_justifications WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
-      db.prepare('DELETE FROM sub_impacts WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
-      db.prepare('DELETE FROM sub_justifications WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
-
-      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?, ?)');
-      const justStmt = db.prepare('INSERT INTO main_justifications VALUES (?, ?, ?, ?)');
-      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?, ?)');
-      const subJustStmt = db.prepare('INSERT INTO sub_justifications VALUES (?, ?, ?, ?, ?)');
-
-      // Insert main stakeholder impacts and justifications
-      Object.entries(timeframeData.impacts).forEach(([stakeholder, data]: [string, any]) => {
-        const power = data.power || 5;
-        const mechanismLabel = data.mechanismLabel || null;
-        impactStmt.run(scenarioId, stakeholder, timeframe, data.score, power, mechanismLabel);
-      });
-
-      Object.entries(timeframeData.justifications).forEach(([stakeholder, text]: [string, any]) => {
-        justStmt.run(scenarioId, stakeholder, timeframe, text);
-      });
-
-      // Insert sub-stakeholder impacts and justifications
-      Object.entries(timeframeData.subStakeholders).forEach(([parent, data]: [string, any]) => {
-        Object.entries(data.impacts).forEach(([sub, subData]: [string, any]) => {
-          const power = subData.power || 5;
-          const mechanismLabel = subData.mechanismLabel || null;
-          subImpactStmt.run(scenarioId, parent, sub, timeframe, subData.score, power, mechanismLabel);
-        });
-
-        Object.entries(data.justifications).forEach(([sub, text]: [string, any]) => {
-          subJustStmt.run(scenarioId, parent, sub, timeframe, text);
-        });
       });
     });
 

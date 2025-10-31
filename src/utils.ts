@@ -11,15 +11,15 @@ export function getImpactColor(score: number): string {
 export function getScoreGradientColor(score: number): string {
   // Updated gradient: narrower neutral range (only exactly 0), more vibrant colors
   // Minor loss/win now show colors instead of gray
-  
+
   const clampedScore = Math.max(-10, Math.min(10, score));
-  
+
   if (clampedScore < -6) {
     // Big loss (-10 to -6): Clear red #EF4444 to medium-light red
     const normalized = (clampedScore + 10) / 4; // 0 to 1
     // From darker red #DC2626 to clear red #EF4444
-    return normalized < 0.5 
-      ? `rgb(220, 38, 38)` 
+    return normalized < 0.5
+      ? `rgb(220, 38, 38)`
       : `rgb(${Math.round(220 + (239 - 220) * (normalized - 0.5) * 2)}, ${Math.round(38 + (68 - 38) * (normalized - 0.5) * 2)}, ${Math.round(38 + (68 - 38) * (normalized - 0.5) * 2)})`;
   } else if (clampedScore < -3) {
     // Loss (-6 to -3): Medium red #F87171
@@ -133,55 +133,45 @@ export function getPowerLabel(power: number): string {
   return 'Very Weak';
 }
 
-export function formatChartData(scenario: any, timeframe: string, viewMode: string) {
-  if (viewMode === 'main') {
-    const impacts = scenario?.impacts?.[timeframe] || {};
-    return [
-      { 
-        stakeholder: 'Patients', 
-        score: impacts.patients?.score || 0,
-        power: impacts.patients?.power || DEFAULT_MAIN_POWER.patients,
-        mechanismLabel: impacts.patients?.mechanismLabel || null
-      },
-      { 
-        stakeholder: 'Providers', 
-        score: impacts.providers?.score || 0,
-        power: impacts.providers?.power || DEFAULT_MAIN_POWER.providers,
-        mechanismLabel: impacts.providers?.mechanismLabel || null
-      },
-      { 
-        stakeholder: 'Payers', 
-        score: impacts.payers?.score || 0,
-        power: impacts.payers?.power || DEFAULT_MAIN_POWER.payers,
-        mechanismLabel: impacts.payers?.mechanismLabel || null
-      },
-      { 
-        stakeholder: 'Government', 
-        score: impacts.government?.score || 0,
-        power: impacts.government?.power || DEFAULT_MAIN_POWER.government,
-        mechanismLabel: impacts.government?.mechanismLabel || null
-      },
-      { 
-        stakeholder: 'Suppliers', 
-        score: impacts.suppliers?.score || 0,
-        power: impacts.suppliers?.power || DEFAULT_MAIN_POWER.suppliers,
-        mechanismLabel: impacts.suppliers?.mechanismLabel || null
-      }
-    ];
-  }
-  
-  const subData = scenario?.subStakeholders?.[viewMode];
-  const config = SUB_STAKEHOLDER_CONFIG[viewMode];
-  
-  if (!subData || !config) return [];
-  
-  // Use the defined key order from SUB_STAKEHOLDER_CONFIG to ensure consistent ordering
-  return config.keys.map((key, i) => ({
-    stakeholder: config.names[i],
-    score: subData?.impacts?.[timeframe]?.[key]?.score || 0,
-    power: subData?.impacts?.[timeframe]?.[key]?.power || (DEFAULT_SUB_POWER as any)?.[viewMode]?.[key] || 5,
-    mechanismLabel: subData?.impacts?.[timeframe]?.[key]?.mechanismLabel || null
-  }));
+// Placeholder for MAIN_STAKEHOLDER_CONFIG which is assumed to be defined elsewhere
+const MAIN_STAKEHOLDER_CONFIG = {
+  keys: ['patients', 'providers', 'payers', 'government', 'suppliers'],
+  names: ['Patients', 'Providers', 'Payers', 'Government', 'Suppliers']
+};
+
+export function formatChartData(
+  scenario: any,
+  timeframe: "immediate" | "fiveYear" | "tenYear",
+  viewMode: string = "main",
+) {
+  const impacts =
+    viewMode === "main"
+      ? scenario.impacts[timeframe]
+      : scenario.subStakeholders?.[viewMode]?.impacts?.[timeframe] || {};
+
+  const config =
+    viewMode === "main" ? MAIN_STAKEHOLDER_CONFIG : SUB_STAKEHOLDER_CONFIG[viewMode];
+
+  if (!config) return [];
+
+  return config.keys.map((key: string, index: number) => {
+    const impact = impacts[key] || { score: 0, power: 5 };
+    const theoretical =
+      viewMode === "main"
+        ? scenario.theoreticalImpacts?.[timeframe]?.[key]
+        : scenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[key];
+
+    // Get mechanism label if available
+    const mechanismLabel = impact.mechanismLabel || getImpactLabel(impact.score);
+
+    return {
+      stakeholder: config.names[index],
+      score: impact.score,
+      power: impact.power,
+      theoretical: theoretical,
+      mechanismLabel: mechanismLabel,
+    };
+  });
 }
 
 export const LOADING_QUOTES = [
@@ -203,25 +193,25 @@ export function getRandomQuote(): string {
 
 export function validateAIResponse(data: any): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
-  
+
   if (!data.impacts || !data.justifications) {
     errors.push('Missing impacts or justifications');
   }
-  
+
   ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
     ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
       const score = data.impacts?.[timeframe]?.[stakeholder]?.score;
       if (typeof score !== 'number' || score < -10 || score > 10 || !Number.isInteger(score)) {
         errors.push(`Invalid ${stakeholder} score for ${timeframe}: ${score} (must be integer between -10 and 10)`);
       }
-      
+
       const just = data.justifications?.[timeframe]?.[stakeholder];
       if (!just || typeof just !== 'string') {
         errors.push(`Missing justification for ${stakeholder} ${timeframe}`);
       }
     });
   });
-  
+
   return { valid: errors.length === 0, errors };
 }
 
@@ -233,7 +223,7 @@ export function sanitizeAIResponse(data: any): any {
         // Ensure score is an integer between -10 and 10
         data.impacts[timeframe][stakeholder].score = Math.max(-10, Math.min(10, Math.round(score)));
       }
-      
+
       if (data.justifications?.[timeframe]?.[stakeholder]) {
         let just = data.justifications[timeframe][stakeholder];
         if (just.length > 300) {
@@ -242,7 +232,7 @@ export function sanitizeAIResponse(data: any): any {
       }
     });
   });
-  
+
   return data;
 }
 
