@@ -607,6 +607,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate a specific timeframe for an existing scenario
+  app.post('/api/scenarios/:id/generate-timeframe/:timeframe', async (req, res) => {
+    try {
+      const { id, timeframe } = req.params;
+
+      // Validate timeframe
+      if (!['immediate', 'fiveYear', 'tenYear'].includes(timeframe)) {
+        return res.status(400).json({ error: 'Invalid timeframe. Must be immediate, fiveYear, or tenYear' });
+      }
+
+      // Load the existing scenario
+      const scenario = storage.loadScenario(id);
+
+      // Check if this timeframe already has data
+      const existingImpacts = scenario.impacts?.[timeframe as 'immediate' | 'fiveYear' | 'tenYear'];
+      if (existingImpacts && Object.keys(existingImpacts).length > 0) {
+        // Already generated, return existing data
+        return res.json({
+          timeframe,
+          impacts: existingImpacts,
+          justifications: scenario.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+          subStakeholders: {
+            patients: {
+              impacts: scenario.subStakeholders.patients.impacts[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+              justifications: scenario.subStakeholders.patients.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear']
+            },
+            providers: {
+              impacts: scenario.subStakeholders.providers.impacts[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+              justifications: scenario.subStakeholders.providers.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear']
+            },
+            payers: {
+              impacts: scenario.subStakeholders.payers.impacts[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+              justifications: scenario.subStakeholders.payers.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear']
+            },
+            government: {
+              impacts: scenario.subStakeholders.government.impacts[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+              justifications: scenario.subStakeholders.government.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear']
+            },
+            suppliers: {
+              impacts: scenario.subStakeholders.suppliers.impacts[timeframe as 'immediate' | 'fiveYear' | 'tenYear'],
+              justifications: scenario.subStakeholders.suppliers.justifications[timeframe as 'immediate' | 'fiveYear' | 'tenYear']
+            }
+          }
+        });
+      }
+
+      // Validate API key
+      const apiKey = process.env.ANTHROPIC_API_KEY;
+      if (!apiKey) {
+        return res.status(500).json({ 
+          error: 'API key not configured. Please add ANTHROPIC_API_KEY to your environment secrets.' 
+        });
+      }
+
+      // Import the AI generation function
+      const { generateScenarioTimeframe } = await import('../src/ai');
+
+      // Create form data from existing scenario
+      const formData = {
+        changeType: scenario.changeType,
+        description: scenario.description,
+        changeDrivers: scenario.changeDrivers,
+        financialScale: (scenario as any).financialScale || 'medium' // Use stored value or default
+      };
+
+      console.log(`Generating ${timeframe} timeframe for scenario ${id}...`);
+
+      // Generate the timeframe data
+      const timeframeData = await generateScenarioTimeframe(formData, timeframe as 'immediate' | 'fiveYear' | 'tenYear');
+
+      // Save the timeframe data to the database
+      storage.addScenarioTimeframe(id, timeframe as 'immediate' | 'fiveYear' | 'tenYear', timeframeData);
+
+      res.json(timeframeData);
+    } catch (error) {
+      console.error('Timeframe generation error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // Generate sub-stakeholders for a specific main stakeholder
   app.post('/api/scenarios/:id/substakeholders/:stakeholder', async (req, res) => {
     try {

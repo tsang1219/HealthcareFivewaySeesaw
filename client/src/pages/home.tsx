@@ -198,6 +198,9 @@ export default function HomePage() {
   const [powerPanelStakeholder, setPowerPanelStakeholder] = useState<string | null>(null);
   const [powerPanelOpen, setPowerPanelOpen] = useState(false);
   const [powerPanelHoverTimeout, setPowerPanelHoverTimeout] = useState<NodeJS.Timeout | null>(null);
+  
+  // Timeframe caching for on-demand loading
+  const [timeframeCache, setTimeframeCache] = useState<Record<string, any>>({});
 
   // Detect mobile viewport - check on every render for reliability
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -570,6 +573,169 @@ export default function HomePage() {
           },
         },
       );
+    }
+  };
+
+  const handleTimeframeChange = async (newTimeframe: 'immediate' | 'fiveYear' | 'tenYear') => {
+    if (!currentScenario) return;
+    
+    // Create cache key for this scenario + timeframe
+    const cacheKey = `${currentScenario.id}_${newTimeframe}`;
+    
+    // Check if timeframe is already cached
+    if (timeframeCache[cacheKey]) {
+      // Data is cached, just switch timeframe
+      setTimeframe(newTimeframe);
+      return;
+    }
+    
+    // Check if the scenario already has this timeframe data loaded
+    const existingImpacts = currentScenario.impacts?.[newTimeframe];
+    if (existingImpacts && Object.keys(existingImpacts).length > 0) {
+      // Data exists in scenario, cache it and switch
+      setTimeframeCache(prev => ({
+        ...prev,
+        [cacheKey]: true
+      }));
+      setTimeframe(newTimeframe);
+      return;
+    }
+    
+    // Need to generate this timeframe - show loading modal
+    setIsGenerating(true);
+    setLoadingProgress(10);
+    
+    const timeframeLabels = {
+      immediate: 'Now',
+      fiveYear: '5-Year',
+      tenYear: '10-Year'
+    };
+    
+    const quotes = [
+      `Analyzing ${timeframeLabels[newTimeframe]} impacts...`,
+      `Consulting Claude about ${timeframeLabels[newTimeframe]} effects...`,
+      `Generating ${timeframeLabels[newTimeframe]} projections...`,
+      `Computing ${timeframeLabels[newTimeframe]} stakeholder outcomes...`,
+      `Predicting ${timeframeLabels[newTimeframe]} winners and losers...`,
+    ];
+    setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+    
+    // Start progress animation
+    const progressInterval = setInterval(() => {
+      setLoadingProgress((prev) => {
+        if (prev >= 90) return prev;
+        return prev + Math.random() * 10;
+      });
+    }, 500);
+    
+    try {
+      // Call the API to generate this timeframe
+      const timeframeData = await apiRequest('POST', `/api/scenarios/${currentScenario.id}/generate-timeframe/${newTimeframe}`);
+      
+      // Update the scenario in the query cache by merging the new timeframe data
+      const queryKey = ['/api/scenarios', currentScenario.id];
+      const currentData = queryClient.getQueryData(queryKey) as any;
+      
+      if (currentData) {
+        // Merge the new timeframe data into the existing scenario
+        const updatedScenario = {
+          ...currentData,
+          impacts: {
+            ...currentData.impacts,
+            [newTimeframe]: timeframeData.impacts
+          },
+          justifications: {
+            ...currentData.justifications,
+            [newTimeframe]: timeframeData.justifications
+          },
+          subStakeholders: {
+            patients: {
+              ...currentData.subStakeholders.patients,
+              impacts: {
+                ...currentData.subStakeholders.patients.impacts,
+                [newTimeframe]: timeframeData.subStakeholders.patients.impacts
+              },
+              justifications: {
+                ...currentData.subStakeholders.patients.justifications,
+                [newTimeframe]: timeframeData.subStakeholders.patients.justifications
+              }
+            },
+            providers: {
+              ...currentData.subStakeholders.providers,
+              impacts: {
+                ...currentData.subStakeholders.providers.impacts,
+                [newTimeframe]: timeframeData.subStakeholders.providers.impacts
+              },
+              justifications: {
+                ...currentData.subStakeholders.providers.justifications,
+                [newTimeframe]: timeframeData.subStakeholders.providers.justifications
+              }
+            },
+            payers: {
+              ...currentData.subStakeholders.payers,
+              impacts: {
+                ...currentData.subStakeholders.payers.impacts,
+                [newTimeframe]: timeframeData.subStakeholders.payers.impacts
+              },
+              justifications: {
+                ...currentData.subStakeholders.payers.justifications,
+                [newTimeframe]: timeframeData.subStakeholders.payers.justifications
+              }
+            },
+            government: {
+              ...currentData.subStakeholders.government,
+              impacts: {
+                ...currentData.subStakeholders.government.impacts,
+                [newTimeframe]: timeframeData.subStakeholders.government.impacts
+              },
+              justifications: {
+                ...currentData.subStakeholders.government.justifications,
+                [newTimeframe]: timeframeData.subStakeholders.government.justifications
+              }
+            },
+            suppliers: {
+              ...currentData.subStakeholders.suppliers,
+              impacts: {
+                ...currentData.subStakeholders.suppliers.impacts,
+                [newTimeframe]: timeframeData.subStakeholders.suppliers.impacts
+              },
+              justifications: {
+                ...currentData.subStakeholders.suppliers.justifications,
+                [newTimeframe]: timeframeData.subStakeholders.suppliers.justifications
+              }
+            }
+          }
+        };
+        
+        // Update the query cache with the merged scenario
+        queryClient.setQueryData(queryKey, updatedScenario);
+      }
+      
+      // Mark this timeframe as cached
+      setTimeframeCache(prev => ({
+        ...prev,
+        [cacheKey]: true
+      }));
+      
+      // Progress to completion
+      clearInterval(progressInterval);
+      setLoadingProgress(100);
+      setTimeout(() => {
+        setIsGenerating(false);
+        setLoadingProgress(0);
+        setTimeframe(newTimeframe);
+      }, 500);
+      
+    } catch (error) {
+      clearInterval(progressInterval);
+      setIsGenerating(false);
+      setLoadingProgress(0);
+      
+      toast({
+        title: "Error loading timeframe",
+        description: error instanceof Error ? error.message : "Failed to load timeframe data",
+        variant: "destructive",
+      });
     }
   };
 
@@ -1291,7 +1457,7 @@ export default function HomePage() {
                       ].map(({ value, label }) => (
                         <button
                           key={value}
-                          onClick={() => setTimeframe(value as any)}
+                          onClick={() => handleTimeframeChange(value as any)}
                           className={`py-1 md:py-1.5 px-1.5 md:px-2 rounded-md text-[11px] md:text-xs font-medium transition-colors whitespace-nowrap ${
                             timeframe === value
                               ? "bg-primary text-primary-foreground"

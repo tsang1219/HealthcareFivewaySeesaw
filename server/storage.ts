@@ -324,7 +324,7 @@ export class MemStorage implements IStorage {
     };
 
     const getPowerLevel = (type: string | undefined): number => {
-      return scenarioPowerMap[type] || scenarioPowerMap.default;
+      return type ? (scenarioPowerMap[type] || scenarioPowerMap.default) : scenarioPowerMap.default;
     };
     
     const currentPowerLevel = getPowerLevel(scenarioType);
@@ -490,6 +490,47 @@ export class MemStorage implements IStorage {
 
       scenario.insights.forEach((insight: any) => {
         insightStmt.run(scenario.id, insight.type, insight.description, insight.significance, insight.timeframe || null);
+      });
+    });
+
+    insert();
+  }
+
+  addScenarioTimeframe(scenarioId: string, timeframe: 'immediate' | 'fiveYear' | 'tenYear', timeframeData: any) {
+    const insert = db.transaction(() => {
+      // Delete existing data for this timeframe
+      db.prepare('DELETE FROM main_impacts WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
+      db.prepare('DELETE FROM main_justifications WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
+      db.prepare('DELETE FROM sub_impacts WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
+      db.prepare('DELETE FROM sub_justifications WHERE scenario_id = ? AND timeframe = ?').run(scenarioId, timeframe);
+
+      const impactStmt = db.prepare('INSERT INTO main_impacts VALUES (?, ?, ?, ?, ?, ?)');
+      const justStmt = db.prepare('INSERT INTO main_justifications VALUES (?, ?, ?, ?)');
+      const subImpactStmt = db.prepare('INSERT INTO sub_impacts VALUES (?, ?, ?, ?, ?, ?, ?)');
+      const subJustStmt = db.prepare('INSERT INTO sub_justifications VALUES (?, ?, ?, ?, ?)');
+
+      // Insert main stakeholder impacts and justifications
+      Object.entries(timeframeData.impacts).forEach(([stakeholder, data]: [string, any]) => {
+        const power = data.power || 5;
+        const mechanismLabel = data.mechanismLabel || null;
+        impactStmt.run(scenarioId, stakeholder, timeframe, data.score, power, mechanismLabel);
+      });
+
+      Object.entries(timeframeData.justifications).forEach(([stakeholder, text]: [string, any]) => {
+        justStmt.run(scenarioId, stakeholder, timeframe, text);
+      });
+
+      // Insert sub-stakeholder impacts and justifications
+      Object.entries(timeframeData.subStakeholders).forEach(([parent, data]: [string, any]) => {
+        Object.entries(data.impacts).forEach(([sub, subData]: [string, any]) => {
+          const power = subData.power || 5;
+          const mechanismLabel = subData.mechanismLabel || null;
+          subImpactStmt.run(scenarioId, parent, sub, timeframe, subData.score, power, mechanismLabel);
+        });
+
+        Object.entries(data.justifications).forEach(([sub, text]: [string, any]) => {
+          subJustStmt.run(scenarioId, parent, sub, timeframe, text);
+        });
       });
     });
 

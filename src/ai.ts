@@ -29,7 +29,13 @@ async function callClaudeAPI(prompt: string): Promise<any> {
   return data.content[0].text;
 }
 
-function generateScenarioPrompt(formData: ScenarioFormData): string {
+function generateScenarioPrompt(formData: ScenarioFormData, timeframe: 'immediate' | 'fiveYear' | 'tenYear' = 'immediate'): string {
+  const timeframeDescriptions = {
+    immediate: 'Immediate (0-12 months): Direct implementation effects',
+    fiveYear: 'Five Year (5 years): Market adaptation and secondary effects',
+    tenYear: 'Ten Year (10 years): Long-term equilibrium and systemic changes'
+  };
+
   return `You are an expert healthcare policy analyst using the "Health as Other People" stakeholder framework.
 
 SCENARIO TO ANALYZE:
@@ -49,10 +55,9 @@ ANALYSIS REQUIREMENTS:
    +4 to +6: Significant win (material benefit, meaningful improvement)
    +7 to +10: Transformational opportunity (fundamental positive change)
 
-2. TIMEFRAMES TO ANALYZE:
-   - Immediate (0-12 months): Direct implementation effects
-   - Five Year (5 years): Market adaptation and secondary effects
-   - Ten Year (10 years): Long-term equilibrium and systemic changes
+2. TIMEFRAME TO ANALYZE:
+   ${timeframeDescriptions[timeframe]}
+   IMPORTANT: Only analyze this single timeframe - do NOT generate data for other timeframes.
 
 3. STAKEHOLDER GROUPS:
    Main: patients, providers, payers, government, suppliers
@@ -99,76 +104,29 @@ OUTPUT FORMAT - RETURN ONLY VALID JSON (no markdown, no code blocks):
   "scenarioType": "policy|market|technology|crisis",
   "confidenceLevel": "high|medium|low",
   "confidenceReasoning": "1-2 sentence explanation",
-  "impacts": {
-    "immediate": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}},
-    "fiveYear": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}},
-    "tenYear": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}}
-  },
-  "justifications": {
-    "immediate": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
-    "fiveYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
-    "tenYear": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."}
-  },
+  "timeframe": "${timeframe}",
+  "impacts": {"patients": {"score": 0}, "providers": {"score": 0}, "payers": {"score": 0}, "government": {"score": 0}, "suppliers": {"score": 0}},
+  "justifications": {"patients": "...", "providers": "...", "payers": "...", "government": "...", "suppliers": "..."},
   "subStakeholders": {
     "patients": {
-      "impacts": {
-        "immediate": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}},
-        "fiveYear": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}},
-        "tenYear": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}}
-      },
-      "justifications": {
-        "immediate": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."},
-        "fiveYear": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."},
-        "tenYear": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."}
-      }
+      "impacts": {"commercial": {"score": 0}, "medicare": {"score": 0}, "medicaid": {"score": 0}, "uninsured": {"score": 0}, "advocacy": {"score": 0}},
+      "justifications": {"commercial": "...", "medicare": "...", "medicaid": "...", "uninsured": "...", "advocacy": "..."}
     },
     "providers": {
-      "impacts": {
-        "immediate": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}},
-        "fiveYear": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}},
-        "tenYear": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}}
-      },
-      "justifications": {
-        "immediate": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."},
-        "fiveYear": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."},
-        "tenYear": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."}
-      }
+      "impacts": {"hospitals": {"score": 0}, "physicians": {"score": 0}, "behavioral": {"score": 0}, "postAcute": {"score": 0}, "ambulatory": {"score": 0}},
+      "justifications": {"hospitals": "...", "physicians": "...", "behavioral": "...", "postAcute": "...", "ambulatory": "..."}
     },
     "payers": {
-      "impacts": {
-        "immediate": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}},
-        "fiveYear": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}},
-        "tenYear": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}}
-      },
-      "justifications": {
-        "immediate": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."},
-        "fiveYear": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."},
-        "tenYear": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."}
-      }
+      "impacts": {"insurers": {"score": 0}, "employers": {"score": 0}, "pbms": {"score": 0}, "govPrograms": {"score": 0}, "brokers": {"score": 0}},
+      "justifications": {"insurers": "...", "employers": "...", "pbms": "...", "govPrograms": "...", "brokers": "..."}
     },
     "government": {
-      "impacts": {
-        "immediate": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}},
-        "fiveYear": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}},
-        "tenYear": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}}
-      },
-      "justifications": {
-        "immediate": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."},
-        "fiveYear": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."},
-        "tenYear": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."}
-      }
+      "impacts": {"programAdmin": {"score": 0}, "regulatory": {"score": 0}, "publicHealth": {"score": 0}, "policy": {"score": 0}, "stateLocal": {"score": 0}},
+      "justifications": {"programAdmin": "...", "regulatory": "...", "publicHealth": "...", "policy": "...", "stateLocal": "..."}
     },
     "suppliers": {
-      "impacts": {
-        "immediate": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}},
-        "fiveYear": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}},
-        "tenYear": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}}
-      },
-      "justifications": {
-        "immediate": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."},
-        "fiveYear": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."},
-        "tenYear": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."}
-      }
+      "impacts": {"pharma": {"score": 0}, "devices": {"score": 0}, "healthIT": {"score": 0}, "digital": {"score": 0}, "services": {"score": 0}},
+      "justifications": {"pharma": "...", "devices": "...", "healthIT": "...", "digital": "...", "services": "..."}
     }
   },
   "insights": [
@@ -195,24 +153,18 @@ function parseAIResponse(responseText: string): any {
   }
 }
 
-async function generateScenario(formData: ScenarioFormData): Promise<Scenario> {
-  const prompt = generateScenarioPrompt(formData);
+async function generateScenario(formData: ScenarioFormData, timeframe: 'immediate' | 'fiveYear' | 'tenYear' = 'immediate'): Promise<any> {
+  const prompt = generateScenarioPrompt(formData, timeframe);
   const responseText = await callClaudeAPI(prompt);
   const parsedData = parseAIResponse(responseText);
   
-  const errors = validateAIResponse(parsedData);
-  if (!errors.valid) {
-    throw new Error(`AI response validation failed: ${errors.errors.join(', ')}`);
-  }
+  // Note: validation is now handled at a higher level since we're returning partial data
   
-  const scenario: Scenario = {
-    id: `gen_${Date.now()}`,
-    name: parsedData.scenarioName,
-    description: parsedData.scenarioDescription,
+  return {
+    timeframe: parsedData.timeframe || timeframe,
+    scenarioName: parsedData.scenarioName,
+    scenarioDescription: parsedData.scenarioDescription,
     scenarioType: parsedData.scenarioType,
-    changeType: formData.changeType,
-    changeDrivers: formData.changeDrivers,
-    financialScale: formData.financialScale,
     confidenceLevel: parsedData.confidenceLevel,
     confidenceReasoning: parsedData.confidenceReasoning,
     impacts: parsedData.impacts,
@@ -220,19 +172,18 @@ async function generateScenario(formData: ScenarioFormData): Promise<Scenario> {
     subStakeholders: parsedData.subStakeholders,
     insights: parsedData.insights
   };
-  
-  return scenario;
 }
 
 async function generateScenarioWithRetry(
   formData: ScenarioFormData,
+  timeframe: 'immediate' | 'fiveYear' | 'tenYear' = 'immediate',
   maxRetries: number = 2
-): Promise<Scenario> {
+): Promise<any> {
   let lastError: Error | null = null;
   
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      return await generateScenario(formData);
+      return await generateScenario(formData, timeframe);
     } catch (error) {
       lastError = error as Error;
       console.error(`Attempt ${attempt + 1} failed:`, error);
@@ -246,14 +197,10 @@ async function generateScenarioWithRetry(
   throw new Error(`Failed to generate scenario after ${maxRetries + 1} attempts: ${lastError?.message}`);
 }
 
-export async function generateScenarioSafe(formData: ScenarioFormData): Promise<Scenario> {
-  const rawScenario = await generateScenarioWithRetry(formData);
-  
-  const validation = validateAIResponse(rawScenario);
-  if (!validation.valid) {
-    console.warn('AI validation warnings:', validation.errors);
-  }
-  
-  const cleanScenario = sanitizeAIResponse(rawScenario);
-  return cleanScenario;
+export async function generateScenarioTimeframe(
+  formData: ScenarioFormData, 
+  timeframe: 'immediate' | 'fiveYear' | 'tenYear' = 'immediate'
+): Promise<any> {
+  const rawData = await generateScenarioWithRetry(formData, timeframe);
+  return rawData;
 }
