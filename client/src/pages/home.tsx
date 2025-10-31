@@ -1983,9 +1983,22 @@ export default function HomePage() {
                               opacity={0.9}
                               filter="url(#iconShadow)"
                               style={{
-                                cursor: "pointer",
                                 transition:
                                   "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, fill 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
+                              }}
+                              data-testid={`power-dot-${stakeholderId}`}
+                            />
+                            
+                            {/* Larger transparent overlay for better click area */}
+                            <circle
+                              cx={endX}
+                              cy={endY}
+                              r={Math.max(circleRadius, 20)}
+                              fill="transparent"
+                              style={{
+                                cursor: "pointer",
+                                transition:
+                                  "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
                               }}
                               onMouseEnter={() => {
                                 if (!isMobile) {
@@ -2010,7 +2023,6 @@ export default function HomePage() {
                                   setPowerPanelOpen(true);
                                 }
                               }}
-                              data-testid={`power-dot-${stakeholderId}`}
                             />
 
                             {/* Icon inside circle - only render if circle is large enough */}
