@@ -1638,9 +1638,9 @@ export default function HomePage() {
                         const centerY = 300;
 
                         // Calculate line length: -10 (big loss) = shortest, 0 (neutral) = medium, +10 (big win) = longest
-                        const maxRadius = 250;
-                        const minRadius = 80; // Closest to center for -10
-                        const neutralRadius = 165; // Medium length for 0
+                        const maxRadius = 260;
+                        const minRadius = 60; // Much closer to center for -10
+                        const neutralRadius = 150; // Neutral at ~42% of range
 
                         // Clamp score to valid range and ensure integer
                         const clampedScore = Math.max(
