@@ -2000,7 +2000,7 @@ export default function HomePage() {
                                 transition:
                                   "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
                               }}
-                              onMouseEnter={() => {
+                              onMouseEnter={(e) => {
                                 if (!isMobile) {
                                   // Desktop: hover with 300ms delay
                                   const timeout = setTimeout(() => {
@@ -2008,6 +2008,16 @@ export default function HomePage() {
                                     setPowerPanelOpen(true);
                                   }, 300);
                                   setPowerPanelHoverTimeout(timeout);
+                                }
+                              }}
+                              onMouseMove={(e) => {
+                                if (!isMobile && powerPanelOpen && powerPanelStakeholder === stakeholderId) {
+                                  // Update tooltip position to follow mouse
+                                  const panel = document.querySelector('[data-power-panel="true"]') as HTMLElement;
+                                  if (panel) {
+                                    panel.style.left = `${e.clientX + 10}px`;
+                                    panel.style.top = `${e.clientY + 10}px`;
+                                  }
                                 }
                               }}
                               onMouseLeave={() => {
@@ -2798,22 +2808,17 @@ export default function HomePage() {
             </Sheet>
           );
         } else {
-          // Desktop: Fixed positioned panel (appears in center of screen)
+          // Desktop: Fixed positioned panel (follows cursor)
           return powerPanelOpen ? (
             <div 
-              className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 bg-card border border-border rounded-lg shadow-lg"
+              data-power-panel="true"
+              className="fixed z-50 bg-card border border-border rounded-lg shadow-lg pointer-events-none"
               role="region"
               aria-label="Power Details"
-              onMouseEnter={() => {
-                // Keep panel open while hovering over it
-                if (powerPanelHoverTimeout) {
-                  clearTimeout(powerPanelHoverTimeout);
-                  setPowerPanelHoverTimeout(null);
-                }
-              }}
-              onMouseLeave={() => {
-                // Close panel when mouse leaves
-                setPowerPanelOpen(false);
+              style={{
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
               }}
             >
               {panelContent}
