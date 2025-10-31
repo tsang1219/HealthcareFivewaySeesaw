@@ -138,7 +138,7 @@ export function PowerDisplayPanel({
                   </PopoverContent>
                 </Popover>
                 <span className={`text-xs ${isActive ? "font-bold" : ""}`}>
-                  {value}/10
+                  {Math.round(value)}/10
                 </span>
               </div>
               <div className="relative h-2 bg-secondary rounded-full overflow-hidden">
@@ -173,8 +173,8 @@ export function PowerDisplayPanel({
                       : "inherit",
               }}
             >
-              {theoreticalImpact > 0 ? "+" : ""}
-              {theoreticalImpact}
+              {Math.round(theoreticalImpact) > 0 ? "+" : ""}
+              {Math.round(theoreticalImpact)}
             </p>
           </div>
           <div className="space-y-1">
@@ -191,8 +191,8 @@ export function PowerDisplayPanel({
                       : "inherit",
               }}
             >
-              {actualImpact > 0 ? "+" : ""}
-              {actualImpact}
+              {Math.round(actualImpact) > 0 ? "+" : ""}
+              {Math.round(actualImpact)}
             </p>
           </div>
         </div>

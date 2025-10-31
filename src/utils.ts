@@ -211,8 +211,8 @@ export function validateAIResponse(data: any): { valid: boolean; errors: string[
   ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
     ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
       const score = data.impacts?.[timeframe]?.[stakeholder]?.score;
-      if (typeof score !== 'number' || score < -10 || score > 10) {
-        errors.push(`Invalid ${stakeholder} score for ${timeframe}: ${score}`);
+      if (typeof score !== 'number' || score < -10 || score > 10 || !Number.isInteger(score)) {
+        errors.push(`Invalid ${stakeholder} score for ${timeframe}: ${score} (must be integer between -10 and 10)`);
       }
       
       const just = data.justifications?.[timeframe]?.[stakeholder];
@@ -230,7 +230,8 @@ export function sanitizeAIResponse(data: any): any {
     ['patients', 'providers', 'payers', 'government', 'suppliers'].forEach(stakeholder => {
       if (data.impacts?.[timeframe]?.[stakeholder]) {
         const score = data.impacts[timeframe][stakeholder].score;
-        data.impacts[timeframe][stakeholder].score = Math.max(-10, Math.min(10, score));
+        // Ensure score is an integer between -10 and 10
+        data.impacts[timeframe][stakeholder].score = Math.max(-10, Math.min(10, Math.round(score)));
       }
       
       if (data.justifications?.[timeframe]?.[stakeholder]) {

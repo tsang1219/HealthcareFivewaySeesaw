@@ -1629,23 +1629,33 @@ export default function HomePage() {
                         const centerX = 450;
                         const centerY = 300;
 
-                        // Calculate line length with baseline positioning
-                        // Score = 0 stays at baseline, negative moves toward center, positive moves away
+                        // Calculate line length: -10 (big loss) = shortest, 0 (neutral) = medium, +10 (big win) = longest
                         const maxRadius = 250;
-                        const baselineRadius = maxRadius * 0.6; // Fixed position for score = 0
+                        const minRadius = 80; // Closest to center for -10
+                        const neutralRadius = 165; // Medium length for 0
 
-                        // Clamp score to valid range and calculate line length
+                        // Clamp score to valid range and ensure integer
                         const clampedScore = Math.max(
                           -10,
-                          Math.min(10, item.score),
+                          Math.min(10, Math.round(item.score)),
                         );
-                        const scoreRatio = clampedScore / 10; // -1 to +1
-                        const lineLength =
-                          baselineRadius +
-                          scoreRatio * (maxRadius - baselineRadius);
+                        
+                        // Map score to spoke length
+                        // -10 to 0: interpolate from minRadius to neutralRadius
+                        // 0 to +10: interpolate from neutralRadius to maxRadius
+                        let lineLength;
+                        if (clampedScore <= 0) {
+                          // Negative scores: -10 = minRadius, 0 = neutralRadius
+                          const ratio = (clampedScore + 10) / 10; // 0 to 1
+                          lineLength = minRadius + ratio * (neutralRadius - minRadius);
+                        } else {
+                          // Positive scores: 0 = neutralRadius, +10 = maxRadius
+                          const ratio = clampedScore / 10; // 0 to 1
+                          lineLength = neutralRadius + ratio * (maxRadius - neutralRadius);
+                        }
 
                         // Circle radius based on stakeholder power (1-10)
-                        const powerScore = item.power || 5; // Default to medium power if missing
+                        const powerScore = Math.round(item.power || 5); // Ensure integer, default to medium power if missing
                         const baseDotSize = getDotSize(powerScore);
                         const circleRadius = baseDotSize;
 
@@ -2054,12 +2064,12 @@ export default function HomePage() {
                     // Determine if this card is expanded
                     const isExpanded = expandedCards.has(stakeholderId);
                     
-                    // Get theoretical and actual values for comparison row
-                    const theoreticalValue = viewMode === "main" 
+                    // Get theoretical and actual values for comparison row (ensure integers)
+                    const theoreticalValue = Math.round(viewMode === "main" 
                       ? (currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0)
-                      : (currentScenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0);
+                      : (currentScenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0));
                     
-                    const actualValue = item.score;
+                    const actualValue = Math.round(item.score);
                     
                     // Get current power value (extract from PowerProfile or use directly)
                     const currentPowerValue = currentPower[stakeholderId];
@@ -2177,7 +2187,7 @@ export default function HomePage() {
 
                             {/* Theoretical→Actual Comparison Row */}
                             <div className="mt-1 text-[10px] md:text-xs text-muted-foreground">
-                              <span>Theoretical: {theoreticalValue} → Actual: {actualValue} (power: {powerValue}/10)</span>
+                              <span>Theoretical: {theoreticalValue} → Actual: {actualValue} (power: {Math.round(powerValue)}/10)</span>
                             </div>
 
                             {/* Power Controls (only if active dimension) */}
