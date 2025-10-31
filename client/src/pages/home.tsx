@@ -508,73 +508,9 @@ export default function HomePage() {
   const handleDrillDown = (stakeholder: string) => {
     if (!currentScenario) return;
 
-    // Check if sub-stakeholders already exist for this stakeholder
-    const existingSubImpacts =
-      currentScenario.subStakeholders?.[stakeholder]?.impacts?.immediate || {};
-
-    if (Object.keys(existingSubImpacts).length > 0) {
-      // Sub-stakeholders already exist, just switch view
-      setViewMode(stakeholder);
-    } else {
-      // Need to generate sub-stakeholders - show full-screen loading modal
-      setIsGenerating(true);
-      setLoadingProgress(10);
-
-      // Random snarky quote for sub-category generation
-      const quotes = [
-        `Diving deep into ${stakeholder.toLowerCase()} politics...`,
-        `Unpacking the ${stakeholder.toLowerCase()} power struggle...`,
-        `Consulting Claude about ${stakeholder.toLowerCase()} infighting...`,
-        `Revealing the hidden ${stakeholder.toLowerCase()} factions...`,
-        `Claude is analyzing the ${stakeholder.toLowerCase()} civil war...`,
-        `Breaking down ${stakeholder.toLowerCase()} into bite-sized pieces...`,
-        `Finding out who really runs the ${stakeholder.toLowerCase()} show...`,
-        `Exposing the ${stakeholder.toLowerCase()} power players...`,
-      ];
-      setLoadingQuote(quotes[Math.floor(Math.random() * quotes.length)]);
-
-      // Start progress animation
-      const progressInterval = setInterval(() => {
-        setLoadingProgress((prev) => {
-          if (prev >= 90) return prev;
-          return prev + Math.random() * 10;
-        });
-      }, 500);
-
-      // Store interval ID in component scope so we can clear it
-      (window as any).drillDownInterval = progressInterval;
-
-      generateSubStakeholdersMutation.mutate(
-        {
-          scenarioId: currentScenario.id,
-          stakeholder,
-        },
-        {
-          onSuccess: () => {
-            // Clear interval and loading state on success
-            if ((window as any).drillDownInterval) {
-              clearInterval((window as any).drillDownInterval);
-              delete (window as any).drillDownInterval;
-            }
-            setIsGenerating(false);
-            setLoadingProgress(100);
-            setTimeout(() => setLoadingProgress(0), 500);
-
-            // Auto-switch to sub-stakeholder view after successful generation
-            setViewMode(stakeholder);
-          },
-          onError: () => {
-            // Clear interval and loading state on error
-            if ((window as any).drillDownInterval) {
-              clearInterval((window as any).drillDownInterval);
-              delete (window as any).drillDownInterval;
-            }
-            setIsGenerating(false);
-            setLoadingProgress(0);
-          },
-        },
-      );
-    }
+    // Sub-stakeholders should already be loaded from initial generation
+    // Just switch to the sub-stakeholder view
+    setViewMode(stakeholder);
   };
 
   const handleTimeframeChange = async (newTimeframe: 'immediate' | 'fiveYear' | 'tenYear') => {
