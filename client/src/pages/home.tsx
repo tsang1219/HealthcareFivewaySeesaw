@@ -400,6 +400,14 @@ export default function HomePage() {
     }
   }, [scenarios, currentScenarioId]);
 
+  // Clear adjusted impacts when scenario changes to ensure fresh data
+  useEffect(() => {
+    if (currentScenarioId) {
+      setAdjustedImpacts(null);
+      setIsPowerModified(false);
+    }
+  }, [currentScenarioId]);
+
   useEffect(() => {
     if (currentScenario) {
       setViewMode("main");
