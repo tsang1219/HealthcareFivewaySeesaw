@@ -24,6 +24,8 @@ interface PowerDisplayPanelProps {
   actualImpact: number;
   justification: string;
   iconColor?: string;
+  isPinned?: boolean;
+  onPinToggle?: () => void;
 }
 
 export function PowerDisplayPanel({
@@ -36,6 +38,8 @@ export function PowerDisplayPanel({
   actualImpact,
   justification,
   iconColor,
+  isPinned = false,
+  onPinToggle,
 }: PowerDisplayPanelProps) {
   const dimensions: Array<keyof PowerProfile> = [
     "policyPower",
@@ -71,6 +75,17 @@ export function PowerDisplayPanel({
         <h3 className="font-semibold text-sm flex-1" data-testid="panel-stakeholder-name">
           {stakeholderName}
         </h3>
+        {onPinToggle && (
+          <Button
+            variant={isPinned ? "default" : "ghost"}
+            size="sm"
+            className="h-6 w-6 p-0"
+            onClick={onPinToggle}
+            title={isPinned ? "Unpin (panel will follow cursor)" : "Pin in place"}
+          >
+            <Pin className={`w-3 h-3 ${isPinned ? 'fill-current' : ''}`} />
+          </Button>
+        )}
         <Badge variant="outline" className="text-xs" data-testid="panel-scenario-badge">
           {getScenarioTypeBadge(scenarioType)}
         </Badge>

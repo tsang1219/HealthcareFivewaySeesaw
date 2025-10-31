@@ -197,7 +197,8 @@ export default function HomePage() {
   } | null>(null);
   const [powerPanelStakeholder, setPowerPanelStakeholder] = useState<string | null>(null);
   const [powerPanelOpen, setPowerPanelOpen] = useState(false);
-  const [powerPanelHoverTimeout, setPowerPanelHoverTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [powerPanelPinned, setPowerPanelPinned] = useState(false);
+  const [powerPanelPosition, setPowerPanelPosition] = useState<{ x: number; y: number } | null>(null);
   
   // Timeframe caching for on-demand loading
   const [timeframeCache, setTimeframeCache] = useState<Record<string, any>>({});
@@ -2002,35 +2003,41 @@ export default function HomePage() {
                               }}
                               onMouseEnter={(e) => {
                                 if (!isMobile) {
-                                  // Desktop: hover with 300ms delay
-                                  const timeout = setTimeout(() => {
-                                    setPowerPanelStakeholder(stakeholderId);
-                                    setPowerPanelOpen(true);
-                                  }, 300);
-                                  setPowerPanelHoverTimeout(timeout);
+                                  // Desktop: show immediately on hover
+                                  setPowerPanelStakeholder(stakeholderId);
+                                  setPowerPanelOpen(true);
+                                  setPowerPanelPinned(false);
+                                  setPowerPanelPosition({ x: e.clientX, y: e.clientY });
                                 }
                               }}
                               onMouseMove={(e) => {
-                                if (!isMobile && powerPanelOpen && powerPanelStakeholder === stakeholderId) {
-                                  // Update tooltip position to follow mouse
-                                  const panel = document.querySelector('[data-power-panel="true"]') as HTMLElement;
-                                  if (panel) {
-                                    panel.style.left = `${e.clientX + 10}px`;
-                                    panel.style.top = `${e.clientY + 10}px`;
-                                  }
+                                if (!isMobile && powerPanelOpen && !powerPanelPinned && powerPanelStakeholder === stakeholderId) {
+                                  // Update tooltip position to follow mouse (only if not pinned)
+                                  setPowerPanelPosition({ x: e.clientX, y: e.clientY });
                                 }
                               }}
                               onMouseLeave={() => {
-                                if (!isMobile && powerPanelHoverTimeout) {
-                                  clearTimeout(powerPanelHoverTimeout);
-                                  setPowerPanelHoverTimeout(null);
+                                if (!isMobile && !powerPanelPinned) {
+                                  // Close panel immediately when mouse leaves (unless pinned)
+                                  setPowerPanelOpen(false);
+                                  setPowerPanelStakeholder(null);
+                                  setPowerPanelPosition(null);
                                 }
                               }}
                               onClick={() => {
                                 if (isMobile) {
-                                  // Mobile: tap to lock panel open
-                                  setPowerPanelStakeholder(stakeholderId);
-                                  setPowerPanelOpen(true);
+                                  // Mobile: tap to toggle panel
+                                  if (powerPanelOpen && powerPanelStakeholder === stakeholderId) {
+                                    setPowerPanelOpen(false);
+                                    setPowerPanelStakeholder(null);
+                                  } else {
+                                    setPowerPanelStakeholder(stakeholderId);
+                                    setPowerPanelOpen(true);
+                                    setPowerPanelPinned(true);
+                                  }
+                                } else {
+                                  // Desktop: click to pin/unpin
+                                  setPowerPanelPinned(!powerPanelPinned);
                                 }
                               }}
                             />
@@ -2792,6 +2799,8 @@ export default function HomePage() {
             actualImpact={actualImpact}
             justification={justification}
             iconColor={iconColor}
+            isPinned={powerPanelPinned}
+            onPinToggle={isMobile ? undefined : () => setPowerPanelPinned(!powerPanelPinned)}
           />
         );
         
@@ -2808,20 +2817,34 @@ export default function HomePage() {
             </Sheet>
           );
         } else {
-          // Desktop: Fixed positioned panel (follows cursor)
+          // Desktop: Fixed positioned panel (follows cursor or pinned)
           return powerPanelOpen ? (
             <div 
               data-power-panel="true"
-              className="fixed z-50 bg-card border border-border rounded-lg shadow-lg pointer-events-none"
+              className={`fixed z-50 bg-card border border-border rounded-lg shadow-lg transition-opacity duration-200 ${powerPanelPinned ? 'pointer-events-auto' : 'pointer-events-none'}`}
               role="region"
               aria-label="Power Details"
               style={{
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
+                left: powerPanelPosition ? `${powerPanelPosition.x + 15}px` : '50%',
+                top: powerPanelPosition ? `${powerPanelPosition.y + 15}px` : '50%',
+                transform: powerPanelPosition ? 'none' : 'translate(-50%, -50%)',
               }}
             >
               {panelContent}
+              {powerPanelPinned && (
+                <button
+                  onClick={() => {
+                    setPowerPanelPinned(false);
+                    setPowerPanelOpen(false);
+                    setPowerPanelStakeholder(null);
+                    setPowerPanelPosition(null);
+                  }}
+                  className="absolute top-2 right-2 p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"
+                  title="Close"
+                >
+                  ×
+                </button>
+              )}
             </div>
           ) : null;
         }
