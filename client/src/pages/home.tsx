@@ -2073,9 +2073,16 @@ export default function HomePage() {
                     const isExpanded = expandedCards.has(stakeholderId);
                     
                     // Get theoretical and actual values for comparison row (ensure integers)
-                    const theoreticalValue = Math.round(viewMode === "main" 
+                    // Handle both formats: theoretical can be a number OR an object with {score, power}
+                    let rawTheoretical = viewMode === "main" 
                       ? (currentScenario.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0)
-                      : (currentScenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0));
+                      : (currentScenario.subStakeholders?.[viewMode]?.theoreticalImpacts?.[timeframe]?.[stakeholderId] || item.theoretical || 0);
+                    
+                    const theoreticalValue = Math.round(
+                      typeof rawTheoretical === 'object' && rawTheoretical !== null
+                        ? (rawTheoretical.score ?? 0)
+                        : rawTheoretical
+                    );
                     
                     const actualValue = Math.round(item.score);
                     

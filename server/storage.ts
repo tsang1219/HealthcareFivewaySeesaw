@@ -329,17 +329,54 @@ export class MemStorage implements IStorage {
     
     const currentPowerLevel = getPowerLevel(scenarioType);
 
-    mainImpacts.forEach(row => {
-      const theoretical = theoreticalImpactsData?.[row.timeframe]?.[row.stakeholder] ?? row.score;
-      const actualImpact = calculateActualImpact(theoretical, currentPowerLevel);
+    // If there are main impacts in the database, use those
+    if (mainImpacts.length > 0) {
+      mainImpacts.forEach((row) => {
+        let theoreticalValue = theoreticalImpactsData?.[row.timeframe]?.[row.stakeholder] ?? row.score;
+        
+        // Handle both formats: theoretical_impacts can be a number OR an object with {score, power}
+        const theoretical = typeof theoreticalValue === 'object' && theoreticalValue !== null 
+          ? (theoreticalValue.score ?? row.score)
+          : theoreticalValue;
+          
+        const actualImpact = calculateActualImpact(theoretical, currentPowerLevel);
 
-      impacts[row.timeframe][row.stakeholder] = {
-        score: actualImpact, // Use actual impact for display
-        power: row.power,
-        theoretical: theoretical, // Store theoretical impact
-        mechanismLabel: row.mechanism_label || null,
-      };
-    });
+        impacts[row.timeframe][row.stakeholder] = {
+          score: Math.round(actualImpact), // Ensure integer
+          power: row.power,
+          theoretical: theoretical, // Store theoretical impact as number
+          mechanismLabel: row.mechanism_label || null,
+        };
+      });
+    } else if (theoreticalImpactsData) {
+      // If no main_impacts rows but we have theoretical_impacts JSON, populate from that
+      const defaultPower = scenario.default_power ? JSON.parse(scenario.default_power) : {};
+      const stakeholders = ['patients', 'providers', 'payers', 'government', 'suppliers'];
+      const timeframes = ['immediate', 'fiveYear', 'tenYear'];
+      
+      timeframes.forEach(timeframe => {
+        stakeholders.forEach(stakeholder => {
+          let theoreticalValue = theoreticalImpactsData[timeframe]?.[stakeholder] ?? 0;
+          
+          // Handle both formats: theoretical_impacts can be a number OR an object with {score, power}
+          const theoretical = typeof theoreticalValue === 'object' && theoreticalValue !== null
+            ? (theoreticalValue.score ?? 0)
+            : theoreticalValue;
+          
+          const power = defaultPower[stakeholder] ?? 5;
+          
+          // Apply power adjustment to theoretical impact
+          const actualScore = calculateActualImpact(theoretical, power);
+          
+          impacts[timeframe][stakeholder] = {
+            score: Math.max(-10, Math.min(10, Math.round(actualScore))), // Clamp to -10..10 and ensure integer
+            power: power,
+            theoretical: theoretical, // Store as number
+            mechanismLabel: null,
+          };
+        });
+      });
+    }
 
     mainJusts.forEach(row => {
       justifications[row.timeframe][row.stakeholder] = row.justification;
