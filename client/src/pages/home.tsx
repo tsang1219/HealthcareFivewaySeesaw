@@ -630,7 +630,25 @@ export default function HomePage() {
     
     try {
       // Call the API to generate this timeframe
-      const timeframeData = await apiRequest('POST', `/api/scenarios/${currentScenario.id}/generate-timeframe/${newTimeframe}`);
+      const response = await apiRequest('POST', `/api/scenarios/${currentScenario.id}/generate-timeframe/${newTimeframe}`);
+      const timeframeData = await response.json();
+      
+      console.log('Received timeframe data:', JSON.stringify(timeframeData, null, 2));
+      
+      // Validate the response structure
+      if (!timeframeData) {
+        throw new Error('No timeframe data received from API');
+      }
+      
+      if (!timeframeData.impacts) {
+        console.error('Missing impacts in timeframe data, keys:', Object.keys(timeframeData));
+        throw new Error(`Missing impacts in timeframe data. Received keys: ${Object.keys(timeframeData).join(', ')}`);
+      }
+      
+      if (!timeframeData.justifications) {
+        console.error('Missing justifications in timeframe data');
+        throw new Error('Missing justifications in timeframe data');
+      }
       
       // Update the scenario in the query cache by merging the new timeframe data
       const queryKey = ['/api/scenarios', currentScenario.id];
@@ -642,70 +660,72 @@ export default function HomePage() {
           ...currentData,
           impacts: {
             ...currentData.impacts,
-            [newTimeframe]: timeframeData.impacts
+            [newTimeframe]: timeframeData.impacts || {}
           },
           justifications: {
             ...currentData.justifications,
-            [newTimeframe]: timeframeData.justifications
+            [newTimeframe]: timeframeData.justifications || {}
           },
           subStakeholders: {
             patients: {
-              ...currentData.subStakeholders.patients,
+              ...currentData.subStakeholders?.patients,
               impacts: {
-                ...currentData.subStakeholders.patients.impacts,
-                [newTimeframe]: timeframeData.subStakeholders.patients.impacts
+                ...currentData.subStakeholders?.patients?.impacts,
+                [newTimeframe]: timeframeData.subStakeholders?.patients?.impacts || {}
               },
               justifications: {
-                ...currentData.subStakeholders.patients.justifications,
-                [newTimeframe]: timeframeData.subStakeholders.patients.justifications
+                ...currentData.subStakeholders?.patients?.justifications,
+                [newTimeframe]: timeframeData.subStakeholders?.patients?.justifications || {}
               }
             },
             providers: {
-              ...currentData.subStakeholders.providers,
+              ...currentData.subStakeholders?.providers,
               impacts: {
-                ...currentData.subStakeholders.providers.impacts,
-                [newTimeframe]: timeframeData.subStakeholders.providers.impacts
+                ...currentData.subStakeholders?.providers?.impacts,
+                [newTimeframe]: timeframeData.subStakeholders?.providers?.impacts || {}
               },
               justifications: {
-                ...currentData.subStakeholders.providers.justifications,
-                [newTimeframe]: timeframeData.subStakeholders.providers.justifications
+                ...currentData.subStakeholders?.providers?.justifications,
+                [newTimeframe]: timeframeData.subStakeholders?.providers?.justifications || {}
               }
             },
             payers: {
-              ...currentData.subStakeholders.payers,
+              ...currentData.subStakeholders?.payers,
               impacts: {
-                ...currentData.subStakeholders.payers.impacts,
-                [newTimeframe]: timeframeData.subStakeholders.payers.impacts
+                ...currentData.subStakeholders?.payers?.impacts,
+                [newTimeframe]: timeframeData.subStakeholders?.payers?.impacts || {}
               },
               justifications: {
-                ...currentData.subStakeholders.payers.justifications,
-                [newTimeframe]: timeframeData.subStakeholders.payers.justifications
+                ...currentData.subStakeholders?.payers?.justifications,
+                [newTimeframe]: timeframeData.subStakeholders?.payers?.justifications || {}
               }
             },
             government: {
-              ...currentData.subStakeholders.government,
+              ...currentData.subStakeholders?.government,
               impacts: {
-                ...currentData.subStakeholders.government.impacts,
-                [newTimeframe]: timeframeData.subStakeholders.government.impacts
+                ...currentData.subStakeholders?.government?.impacts,
+                [newTimeframe]: timeframeData.subStakeholders?.government?.impacts || {}
               },
               justifications: {
-                ...currentData.subStakeholders.government.justifications,
-                [newTimeframe]: timeframeData.subStakeholders.government.justifications
+                ...currentData.subStakeholders?.government?.justifications,
+                [newTimeframe]: timeframeData.subStakeholders?.government?.justifications || {}
               }
             },
             suppliers: {
-              ...currentData.subStakeholders.suppliers,
+              ...currentData.subStakeholders?.suppliers,
               impacts: {
-                ...currentData.subStakeholders.suppliers.impacts,
-                [newTimeframe]: timeframeData.subStakeholders.suppliers.impacts
+                ...currentData.subStakeholders?.suppliers?.impacts,
+                [newTimeframe]: timeframeData.subStakeholders?.suppliers?.impacts || {}
               },
               justifications: {
-                ...currentData.subStakeholders.suppliers.justifications,
-                [newTimeframe]: timeframeData.subStakeholders.suppliers.justifications
+                ...currentData.subStakeholders?.suppliers?.justifications,
+                [newTimeframe]: timeframeData.subStakeholders?.suppliers?.justifications || {}
               }
             }
           }
         };
+        
+        console.log('Updated scenario with new timeframe:', updatedScenario);
         
         // Update the query cache with the merged scenario
         queryClient.setQueryData(queryKey, updatedScenario);

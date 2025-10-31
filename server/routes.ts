@@ -418,10 +418,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate a new scenario using AI
+  // Generate a new scenario using AI (only immediate timeframe initially)
   app.post('/api/scenarios/generate', async (req, res) => {
     try {
-      const { description, changeDrivers } = req.body;
+      const { description, changeDrivers, financialScale } = req.body;
 
       if (!description || description.length < 50) {
         return res.status(400).json({ error: 'Description must be at least 50 characters' });
@@ -431,13 +431,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Description must be less than 500 characters' });
       }
 
-      const scenario = generateScenario(description, changeDrivers || []);
-
       // Determine category based on change drivers
       let category = 'User-Generated';
       if (changeDrivers && changeDrivers.length > 0) {
-        // Use the first selected driver as the category
-        // Map the driver names to match our category names
         const driverToCategoryMap: Record<string, string> = {
           'Policy-driven': 'Regulatory-Driven',
           'Market-driven': 'Market-Driven',
@@ -446,159 +442,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
         category = driverToCategoryMap[changeDrivers[0]] || 'User-Generated';
       }
 
-      // Track user-generated scenarios in the DB with category
       const scenarioId = `gen_${Date.now()}`;
 
-      // Validate API key exists
-      const apiKey = process.env.ANTHROPIC_API_KEY;
-      if (!apiKey) {
-        console.error('ANTHROPIC_API_KEY is not set in environment variables');
-        res.status(500).json({ 
-          error: 'API key not configured. Please add ANTHROPIC_API_KEY to your environment secrets.' 
-        });
-        return;
-      }
+      console.log(`Generating new scenario with ID ${scenarioId} (immediate timeframe only)...`);
 
-      console.log('API key present:', apiKey.substring(0, 10) + '...');
+      // Import the AI generation function
+      const { generateScenarioTimeframe } = await import('../src/ai');
 
-      const prompt = buildMainStakeholderPrompt(scenario); // Use the generated scenario object
-
-      console.log('Making request to Anthropic API...');
-
-      const response = await fetch(CLAUDE_API_URL, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01"
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: MAX_TOKENS,
-          messages: [{ role: "user", content: prompt }]
-        })
-      });
-
-      console.log('API response status:', response.status);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Anthropic API Error Response:', errorText);
-
-        // Handle authentication errors
-        if (response.status === 401) {
-          res.status(500).json({ 
-            error: 'Invalid API key. Please check your ANTHROPIC_API_KEY in environment secrets.' 
-          });
-          return;
-        }
-
-        // Handle credit/billing errors
-        if (response.status === 400) {
-          try {
-            const errorData = JSON.parse(errorText);
-            if (errorData.error?.message?.includes('credit balance')) {
-              res.status(503).json({ 
-                error: 'AI service temporarily unavailable. Please try again later or contact support.' 
-              });
-              return;
-            }
-          } catch (e) {
-            // Fall through to generic error
-          }
-        }
-
-        // Generic error for other cases
-        res.status(503).json({ 
-          error: `AI service error (${response.status}). Please try again later.` 
-        });
-        return;
-      }
-
-      const data = await response.json();
-      let responseText = data.content[0].text;
-
-      console.log('Response length:', responseText.length);
-      console.log('Stop reason:', data.stop_reason);
-
-      // Strip markdown code blocks
-      responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-
-      // Log snippet for debugging
-      console.log('Response preview:', responseText.substring(0, 200) + '...');
-      console.log('Response ending:', '...' + responseText.substring(responseText.length - 200));
-
-      let parsedData;
-      try {
-        parsedData = JSON.parse(responseText);
-      } catch (parseError: any) {
-        console.error('JSON Parse Error:', parseError.message);
-        console.error('Error position:', parseError.message.match(/position (\d+)/)?.[1]);
-        console.error('Context around error:', responseText.substring(
-          Math.max(0, parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') - 100),
-          parseInt(parseError.message.match(/position (\d+)/)?.[1] || '0') + 100
-        ));
-
-        // Check if response was cut off
-        if (data.stop_reason === 'max_tokens') {
-          res.status(500).json({ 
-            error: 'Response too long - analysis was cut off. Please try a simpler scenario or contact support.' 
-          });
-          return;
-        }
-
-        res.status(500).json({ 
-          error: 'Failed to parse AI response. The AI returned malformed data. Please try again.' 
-        });
-        return;
-      }
-
-      // Extract default power values from the impacts
-      const defaultPower: any = {};
-      if (parsedData.impacts?.immediate) {
-        Object.keys(parsedData.impacts.immediate).forEach(stakeholder => {
-          defaultPower[stakeholder] = parsedData.impacts.immediate[stakeholder].power;
-        });
-      }
-
-      const powerScenarioId = `ps_${scenarioId}`;
-
-      // Save power relationships FIRST (before scenario) to satisfy foreign key constraint
-      if (parsedData.powerRelationships) {
-        storage.savePowerScenario({
-          id: powerScenarioId,
-          name: parsedData.scenarioName,
-          description: parsedData.scenarioDescription,
-          insight: `Power dynamics for: ${parsedData.scenarioDescription}`,
-          powerLevels: defaultPower,
-          relationships: parsedData.powerRelationships
-        });
-      }
-
-      // Build scenario output with all required database fields
-      // For user-generated scenarios, we default changeType to 'policy' and scope to 'national'
-      const scenarioOutput = {
-        ...scenario, // Merge in the input scenario data
-        id: scenarioId,
-        category, // Add the determined category
-        name: parsedData.scenarioName,
-        description: parsedData.scenarioDescription,
-        changeType: 'policy', // User-generated scenarios default to policy changes
+      // Create form data for AI generation
+      const formData = {
+        changeType: 'policy', // Default for user-generated scenarios
+        description,
         changeDrivers: changeDrivers || [],
-        scope: 'national', // User-generated scenarios default to national scope
-        confidenceLevel: parsedData.confidenceLevel,
-        confidenceReasoning: parsedData.confidenceReasoning,
-        theoreticalImpacts: parsedData.theoreticalImpacts || null,
-        defaultPower: defaultPower,
-        powerScenarioId: parsedData.powerRelationships ? powerScenarioId : null,
-        impacts: parsedData.impacts,
-        justifications: parsedData.justifications,
-        subStakeholders: {}, // Sub-stakeholders will be loaded on-demand
-        insights: parsedData.insights
+        financialScale: financialScale || 'medium'
       };
 
-      // Save scenario after power scenario
+      // Generate only the immediate timeframe with all sub-stakeholders
+      const aiResponse = await generateScenarioTimeframe(formData, 'immediate');
+
+      console.log('AI generation complete for immediate timeframe');
+
+      // Extract default power values (will be used for power scenarios if needed)
+      const defaultPower: any = {};
+      if (aiResponse.impacts) {
+        Object.keys(aiResponse.impacts).forEach(stakeholder => {
+          defaultPower[stakeholder] = (aiResponse.impacts as any)[stakeholder].power || 5;
+        });
+      }
+
+      // Build scenario output with only immediate timeframe populated
+      // NOTE: Don't create empty structures for ungenerated timeframes - storage layer will handle
+      const scenarioOutput = {
+        id: scenarioId,
+        category,
+        name: aiResponse.scenarioName,
+        description: aiResponse.scenarioDescription,
+        changeType: aiResponse.scenarioType || 'policy',
+        changeDrivers: changeDrivers || [],
+        scope: 'national',
+        confidenceLevel: aiResponse.confidenceLevel,
+        confidenceReasoning: aiResponse.confidenceReasoning,
+        theoreticalImpacts: null, // Not using theoretical impacts in new format
+        defaultPower: defaultPower,
+        financialScale: financialScale || 'medium', // Store for future timeframe generation
+        powerScenarioId: null, // Not using power scenarios for new generations
+        impacts: {
+          immediate: aiResponse.impacts
+          // fiveYear and tenYear will be added when generated
+        },
+        justifications: {
+          immediate: aiResponse.justifications
+          // fiveYear and tenYear will be added when generated
+        },
+        subStakeholders: {
+          patients: {
+            impacts: { immediate: aiResponse.subStakeholders.patients.impacts },
+            justifications: { immediate: aiResponse.subStakeholders.patients.justifications }
+          },
+          providers: {
+            impacts: { immediate: aiResponse.subStakeholders.providers.impacts },
+            justifications: { immediate: aiResponse.subStakeholders.providers.justifications }
+          },
+          payers: {
+            impacts: { immediate: aiResponse.subStakeholders.payers.impacts },
+            justifications: { immediate: aiResponse.subStakeholders.payers.justifications }
+          },
+          government: {
+            impacts: { immediate: aiResponse.subStakeholders.government.impacts },
+            justifications: { immediate: aiResponse.subStakeholders.government.justifications }
+          },
+          suppliers: {
+            impacts: { immediate: aiResponse.subStakeholders.suppliers.impacts },
+            justifications: { immediate: aiResponse.subStakeholders.suppliers.justifications }
+          }
+        },
+        insights: aiResponse.insights || []
+      };
+
+      // Save scenario
       storage.saveScenario(scenarioOutput);
+
+      console.log(`Scenario ${scenarioId} saved with immediate timeframe data`);
 
       res.json(scenarioOutput);
     } catch (error) {
@@ -677,8 +601,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate the timeframe data
       const timeframeData = await generateScenarioTimeframe(formData, timeframe as 'immediate' | 'fiveYear' | 'tenYear');
 
+      console.log(`Generated timeframe data structure:`, {
+        hasImpacts: !!timeframeData.impacts,
+        hasJustifications: !!timeframeData.justifications,
+        hasSubStakeholders: !!timeframeData.subStakeholders,
+        keys: Object.keys(timeframeData)
+      });
+
       // Save the timeframe data to the database
       storage.addScenarioTimeframe(id, timeframe as 'immediate' | 'fiveYear' | 'tenYear', timeframeData);
+
+      console.log(`Timeframe ${timeframe} saved to database, returning to client`);
 
       res.json(timeframeData);
     } catch (error) {

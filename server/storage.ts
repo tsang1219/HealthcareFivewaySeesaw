@@ -464,12 +464,17 @@ export class MemStorage implements IStorage {
       const insightStmt = db.prepare('INSERT INTO insights (scenario_id, insight_type, description, significance, timeframe) VALUES (?, ?, ?, ?, ?)');
 
       ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+        // Skip timeframes that don't exist (for on-demand loading)
+        if (!scenario.impacts[timeframe]) return;
+        
         // Store theoretical impacts, and actual impacts based on default power
         Object.entries(scenario.impacts[timeframe]).forEach(([stakeholder, data]: [string, any]) => {
           const power = data.power || 5; // Default to medium power if missing
           const mechanismLabel = data.mechanismLabel || null;
           impactStmt.run(scenario.id, stakeholder, timeframe, data.score, power, mechanismLabel); // data.score is the actual impact
         });
+        
+        if (!scenario.justifications[timeframe]) return;
         Object.entries(scenario.justifications[timeframe]).forEach(([stakeholder, text]: [string, any]) => {
           justStmt.run(scenario.id, stakeholder, timeframe, text);
         });
@@ -477,11 +482,16 @@ export class MemStorage implements IStorage {
 
       Object.entries(scenario.subStakeholders).forEach(([parent, data]: [string, any]) => {
         ['immediate', 'fiveYear', 'tenYear'].forEach(timeframe => {
+          // Skip timeframes that don't exist for this sub-stakeholder
+          if (!data.impacts[timeframe]) return;
+          
           Object.entries(data.impacts[timeframe]).forEach(([sub, subData]: [string, any]) => {
             const power = subData.power || 5; // Default to medium power if missing
             const mechanismLabel = subData.mechanismLabel || null;
             subImpactStmt.run(scenario.id, parent, sub, timeframe, subData.score, power, mechanismLabel);
           });
+          
+          if (!data.justifications[timeframe]) return;
           Object.entries(data.justifications[timeframe]).forEach(([sub, text]: [string, any]) => {
             subJustStmt.run(scenario.id, parent, sub, timeframe, text);
           });

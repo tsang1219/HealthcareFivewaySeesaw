@@ -6,10 +6,17 @@ const MODEL = "claude-sonnet-4-20250514";
 const MAX_TOKENS = 4000;
 
 async function callClaudeAPI(prompt: string): Promise<any> {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) {
+    throw new Error('ANTHROPIC_API_KEY not configured in environment variables');
+  }
+
   const response = await fetch(CLAUDE_API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01"
     },
     body: JSON.stringify({
       model: MODEL,
