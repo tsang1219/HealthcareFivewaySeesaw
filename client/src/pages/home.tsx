@@ -196,6 +196,9 @@ export default function HomePage() {
     subStakeholderKey: string;
   } | null>(null);
   const [powerPanelStakeholder, setPowerPanelStakeholder] = useState<string | null>(null);
+  const [powerPanelOpen, setPowerPanelOpen] = useState(false);
+  const [powerPanelPinned, setPowerPanelPinned] = useState(false);
+  const [powerPanelPosition, setPowerPanelPosition] = useState<{ x: number; y: number } | null>(null);
   
   // Timeframe caching for on-demand loading
   const [timeframeCache, setTimeframeCache] = useState<Record<string, any>>({});
@@ -1934,19 +1937,43 @@ export default function HomePage() {
                                 transition:
                                   "cx 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, cy 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms, r 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms",
                               }}
-                              onMouseEnter={() => {
+                              onMouseEnter={(e) => {
                                 if (!isMobile) {
+                                  // Desktop: show immediately on hover
                                   setPowerPanelStakeholder(stakeholderId);
+                                  setPowerPanelOpen(true);
+                                  setPowerPanelPinned(false);
+                                  setPowerPanelPosition({ x: e.clientX, y: e.clientY });
+                                }
+                              }}
+                              onMouseMove={(e) => {
+                                if (!isMobile && powerPanelOpen && !powerPanelPinned && powerPanelStakeholder === stakeholderId) {
+                                  // Update tooltip position to follow mouse (only if not pinned)
+                                  setPowerPanelPosition({ x: e.clientX, y: e.clientY });
                                 }
                               }}
                               onMouseLeave={() => {
-                                if (!isMobile) {
+                                if (!isMobile && !powerPanelPinned) {
+                                  // Close panel immediately when mouse leaves (unless pinned)
+                                  setPowerPanelOpen(false);
                                   setPowerPanelStakeholder(null);
+                                  setPowerPanelPosition(null);
                                 }
                               }}
                               onClick={() => {
                                 if (isMobile) {
-                                  setPowerPanelStakeholder(powerPanelStakeholder === stakeholderId ? null : stakeholderId);
+                                  // Mobile: tap to toggle panel
+                                  if (powerPanelOpen && powerPanelStakeholder === stakeholderId) {
+                                    setPowerPanelOpen(false);
+                                    setPowerPanelStakeholder(null);
+                                  } else {
+                                    setPowerPanelStakeholder(stakeholderId);
+                                    setPowerPanelOpen(true);
+                                    setPowerPanelPinned(true);
+                                  }
+                                } else {
+                                  // Desktop: click to pin/unpin
+                                  setPowerPanelPinned(!powerPanelPinned);
                                 }
                               }}
                             />
@@ -2708,13 +2735,15 @@ export default function HomePage() {
             actualImpact={actualImpact}
             justification={justification}
             iconColor={iconColor}
+            isPinned={powerPanelPinned}
+            onPinToggle={isMobile ? undefined : () => setPowerPanelPinned(!powerPanelPinned)}
           />
         );
         
         if (isMobile) {
           // Mobile: Sheet (drawer from bottom)
           return (
-            <Sheet open={true} onOpenChange={() => setPowerPanelStakeholder(null)}>
+            <Sheet open={powerPanelOpen} onOpenChange={setPowerPanelOpen}>
               <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle className="sr-only">Power Details</SheetTitle>
@@ -2724,18 +2753,36 @@ export default function HomePage() {
             </Sheet>
           );
         } else {
-          // Desktop: Use Popover for clean hover behavior
-          return (
-            <Popover open={true} onOpenChange={() => setPowerPanelStakeholder(null)}>
-              <PopoverContent 
-                className="w-96 p-0" 
-                onMouseEnter={() => setPowerPanelStakeholder(stakeholderId)}
-                onMouseLeave={() => setPowerPanelStakeholder(null)}
-              >
-                {panelContent}
-              </PopoverContent>
-            </Popover>
-          );
+          // Desktop: Fixed positioned panel (follows cursor or pinned)
+          return powerPanelOpen ? (
+            <div 
+              data-power-panel="true"
+              className={`fixed z-50 bg-card border border-border rounded-lg shadow-lg transition-opacity duration-200 ${powerPanelPinned ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              role="region"
+              aria-label="Power Details"
+              style={{
+                left: powerPanelPosition ? `${powerPanelPosition.x + 15}px` : '50%',
+                top: powerPanelPosition ? `${powerPanelPosition.y + 15}px` : '50%',
+                transform: powerPanelPosition ? 'none' : 'translate(-50%, -50%)',
+              }}
+            >
+              {panelContent}
+              {powerPanelPinned && (
+                <button
+                  onClick={() => {
+                    setPowerPanelPinned(false);
+                    setPowerPanelOpen(false);
+                    setPowerPanelStakeholder(null);
+                    setPowerPanelPosition(null);
+                  }}
+                  className="absolute top-2 right-2 p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"
+                  title="Close"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          ) : null;
         }
       })()}
     </div>
