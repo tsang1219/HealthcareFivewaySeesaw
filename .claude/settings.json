@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000)",
+      "Bash(curl -s -L http://localhost:5000/chapter-visuals)",
+      "Bash(curl -s http://localhost:5000/chapter-visuals -w \"\\\\nHTTP: %{http_code}\\\\nContent-Type: %{content_type}\")",
+      "Bash(pip3 show:*)",
+      "Bash(xxd)",
+      "Read(//Users/all/claude_writing/projects/money_remaking_medicine/drafts/**)",
+      "Bash(npx playwright:*)"
+    ],
+    "additionalDirectories": [
+      "/Users/all/claude_code/healthcare_seesaw"
+    ]
+  }
+}

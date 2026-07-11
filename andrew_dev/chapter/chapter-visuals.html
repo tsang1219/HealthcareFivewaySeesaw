@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter Visuals — The Five-Way Seesaw</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: #fafafa; min-height: 100vh; padding: 20px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useCallback, useEffect } = React;
+
+const CHAPTER_FONT = "'IBM Plex Sans', sans-serif";
+const FULCRUM_RADIUS = 22;
+
+// ─── Override Helpers ────────────────────────────────────────────────────
+
+const OV_KEY = 'chapter-visuals-overrides-v1';
+function loadOverrides() { try { return JSON.parse(localStorage.getItem(OV_KEY)) || {}; } catch { return {}; } }
+function saveOverrides(ov) { try { localStorage.setItem(OV_KEY, JSON.stringify(ov)); } catch(e) { console.warn('Save failed:', e); } }
+
+function getEffectiveScene(base, ov) {
+  if (!ov) return base;
+  return {
+    ...base,
+    title: ov.title ?? base.title,
+    subtitle: ov.subtitle ?? base.subtitle,
+    _titleOffset: ov.titleOffset,
+    _subtitleOffset: ov.subtitleOffset,
+    _calloutOffset: ov.calloutOffset,
+    stakeholders: base.stakeholders.map(s => {
+      const so = ov.stakeholders?.[s.key];
+      return so ? { ...s, labelOverride: so.labelOverride ?? s.labelOverride, sublabel: so.sublabel ?? s.sublabel, _labelOffset: so.labelOffset } : s;
+    }),
+    annotations: base.annotations.map(a => {
+      const ao = ov.annotations?.[a.id];
+      return ao ? { ...a, text: ao.text ?? a.text, position: ao.position ?? a.position } : a;
+    }),
+    forceArrows: base.forceArrows.map(fa => {
+      const fo = ov.forceArrows?.[fa.id];
+      return fo ? { ...fa, label: fo.label ?? fa.label, curveOffset: fo.curveOffset ?? fa.curveOffset, _labelOffset: fo.labelOffset } : fa;
+    }),
+    spokeForces: base.spokeForces?.map(sf => {
+      const so = ov.spokeForces?.[sf.id];
+      return so ? { ...sf, label: so.label ?? sf.label, position: so.position ?? sf.position, labelSide: so.labelSide ?? sf.labelSide, _arrowOffset: so.arrowOffset, _labelOffset: so.labelOffset } : sf;
+    }),
+    movementTrails: base.movementTrails?.map(mt => {
+      const mo = ov.movementTrails?.[mt.id];
+      return mo ? { ...mt, _offset: mo.offset, _hidden: mo.hidden } : mt;
+    }).filter(mt => !mt._hidden),
+    callout: base.callout ? { ...base.callout, lines: ov.callout?.lines ?? base.callout.lines, position: ov.callout?.position ?? base.callout.position } : undefined,
+  };
+}
+
+function doSetOverride(setFn, idx, path, value) {
+  setFn(prev => {
+    const next = { ...prev };
+    next[idx] = { ...(next[idx] || {}) };
+    let obj = next[idx];
+    for (let i = 0; i < path.length - 1; i++) { obj[path[i]] = { ...(obj[path[i]] || {}) }; obj = obj[path[i]]; }
+    obj[path[path.length - 1]] = value;
+    return next;
+  });
+}
+
+function screenToSVG(svgEl, cx, cy) {
+  const pt = svgEl.createSVGPoint();
+  pt.x = cx; pt.y = cy;
+  return pt.matrixTransform(svgEl.getScreenCTM().inverse());
+}
+
+// ─── Stipple Patterns & Utilities ───────────────────────────────────────
+
+function StipplePatterns() {
+  return (
+    <defs>
+      <pattern id="stippleDense" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)">
+        <rect width="4" height="4" fill="#f0f0f0" />
+        <line x1="0" y1="0" x2="0" y2="4" stroke="#303030" strokeWidth="1" />
+      </pattern>
+      <pattern id="stippleMedium" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+        <rect width="5" height="5" fill="#f2f2f2" />
+        <line x1="0" y1="0" x2="0" y2="5" stroke="#404040" strokeWidth="0.75" />
+      </pattern>
+      <pattern id="stippleSparse" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="#f5f5f5" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#505050" strokeWidth="0.6" />
+      </pattern>
+      <pattern id="stippleVerySparse" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#f8f8f8" />
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#606060" strokeWidth="0.5" />
+      </pattern>
+      <pattern id="stippleMinimal" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">
+        <rect width="12" height="12" fill="#fafafa" />
+        <line x1="0" y1="0" x2="0" y2="12" stroke="#707070" strokeWidth="0.4" />
+      </pattern>
+      <pattern id="solidDense" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1" fill="#404040" /></pattern>
+      <pattern id="solidMedium" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1" fill="#707070" /></pattern>
+      <pattern id="solidSparse" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1" fill="#a0a0a0" /></pattern>
+      <pattern id="solidVerySparse" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1" fill="#c8c8c8" /></pattern>
+      <pattern id="solidMinimal" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1" fill="#e8e8e8" /></pattern>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#505050" />
+      </marker>
+      <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#707070" />
+      </marker>
+      <marker id="arrowhead-projected" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#909090" />
+      </marker>
+      <marker id="trail-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+        <polygon points="0 0, 8 3, 0 6" fill="#909090" />
+      </marker>
+    </defs>
+  );
+}
+
+const STIPPLE_MAP = { 1: 'stippleDense', 2: 'stippleMedium', 3: 'stippleSparse', 4: 'stippleVerySparse', 5: 'stippleMinimal' };
+const SOLID_MAP = { 1: 'solidDense', 2: 'solidMedium', 3: 'solidSparse', 4: 'solidVerySparse', 5: 'solidMinimal' };
+
+function getFillUrl(tier, mode) {
+  const id = mode === 'solid' ? SOLID_MAP[tier] : STIPPLE_MAP[tier];
+  return `url(#${id})`;
+}
+
+function impactToTier(impact) {
+  if (impact >= 1.5) return 1;
+  if (impact >= 0.5) return 2;
+  if (impact > -0.5) return 3;
+  if (impact > -1.5) return 4;
+  return 5;
+}
+
+function impactToRadius(impact) {
+  const c = Math.max(-2, Math.min(2, impact));
+  return c >= 0 ? 22 + (c / 2) * 12 : 22 + (c / 2) * 10;
+}
+
+// ─── Icons ──────────────────────────────────────────────────────────────
+
+const ICONS = {
+  patients: 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 8c-4 0-7 2-7 4v2h14v-2c0-2-3-4-7-4z',
+  payers: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-1.5c-1.5-.3-2.7-1.2-2.9-2.6h1.8c.2.8.8 1.3 2.1 1.3 1.4 0 1.8-.7 1.8-1.2 0-.6-.4-1.2-2-1.6-1.8-.4-3.2-1.1-3.2-2.7 0-1.3 1-2.3 2.4-2.6V5h2v1.5c1.4.3 2.3 1.3 2.4 2.5h-1.8c-.1-.8-.6-1.2-1.6-1.2-1 0-1.6.5-1.6 1.1 0 .5.4 1 1.9 1.4 1.9.4 3.3 1.2 3.3 2.9 0 1.4-1.1 2.4-2.6 2.7V17z',
+  providers: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z',
+  government: 'M12 3L2 8v2h20V8L12 3zm0 2.5l6 3h-12l6-3zM4 12v7h3v-7H4zm5 0v7h3v-7H9zm5 0v7h3v-7h-3zm5 0v7h3v-7h-3zM2 21h20v2H2v-2z',
+  suppliers: 'M7 2v2h1v5.2L4.3 16c-.9 1.4-.4 3.2 1 4.1.5.3 1 .4 1.5.4h10.4c1.7 0 3-1.3 3-3 0-.5-.1-1-.4-1.5L16 9.2V4h1V2H7zm2 2h6v5.5l3.5 6.5H5.5L9 9.5V4z',
+};
+
+const ANGLES = { patients: 90, payers: 18, providers: -54, government: -126, suppliers: 162 };
+
+// ─── SVG Primitives ─────────────────────────────────────────────────────
+
+function StakeholderNode({ stakeholderKey, x, y, radius, fillTier, fillMode = 'stipple', opacity = 1, strokeStyle = 'solid' }) {
+  const fillUrl = getFillUrl(fillTier, fillMode);
+  const iconPath = ICONS[stakeholderKey];
+  const showIcon = radius >= 16;
+  const iconScale = (radius / 22) * 0.833;
+  const iconOffset = 12 * iconScale;
+  return (
+    <g opacity={opacity}>
+      <circle cx={x} cy={y} r={radius} fill={fillUrl} stroke="#171717"
+        strokeWidth={radius >= 16 ? 2.5 : 1.5}
+        strokeDasharray={strokeStyle === 'dashed' ? '4,3' : undefined} />
+      {showIcon && (
+        <g transform={`translate(${x - iconOffset}, ${y - iconOffset}) scale(${iconScale})`}>
+          <path d={iconPath} fill="#171717" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function ForceArrow({ fromX, fromY, toX, toY, label, style = 'solid', strength = 0.5, opacity = 1, curveOffset = 0, showLabel = true, labelDx = 0, labelDy = 0, onLabelDblClick, onLabelMouseDown }) {
+  const strokeWidth = 1 + strength * 2;
+  const color = style === 'solid' ? '#505050' : style === 'dashed' ? '#707070' : '#909090';
+  const markerId = style === 'solid' ? 'arrowhead' : style === 'dashed' ? 'arrowhead-dashed' : 'arrowhead-projected';
+  const dashArray = style === 'solid' ? undefined : style === 'dashed' ? '8,4' : '6,4,2,4';
+
+  const midX = (fromX + toX) / 2;
+  const midY = (fromY + toY) / 2;
+  let pathD;
+  if (curveOffset !== 0) {
+    const dx = toX - fromX, dy = toY - fromY;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    const nx = -dy / len, ny = dx / len;
+    pathD = `M ${fromX} ${fromY} Q ${midX + nx * curveOffset} ${midY + ny * curveOffset} ${toX} ${toY}`;
+  } else {
+    pathD = `M ${fromX} ${fromY} L ${toX} ${toY}`;
+  }
+
+  const dx = toX - fromX, dy = toY - fromY;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const nx2 = len > 0 ? -dy / len : 0, ny2 = len > 0 ? dx / len : 0;
+  const lo = curveOffset !== 0 ? curveOffset * 0.5 + 12 : 12;
+  const lx = midX + nx2 * lo + labelDx, ly = midY + ny2 * lo + labelDy;
+  const lw = label.length * 5.5 + 14;
+
+  return (
+    <g opacity={opacity}>
+      <path d={pathD} fill="none" stroke={color} strokeWidth={strokeWidth} strokeDasharray={dashArray} markerEnd={`url(#${markerId})`} />
+      {showLabel && label && (
+        <g style={{ cursor: 'grab' }} onMouseDown={onLabelMouseDown}>
+          <rect x={lx - lw/2} y={ly - 7} width={lw} height={14} rx={3} fill="white" stroke="none" />
+          <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="9" fontFamily={CHAPTER_FONT} fontWeight="500" fill={color} style={{ cursor: 'pointer' }}
+            onDoubleClick={onLabelDblClick}>{label}</text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function UncertaintyMarker({ x, y, type, size = 20, opacity = 0.7 }) {
+  if (type === 'question') return <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={size} fontFamily={CHAPTER_FONT} fontWeight="700" fill="#707070" opacity={opacity}>?</text>;
+  if (type === 'dashed-outline') return <circle cx={x} cy={y} r={size} fill="none" stroke="#909090" strokeWidth={1.5} strokeDasharray="5,3" opacity={opacity} />;
+  if (type === 'range') {
+    const sp = size * 0.6, ln = size * 1.5;
+    return (
+      <g opacity={opacity}>
+        <line x1={x} y1={y} x2={x-sp} y2={y-ln} stroke="#909090" strokeWidth={1} strokeDasharray="4,3" markerEnd="url(#arrowhead-projected)" />
+        <line x1={x} y1={y} x2={x+sp} y2={y+ln} stroke="#909090" strokeWidth={1} strokeDasharray="4,3" markerEnd="url(#arrowhead-projected)" />
+      </g>
+    );
+  }
+  return null;
+}
+
+function MovementTrail({ fromX, fromY, toX, toY, ghostRadius, fillTier, fillMode = 'stipple', offsetDx = 0, offsetDy = 0, onGhostMouseDown, onRemove, selected, onSelect }) {
+  const fillUrl = getFillUrl(fillTier, fillMode);
+  const gx = fromX + offsetDx, gy = fromY + offsetDy;
+  const midX = (gx+toX)/2, midY = (gy+toY)/2;
+  const dx = toX-gx, dy = toY-gy, len = Math.sqrt(dx*dx+dy*dy);
+  const ca = len*0.15, nx = len>0?-dy/len:0, ny = len>0?dx/len:0;
+  return (
+    <g opacity={selected ? 0.5 : 0.25}>
+      <circle cx={gx} cy={gy} r={ghostRadius} fill={fillUrl} stroke={selected ? '#4a90d9' : '#171717'} strokeWidth={selected ? 2 : 1} strokeDasharray={selected ? undefined : '3,2'}
+        style={{ cursor: 'grab' }} onMouseDown={onGhostMouseDown}
+        onDoubleClick={e => { e.stopPropagation(); onSelect && onSelect(); }} />
+      <path d={`M ${gx} ${gy} Q ${midX+nx*ca} ${midY+ny*ca} ${toX} ${toY}`} fill="none" stroke="#909090" strokeWidth={1} strokeDasharray="4,3" markerEnd="url(#trail-arrow)" />
+      {selected && onRemove && (
+        <g style={{ cursor: 'pointer' }} onClick={e => { e.stopPropagation(); onRemove(); }}>
+          <rect x={gx - 24} y={gy + ghostRadius + 4} width={48} height={18} rx={3} fill="white" stroke="#d0d0d0" strokeWidth={1} />
+          <text x={gx} y={gy + ghostRadius + 13} textAnchor="middle" dominantBaseline="central" fontSize="10" fontFamily={CHAPTER_FONT} fontWeight="600" fill="#c0392b">Delete</text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function TextCalloutBox({ lines, x, y, width = 280, onMouseDown }) {
+  const lh = 13, pad = 8, h = lines.length * lh + pad * 2;
+  return (
+    <g style={{ cursor: 'grab' }} onMouseDown={onMouseDown}>
+      <rect x={x} y={y} width={width} height={h} fill="white" stroke="#d0d0d0" strokeWidth="0.75" rx="3" />
+      {lines.map((line, i) => (
+        <text key={i} x={x + pad} y={y + pad + 10 + i * lh} fontSize="9" fontFamily={CHAPTER_FONT} fontWeight="400" fill="#505050">{line}</text>
+      ))}
+    </g>
+  );
+}
+
+// ─── SpokeForceArrow ────────────────────────────────────────────────────
+
+function SpokeForceArrow({ nodeX, nodeY, nodeRadius, direction, label, style = 'solid', strength = 0.5, position = 0.5, length = 0.3, labelSide = 'right', showLabel = true, centerX = CX, centerY = CY, discRadius = FULCRUM_RADIUS, opacity = 1, onLabelDblClick, onLabelMouseDown, onArrowMouseDown, labelFontSize = 9, arrowDx = 0, arrowDy = 0, labelDx = 0, labelDy = 0 }) {
+  const dx = nodeX - centerX, dy = nodeY - centerY;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist === 0) return null;
+  const ux = dx / dist, uy = dy / dist;
+
+  const spokeStart = discRadius, spokeEnd = dist - nodeRadius;
+  const spokeLength = spokeEnd - spokeStart;
+  if (spokeLength <= 0) return null;
+
+  const arrowLen = spokeLength * length;
+  const arrowCenter = spokeStart + spokeLength * position;
+  const ax1 = centerX + ux * (arrowCenter - arrowLen / 2);
+  const ay1 = centerY + uy * (arrowCenter - arrowLen / 2);
+  const ax2 = centerX + ux * (arrowCenter + arrowLen / 2);
+  const ay2 = centerY + uy * (arrowCenter + arrowLen / 2);
+
+  const [rawFromX, rawFromY, rawToX, rawToY] = direction === 'outward' ? [ax1, ay1, ax2, ay2] : [ax2, ay2, ax1, ay1];
+  // Apply 2D offset so arrows can be freely repositioned
+  const fromX = rawFromX + arrowDx, fromY = rawFromY + arrowDy;
+  const toX = rawToX + arrowDx, toY = rawToY + arrowDy;
+
+  const strokeWidth = 1 + strength * 2;
+  const color = style === 'solid' ? '#505050' : style === 'dashed' ? '#707070' : '#909090';
+  const markerId = style === 'solid' ? 'arrowhead' : style === 'dashed' ? 'arrowhead-dashed' : 'arrowhead-projected';
+  const dashArray = style === 'solid' ? undefined : style === 'dashed' ? '8,4' : '6,4,2,4';
+
+  const perpX = -uy, perpY = ux;
+  const side = labelSide === 'right' ? 1 : -1;
+  const baseLx = centerX + ux * arrowCenter + perpX * 14 * side + arrowDx;
+  const baseLy = centerY + uy * arrowCenter + perpY * 14 * side + arrowDy;
+  const lx = baseLx + labelDx, ly = baseLy + labelDy;
+  const lw = label.length * 5.5 + 14;
+
+  return (
+    <g opacity={opacity}>
+      {/* Invisible wider hit area for drag */}
+      <line x1={fromX} y1={fromY} x2={toX} y2={toY} stroke="transparent" strokeWidth={12} style={{ cursor: 'grab' }} onMouseDown={onArrowMouseDown} />
+      <line x1={fromX} y1={fromY} x2={toX} y2={toY} stroke={color} strokeWidth={strokeWidth} strokeDasharray={dashArray} markerEnd={`url(#${markerId})`} style={{ pointerEvents: 'none' }} />
+      {showLabel && label && (
+        <g style={{ cursor: 'grab' }} onMouseDown={onLabelMouseDown}>
+          <rect x={lx - lw/2} y={ly - 7} width={lw} height={14} rx={3} fill="white" stroke="none" />
+          <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={labelFontSize || 9} fontFamily={CHAPTER_FONT} fontWeight="500" fill={color} style={{ cursor: 'pointer' }}
+            onDoubleClick={onLabelDblClick}>{label}</text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+// ─── Layout Constants ───────────────────────────────────────────────────
+
+const CX = 400, CY = 295, BASE_R = 195;
+
+function calcPos(angle, impact) {
+  const bl = BASE_R * 0.65, mx = BASE_R * 0.55;
+  const r = Math.max(BASE_R * 0.2, Math.min(BASE_R * 1.3, bl + (impact * mx / 2)));
+  const rad = (angle * Math.PI) / 180;
+  return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
+}
+
+// ─── Caption Helper ──────────────────────────────────────────────────
+
+function wrapCaption(caption, maxChars) {
+  const words = caption.split(' ');
+  const lines = [];
+  let current = '';
+  for (let i = 0; i < words.length; i++) {
+    const test = current ? current + ' ' + words[i] : words[i];
+    if (test.length > maxChars && current) {
+      lines.push(current);
+      current = words[i];
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+// ─── Scene Data ─────────────────────────────────────────────────────────
+
+const SCENES = [
+  {
+    id: 1, title: 'The Simple Seesaw', subtitle: 'How most people think about healthcare', layout: 'seesaw',
+    caption: 'Figure 1. The version of healthcare most people carry around in their heads \u2014 two sides, someone\u2019s winning and someone\u2019s losing, and if you could just get the balance right between them, everything would work.',
+    description: 'The original two-party balance: providers deliver care, payers reimburse it. Before HITECH, this was the dominant mental model — a simple lever where one side\u2019s gain was the other\u2019s loss.',
+    stakeholders: [
+      { key: 'providers', visible: true, impact: 0, seesawSide: 'left', labelOverride: 'Providers', sublabel: 'Hospitals, doctors, clinics' },
+      { key: 'payers', visible: true, impact: 0, seesawSide: 'right', labelOverride: 'Payers', sublabel: 'Insurance companies' },
+    ],
+    forceArrows: [], annotations: [], uncertainties: [], movementTrails: [],
+    layers: { hitech: 'hidden', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 2, title: 'The Overhead View', subtitle: 'Same seesaw, seen from above', layout: 'pentagon',
+    showMotion: true,
+    caption: 'Figure 2. Rotate the seesaw ninety degrees and view it from above. Three more seats become visible \u2014 patients, government, and suppliers were always present, but the bilateral framing concealed them.',
+    description: 'The same seesaw from Figure 1, seen from above. Providers and payers remain solid \u2014 the two seats the reader already knows. Three new seats appear as dashed outlines: patients, government, and suppliers. They were always part of the system; the two-party framing just hid them.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0, ghosted: true, sublabel: 'Always present, rarely visible' },
+      { key: 'providers', visible: true, impact: 0, sublabel: 'Hospitals, doctors, clinics' },
+      { key: 'payers', visible: true, impact: 0, sublabel: 'Insurance companies' },
+      { key: 'government', visible: true, impact: 0, ghosted: true, sublabel: 'Always present, rarely visible' },
+      { key: 'suppliers', visible: true, impact: 0, ghosted: true, sublabel: 'Always present, rarely visible' },
+    ],
+    forceArrows: [],
+    annotations: [
+      { id: 'overhead-note', text: 'Same seesaw, seen from above \u2014 three more seats attach here', position: { x: 400, y: 480 }, style: 'secondary', textAnchor: 'middle', fontSize: 10 },
+    ],
+    uncertainties: [], movementTrails: [],
+    layers: { hitech: 'hidden', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 3, title: 'Five Seats', subtitle: 'Everyone at an angle to everyone else', layout: 'pentagon',
+    showMotion: true,
+    caption: 'Figure 3. Five stakeholders arranged around a single fulcrum, each at an angle to the others. No seat sits directly opposite another, which means pushing down on yours moves seats you weren\u2019t even looking at.',
+    description: 'Reality requires five seats, not two. Patients, government, and suppliers each bring their own weight. All five stakeholders start at equal distance from center \u2014 no forces applied yet, but the geometry itself is the insight: pushing one seat down necessarily lifts others.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0, sublabel: 'The people receiving care' },
+      { key: 'providers', visible: true, impact: 0, sublabel: 'Hospitals, doctors, clinics' },
+      { key: 'payers', visible: true, impact: 0, sublabel: 'Insurance companies' },
+      { key: 'government', visible: true, impact: 0, sublabel: 'Federal and state regulators' },
+      { key: 'suppliers', visible: true, impact: 0, sublabel: 'Pharma, devices, health IT' },
+    ],
+    forceArrows: [],
+    annotations: [],
+    uncertainties: [], movementTrails: [],
+    layers: { hitech: 'hidden', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 4, title: 'The Push', subtitle: '2009: Congress pushes, and the seesaw moves for the first time', layout: 'pentagon',
+    caption: 'Figure 4. In 2009, Congress pushes the government seat down with $27 billion in HITECH spending and a Medicare penalty for anyone who doesn\u2019t comply, and for the first time on this diagram, the seesaw moves \u2014 providers absorb the implementation weight, suppliers start capturing the spending, and the other seats haven\u2019t reacted yet.',
+    description: 'The HITECH Act injects $27 billion into electronic health records. Government pushes outward with regulatory force, pulling providers inward under implementation burden while launching suppliers into a revenue windfall. The seesaw tilts for the first time.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0, sublabel: 'Not yet directly affected' },
+      { key: 'providers', visible: true, impact: -1.2, sublabel: 'Years of implementation costs' },
+      { key: 'payers', visible: true, impact: 0, sublabel: 'Watching, not yet involved' },
+      { key: 'government', visible: true, impact: 0.8, sublabel: '$27B mandate + Medicare penalties' },
+      { key: 'suppliers', visible: true, impact: 1.6, sublabel: 'Vendor contracts begin flowing' },
+    ],
+    forceArrows: [],
+    spokeForces: [
+      { id: 'gov-push', stakeholder: 'government', direction: 'outward', label: '$27B mandate', style: 'solid', strength: 0.85, layer: 'hitech', position: 0.80, labelSide: 'left' },
+      { id: 'providers-sink', stakeholder: 'providers', direction: 'inward', label: 'Implementation costs', style: 'solid', strength: 0.7, layer: 'hitech', position: 0.85, labelSide: 'left' },
+      { id: 'suppliers-rise', stakeholder: 'suppliers', direction: 'outward', label: 'Vendor revenue', style: 'solid', strength: 0.7, layer: 'hitech', position: 0.75, labelSide: 'left' },
+    ],
+    annotations: [],
+    uncertainties: [], movementTrails: [],
+    layers: { hitech: 'active', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 5, title: 'The Cascade', subtitle: '2010\u20132014: One push produces five movements', layout: 'pentagon',
+    caption: 'Figure 5. The $27 billion push didn\u2019t just move the seats it was aimed at \u2014 small practices that couldn\u2019t absorb the cost became acquisition targets, the vendor market consolidated around two dominant players who captured over 79% of hospital EHRs, and payers discovered that all this newly structured data gave them a searchable record of every diagnosis, procedure, and outcome, which they used to expand claims scrutiny into territory that a phone call used to handle.',
+    description: 'The initial push cascades. Documentation burden crushes small practices, triggering acquisitions and consolidation. Suppliers capture $50B+ in implementation fees and lock in customers. Payers gain leverage through newly structured data. The seesaw doesn\u2019t just tilt \u2014 it deforms.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0, sublabel: 'Same forms, now digital' },
+      { key: 'providers', visible: true, impact: -1.5, sublabel: 'Small practices acquired' },
+      { key: 'payers', visible: true, impact: 1.0, sublabel: 'New leverage from structured data' },
+      { key: 'government', visible: true, impact: -0.3, sublabel: 'Mandate delivered, consequences arriving' },
+      { key: 'suppliers', visible: true, impact: 2.0, sublabel: 'Epic and Cerner, 79% market' },
+    ],
+    forceArrows: [],
+    spokeForces: [
+      { id: 'providers-burden', stakeholder: 'providers', direction: 'inward', label: 'Compliance costs', style: 'solid', strength: 0.7, layer: 'hitech', position: 0.80, labelSide: 'right' },
+      { id: 'suppliers-fees', stakeholder: 'suppliers', direction: 'outward', label: '$50B in fees', style: 'solid', strength: 0.7, layer: 'hitech', position: 0.80, labelSide: 'left' },
+      { id: 'suppliers-lockin', stakeholder: 'suppliers', direction: 'outward', label: 'Vendor lock-in', style: 'solid', strength: 0.5, layer: 'hitech', position: 0.80, labelSide: 'right' },
+      { id: 'payers-data', stakeholder: 'payers', direction: 'outward', label: 'Claims scrutiny', style: 'solid', strength: 0.6, layer: 'hitech', position: 0.80, labelSide: 'right' },
+    ],
+    annotations: [],
+    uncertainties: [], movementTrails: [],
+    layers: { hitech: 'active', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 6, title: 'Where It Lands', subtitle: '2024: Fifteen years later, every seat has repositioned', layout: 'pentagon',
+    caption: 'Figure 6. Fifteen years after the push, the trails show where each stakeholder traveled from their starting point and the resting state shows where the weight actually landed \u2014 patients still filling out the same forms at every new doctor, providers running on systems they learned to work around rather than work with, suppliers sitting on a $50 billion market they built from a government mandate, and a government now passing new laws to pry open the walled gardens its own policy created.',
+    description: 'By 2024 the seesaw has found a new equilibrium. Ghost nodes show where stakeholders started; the trails reveal how far each has moved. Suppliers and payers gained structural advantage, providers absorbed the costs, and patients received portals instead of reform. Government now regulates the system it created.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0.3, sublabel: 'Same forms, different screens' },
+      { key: 'providers', visible: true, impact: -0.5, sublabel: 'Systems they work around' },
+      { key: 'payers', visible: true, impact: 1.2, sublabel: 'Data-driven claims leverage' },
+      { key: 'government', visible: true, impact: -0.5, sublabel: 'Regulating what it created' },
+      { key: 'suppliers', visible: true, impact: 1.5, sublabel: '$50B market, positioning for AI' },
+    ],
+    forceArrows: [], annotations: [], uncertainties: [],
+    movementTrails: [
+      { id: 'tr-prov', stakeholder: 'providers', fromImpact: 0 },
+      { id: 'tr-supp', stakeholder: 'suppliers', fromImpact: 0 },
+      { id: 'tr-pay', stakeholder: 'payers', fromImpact: 0 },
+      { id: 'tr-pat', stakeholder: 'patients', fromImpact: 0 },
+      { id: 'tr-gov', stakeholder: 'government', fromImpact: 0 },
+    ],
+    layers: { hitech: 'active', effects: 'hidden', ai: 'hidden' },
+  },
+  {
+    id: 7, title: 'Downstream Effects', subtitle: '2024: The settled seesaw keeps producing consequences', layout: 'pentagon',
+    caption: 'Figure 7. Even after the seesaw settles, the infrastructure keeps producing secondary effects that reshape the daily experience of American healthcare \u2014 prior authorization expanding from edge cases to routine care until a third of medical practices employ staff whose only job is working the approval queue, and independent physicians disappearing into health systems one quiet acquisition at a time until UnitedHealth\u2019s Optum employs more doctors than any hospital system in the country.',
+    description: 'Second-order effects compound the deformation. Prior authorization scales through digital infrastructure, giving payers utilization management at industrial scale. Providers spend two days per week fighting denials. UnitedHealth/Optum becomes the largest employer of physicians. Patients wait.',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: -0.3, sublabel: 'Waiting weeks for approved care' },
+      { key: 'providers', visible: true, impact: -1.0, sublabel: 'Two days a week on approvals' },
+      { key: 'payers', visible: true, impact: 1.5, sublabel: 'Prior auth as the brake pedal' },
+      { key: 'government', visible: true, impact: -0.3, sublabel: 'Watching consolidation accelerate' },
+      { key: 'suppliers', visible: true, impact: 1.2, sublabel: 'Optum: largest US doctor employer' },
+    ],
+    forceArrows: [],
+    spokeForces: [
+      { id: 'prior-auth', stakeholder: 'payers', direction: 'outward', label: 'Prior auth expands', style: 'dashed', strength: 0.6, layer: 'effects', position: 0.75, labelSide: 'right' },
+      { id: 'providers-squeezed', stakeholder: 'providers', direction: 'inward', label: 'Consolidation pressure', style: 'dashed', strength: 0.5, layer: 'effects', position: 0.85, labelSide: 'right' },
+      { id: 'patients-wait', stakeholder: 'patients', direction: 'inward', label: 'Approval delays', style: 'dashed', strength: 0.4, layer: 'effects', position: 0.85, labelSide: 'left' },
+    ],
+    annotations: [],
+    uncertainties: [], movementTrails: [],
+    layers: { hitech: 'faded', effects: 'active', ai: 'hidden' },
+  },
+  {
+    id: 8, title: 'New Weight', subtitle: '2023\u2013: AI forces arrive on a seesaw already deformed', layout: 'pentagon',
+    caption: 'Figure 8. AI forces arrive on a board that\u2019s already tilted from fifteen years of HITECH effects \u2014 suppliers building proprietary tools on top of the data infrastructure they already control, payers deploying algorithms that process claim denials in 1.2 seconds per case, and for the first time in this diagram, the patient seat accumulating weight on its own, not because a policy enabled it but because patients got tired of waiting and found the tools themselves.',
+    description: 'AI arrives not on a clean board but on a seesaw already bent by HITECH and its aftermath. Previous layers fade; new projected forces appear. $5.6B in VC floods healthcare AI. The $13B Change Healthcare acquisition gives payers algorithmic claims processing. Suppliers position their EHR platforms as AI launchpads. The question mark over patients asks: who benefits this time?',
+    stakeholders: [
+      { key: 'patients', visible: true, impact: 0.5, sublabel: 'Finding tools on their own' },
+      { key: 'providers', visible: true, impact: 0.2, sublabel: 'AI scribes, 16K hours saved' },
+      { key: 'payers', visible: true, impact: 1.0, sublabel: 'Algorithmic denials at scale' },
+      { key: 'government', visible: true, impact: -0.2, sublabel: 'Not yet regulating AI' },
+      { key: 'suppliers', visible: true, impact: 1.8, sublabel: 'EHR platforms become AI platforms' },
+    ],
+    forceArrows: [],
+    spokeForces: [
+      { id: 'payers-ai', stakeholder: 'payers', direction: 'outward', label: 'Algorithmic denials', style: 'projected', strength: 0.6, layer: 'ai', position: 0.80, labelSide: 'right' },
+      { id: 'suppliers-ai', stakeholder: 'suppliers', direction: 'outward', label: 'Platform lock-in', style: 'projected', strength: 0.6, layer: 'ai', position: 0.80, labelSide: 'left' },
+      { id: 'providers-ai', stakeholder: 'providers', direction: 'outward', label: 'AI scribes', style: 'projected', strength: 0.5, layer: 'ai', position: 0.80, labelSide: 'right' },
+      { id: 'patients-data', stakeholder: 'patients', direction: 'outward', label: 'Self-service tools', style: 'projected', strength: 0.4, layer: 'ai', position: 0.90, labelSide: 'left' },
+    ],
+    annotations: [
+      { id: 'chc', text: 'UnitedHealth acquires Change Healthcare for $13B', position: { x: 660, y: 200 }, style: 'uncertainty', connectTo: 'payers', textAnchor: 'end', fontSize: 9 },
+      { id: 'vc', text: 'Abridge valued at $5.3B in 18 months', position: { x: 240, y: 190 }, style: 'uncertainty', connectTo: 'suppliers', textAnchor: 'start', fontSize: 9 },
+    ],
+    uncertainties: [{ id: 'pq', stakeholder: 'patients', type: 'question', size: 16, offset: { x: 30, y: -10 } }],
+    movementTrails: [],
+    layers: { hitech: 'faded', effects: 'faded', ai: 'active' },
+  },
+  {
+    id: 9, title: 'The Arms Race', subtitle: '2024\u2013: The one place the seesaw hasn\u2019t tipped', layout: 'zoomed-pair',
+    caption: 'Figure 9. Both sides deploying the same technology toward opposite ends \u2014 AI scribes lightening the clinical burden that prior auth created on one side, automated denial engines expanding the administrative scrutiny that structured data enabled on the other \u2014 and the direction genuinely depends on which applications mature faster and which institutions adopt them first.',
+    description: 'Zooming in on the payer\u2013provider axis reveals an AI arms race. Payers deploy automated denial algorithms; providers counter with AI scribes and documentation tools. Each escalation is met with a counter-escalation. Neither side has tipped the balance \u2014 yet. Patients observe from below, their outcome depending on who blinks first.',
+    stakeholders: [
+      { key: 'payers', visible: true, impact: 0, sublabel: 'Automated denials, 1.2 sec/case' },
+      { key: 'providers', visible: true, impact: 0, sublabel: 'AI scribes, time returned' },
+    ],
+    forceArrows: [
+      { id: 'pp', from: 'payers', to: 'providers', label: 'Automated scrutiny', style: 'projected', strength: 0.6, layer: 'ai' },
+      { id: 'prp', from: 'providers', to: 'payers', label: 'Clinical efficiency', style: 'projected', strength: 0.6, layer: 'ai' },
+    ],
+    annotations: [],
+    uncertainties: [
+      { id: 'paq', stakeholder: 'payers', type: 'dashed-outline', size: 35 },
+      { id: 'prq', stakeholder: 'providers', type: 'dashed-outline', size: 35 },
+    ],
+    movementTrails: [],
+    layers: { hitech: 'hidden', effects: 'hidden', ai: 'active' },
+  },
+];
+
+// ─── Layout Components ──────────────────────────────────────────────────
+
+function Spoke({ targetX, targetY, fillTier, fillMode, nodeRadius = 22, opacity = 1 }) {
+  const fillUrl = getFillUrl(fillTier, fillMode);
+  const sw = Math.max(4, Math.min(9, 3 + (nodeRadius / 22) * 4));
+  // Offset spoke start to disc edge
+  const dx = targetX - CX, dy = targetY - CY;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const sx = dist > 0 ? CX + (dx / dist) * FULCRUM_RADIUS : CX;
+  const sy = dist > 0 ? CY + (dy / dist) * FULCRUM_RADIUS : CY;
+  return (
+    <g opacity={opacity}>
+      <line x1={sx} y1={sy} x2={targetX} y2={targetY} stroke="#171717" strokeWidth={sw + 3} strokeLinecap="round" />
+      <line x1={sx} y1={sy} x2={targetX} y2={targetY} stroke={fillUrl} strokeWidth={sw} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function LiteralSeesaw({ leftNode, rightNode, fillMode, eh, showMotion }) {
+  const cx = 400, cy = 320, hw = 180, bt = 6, fh = 40, fb = 50;
+  const lSY = cy - bt/2 - 4 - leftNode.radius;
+  const rSY = cy - bt/2 - 4 - rightNode.radius;
+  const arrowLen = 28, arrowOff = 30; // motion indicator sizing
+  return (
+    <g>
+      <polygon points={`${cx},${cy} ${cx-fb/2},${cy+fh} ${cx+fb/2},${cy+fh}`} fill="none" stroke="#171717" strokeWidth="2" strokeLinejoin="round" />
+      <line x1={cx-fb*0.8} y1={cy+fh} x2={cx+fb*0.8} y2={cy+fh} stroke="#171717" strokeWidth="1.5" />
+      <line x1={cx-hw} y1={cy} x2={cx+hw} y2={cy} stroke="#171717" strokeWidth={bt} strokeLinecap="round" />
+      <StakeholderNode stakeholderKey={leftNode.stakeholderKey} x={cx-hw} y={lSY} radius={leftNode.radius} fillTier={leftNode.fillTier} fillMode={fillMode} />
+      <StakeholderNode stakeholderKey={rightNode.stakeholderKey} x={cx+hw} y={rSY} radius={rightNode.radius} fillTier={rightNode.fillTier} fillMode={fillMode} />
+      <text x={cx-hw} y={lSY-leftNode.radius-14} textAnchor="middle" fontSize="13" fontFamily={CHAPTER_FONT} fontWeight="600" fill="#171717" style={{ cursor: 'pointer' }}
+        onDoubleClick={e => eh?.startTextEdit('stakeholderLabel', leftNode.stakeholderKey, leftNode.label, e.target, 13, 600, 'middle')}>{leftNode.label}</text>
+      <text x={cx+hw} y={rSY-rightNode.radius-14} textAnchor="middle" fontSize="13" fontFamily={CHAPTER_FONT} fontWeight="600" fill="#171717" style={{ cursor: 'pointer' }}
+        onDoubleClick={e => eh?.startTextEdit('stakeholderLabel', rightNode.stakeholderKey, rightNode.label, e.target, 13, 600, 'middle')}>{rightNode.label}</text>
+      {/* Up/down motion indicators */}
+      {showMotion && (
+        <g opacity="0.35">
+          {/* Left seat: up arrow */}
+          <line x1={cx-hw-arrowOff} y1={lSY+arrowLen/2} x2={cx-hw-arrowOff} y2={lSY-arrowLen/2} stroke="#171717" strokeWidth="1.5" />
+          <polyline points={`${cx-hw-arrowOff-4},${lSY-arrowLen/2+6} ${cx-hw-arrowOff},${lSY-arrowLen/2} ${cx-hw-arrowOff+4},${lSY-arrowLen/2+6}`} fill="none" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round" />
+          {/* Left seat: down arrow */}
+          <line x1={cx-hw-arrowOff} y1={lSY+arrowLen/2} x2={cx-hw-arrowOff} y2={lSY+arrowLen/2} stroke="#171717" strokeWidth="1.5" />
+          <polyline points={`${cx-hw-arrowOff-4},${lSY+arrowLen/2-6} ${cx-hw-arrowOff},${lSY+arrowLen/2} ${cx-hw-arrowOff+4},${lSY+arrowLen/2-6}`} fill="none" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round" />
+          {/* Right seat: up arrow */}
+          <line x1={cx+hw+arrowOff} y1={rSY+arrowLen/2} x2={cx+hw+arrowOff} y2={rSY-arrowLen/2} stroke="#171717" strokeWidth="1.5" />
+          <polyline points={`${cx+hw+arrowOff-4},${rSY-arrowLen/2+6} ${cx+hw+arrowOff},${rSY-arrowLen/2} ${cx+hw+arrowOff+4},${rSY-arrowLen/2+6}`} fill="none" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round" />
+          {/* Right seat: down arrow */}
+          <polyline points={`${cx+hw+arrowOff-4},${rSY+arrowLen/2-6} ${cx+hw+arrowOff},${rSY+arrowLen/2} ${cx+hw+arrowOff+4},${rSY+arrowLen/2-6}`} fill="none" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+// ─── Arrow Resolution ───────────────────────────────────────────────────
+
+function resolveArrow(arrow, posMap) {
+  let fromPos, toPos;
+  if (arrow.from === 'external') {
+    const target = arrow.to === 'center' ? { x: CX, y: CY, radius: FULCRUM_RADIUS } : posMap.get(arrow.to);
+    if (!target) return null;
+    const dx = target.x - CX, dy = target.y - CY, len = Math.sqrt(dx*dx+dy*dy);
+    const nx = len > 0 ? dx/len : 0, ny = len > 0 ? dy/len : -1;
+    fromPos = { x: target.x + nx*80, y: target.y + ny*80, radius: 0 };
+    toPos = target;
+  } else {
+    fromPos = posMap.get(arrow.from);
+    toPos = arrow.to === 'center' ? { x: CX, y: CY, radius: FULCRUM_RADIUS } : posMap.get(arrow.to);
+  }
+  if (!fromPos || !toPos) return null;
+  const dx = toPos.x - fromPos.x, dy = toPos.y - fromPos.y, dist = Math.sqrt(dx*dx+dy*dy);
+  if (dist === 0) return null;
+  const nx = dx/dist, ny = dy/dist;
+  return { fromX: fromPos.x + nx*(fromPos.radius+4), fromY: fromPos.y + ny*(fromPos.radius+4), toX: toPos.x - nx*(toPos.radius+4), toY: toPos.y - ny*(toPos.radius+4) };
+}
+
+// ─── Layer Group ────────────────────────────────────────────────────────
+
+function LayerGroup({ visibility, children }) {
+  if (visibility === 'hidden') return null;
+  const op = { active: 1, faded: 0.25, projected: 0.7 }[visibility] || 1;
+  return <g opacity={op}>{children}</g>;
+}
+
+// ─── Scene Renderer ─────────────────────────────────────────────────────
+
+function PentagonScene({ scene, fillMode, showLabels, showAnnotations, eh }) {
+  const posMap = new Map();
+  const vis = scene.stakeholders.filter(s => s.visible);
+  vis.forEach(s => {
+    const angle = s.angle ?? ANGLES[s.key];
+    const pos = calcPos(angle, s.impact);
+    posMap.set(s.key, { ...pos, radius: impactToRadius(s.impact) });
+  });
+
+  const layerArrows = { hitech: [], effects: [], ai: [], base: [] };
+  scene.forceArrows.forEach(a => (layerArrows[a.layer] || layerArrows.base).push(a));
+
+  const renderArrows = (arrows) => arrows.map(a => {
+    const ep = resolveArrow(a, posMap);
+    if (!ep) return null;
+    const lOff = a._labelOffset || { dx: 0, dy: 0 };
+    return (
+      <g key={a.id}
+        onMouseEnter={() => eh?.setHoveredArrow(a.id)}
+        onMouseLeave={() => eh?.setHoveredArrow(null)}>
+        <ForceArrow {...ep} label={a.label} style={a.style} strength={a.strength} curveOffset={a.curveOffset || 0} showLabel={showAnnotations}
+          labelDx={lOff.dx} labelDy={lOff.dy}
+          onLabelDblClick={e => eh?.startTextEdit('arrowLabel', a.id, a.label, e.target, 9, 500, 'middle')}
+          onLabelMouseDown={e => eh?.startDrag(e, 'arrowLabel', a.id, lOff)} />
+        {eh?.hoveredArrow === a.id && (
+          <CurveHandle fromX={ep.fromX} fromY={ep.fromY} toX={ep.toX} toY={ep.toY} curveOffset={a.curveOffset || 0}
+            onMouseDown={e => eh?.startCurveDrag(e, a.id, ep.fromX, ep.fromY, ep.toX, ep.toY, a.curveOffset || 0)} />
+        )}
+      </g>
+    );
+  });
+
+  const STYLE_MAP = { primary: { color: '#171717', weight: 600, opacity: 1 }, secondary: { color: '#505050', weight: 400, opacity: 0.85 }, uncertainty: { color: '#707070', weight: 400, opacity: 0.7 } };
+
+  return (
+    <g>
+      {/* Baseline circle */}
+      <circle cx={CX} cy={CY} r={BASE_R * 0.65} fill="none" stroke="#c0c0c0" strokeWidth="1" strokeDasharray="6,4" />
+      {/* Fulcrum disc — structural hub */}
+      <circle cx={CX} cy={CY} r={FULCRUM_RADIUS} fill="#808080" stroke="#606060" strokeWidth={2.5} />
+
+      <LayerGroup visibility={scene.layers.hitech}>{renderArrows(layerArrows.hitech)}</LayerGroup>
+      <LayerGroup visibility={scene.layers.effects}>{renderArrows(layerArrows.effects)}</LayerGroup>
+      <LayerGroup visibility={scene.layers.ai}>{renderArrows(layerArrows.ai)}</LayerGroup>
+      {renderArrows(layerArrows.base)}
+
+      {/* Movement trails */}
+      {scene.movementTrails.map(trail => {
+        const cur = posMap.get(trail.stakeholder);
+        if (!cur) return null;
+        const fromAngle = trail.fromAngle ?? ANGLES[trail.stakeholder];
+        const fp = calcPos(fromAngle, trail.fromImpact);
+        const trailOff = trail._offset || { dx: 0, dy: 0 };
+        return <MovementTrail key={trail.id} fromX={fp.x} fromY={fp.y} toX={cur.x} toY={cur.y} ghostRadius={impactToRadius(trail.fromImpact)} fillTier={impactToTier(trail.fromImpact)} fillMode={fillMode}
+          offsetDx={trailOff.dx} offsetDy={trailOff.dy}
+          onGhostMouseDown={e => eh?.startDrag(e, 'ghostNode', trail.id, trailOff)}
+          onRemove={() => eh?.removeMovementTrail(trail.id)}
+          selected={eh?.selectedGhost === trail.id}
+          onSelect={() => eh?.setSelectedGhost(eh?.selectedGhost === trail.id ? null : trail.id)} />;
+      })}
+
+      {/* Spokes and nodes */}
+      {vis.map(s => {
+        const pos = posMap.get(s.key);
+        const tier = impactToTier(s.impact);
+        const ghosted = s.ghosted;
+        return (
+          <g key={s.key}>
+            <Spoke targetX={pos.x} targetY={pos.y} fillTier={tier} fillMode={fillMode} nodeRadius={pos.radius} opacity={ghosted ? 0.35 : 1} />
+            <StakeholderNode stakeholderKey={s.key} x={pos.x} y={pos.y} radius={pos.radius} fillTier={tier} fillMode={fillMode} opacity={ghosted ? 0.35 : 1} strokeStyle={ghosted ? 'dashed' : 'solid'} />
+          </g>
+        );
+      })}
+
+      {/* In/out motion indicators for introductory scenes */}
+      {scene.showMotion && vis.filter(s => !s.ghosted).map(s => {
+        const pos = posMap.get(s.key);
+        const dx = pos.x - CX, dy = pos.y - CY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist === 0) return null;
+        const ux = dx / dist, uy = dy / dist; // unit vector from center to node
+        const perpX = -uy, perpY = ux; // perpendicular for offset
+        const side = 1; // offset to one side of the spoke
+        const offsetDist = 12;
+        const arrowMid = FULCRUM_RADIUS + (dist - pos.radius - FULCRUM_RADIUS) * 0.5;
+        const mx = CX + ux * arrowMid + perpX * offsetDist;
+        const my = CY + uy * arrowMid + perpY * offsetDist;
+        const halfLen = 14;
+        const tipX1 = mx + ux * halfLen, tipY1 = my + uy * halfLen; // outward tip
+        const tipX2 = mx - ux * halfLen, tipY2 = my - uy * halfLen; // inward tip
+        const ah = 5; // arrowhead size
+        return (
+          <g key={'motion-' + s.key} opacity="0.3">
+            <line x1={tipX2} y1={tipY2} x2={tipX1} y2={tipY1} stroke="#171717" strokeWidth="1.2" />
+            {/* Outward arrowhead */}
+            <polyline points={`${tipX1 - ux*ah + perpX*ah*0.5},${tipY1 - uy*ah + perpY*ah*0.5} ${tipX1},${tipY1} ${tipX1 - ux*ah - perpX*ah*0.5},${tipY1 - uy*ah - perpY*ah*0.5}`} fill="none" stroke="#171717" strokeWidth="1.2" strokeLinejoin="round" />
+            {/* Inward arrowhead */}
+            <polyline points={`${tipX2 + ux*ah + perpX*ah*0.5},${tipY2 + uy*ah + perpY*ah*0.5} ${tipX2},${tipY2} ${tipX2 + ux*ah - perpX*ah*0.5},${tipY2 + uy*ah - perpY*ah*0.5}`} fill="none" stroke="#171717" strokeWidth="1.2" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+
+      {/* Spoke-aligned force arrows — arrows only (labels rendered in overlay pass below) */}
+      {scene.spokeForces && ['hitech', 'effects', 'ai'].map(layer => {
+        const forces = (scene.spokeForces || []).filter(sf => sf.layer === layer);
+        if (!forces.length) return null;
+        return (
+          <LayerGroup key={'sf-'+layer} visibility={scene.layers[layer]}>
+            {forces.map(sf => {
+              const pos = posMap.get(sf.stakeholder);
+              if (!pos) return null;
+              const aOff = sf._arrowOffset || { dx: 0, dy: 0 };
+              const lOff = sf._labelOffset || { dx: 0, dy: 0 };
+              return <SpokeForceArrow key={sf.id} nodeX={pos.x} nodeY={pos.y} nodeRadius={pos.radius}
+                direction={sf.direction} label={sf.label} style={sf.style} strength={sf.strength}
+                position={sf.position} length={sf.length} labelSide={sf.labelSide} showLabel={false}
+                labelFontSize={eh?.fontSizes?.arrowLabel || 9}
+                arrowDx={aOff.dx} arrowDy={aOff.dy} labelDx={lOff.dx} labelDy={lOff.dy}
+                onArrowMouseDown={e => eh?.startSpokeForceDrag(e, sf.id, aOff)} />;
+            })}
+          </LayerGroup>
+        );
+      })}
+      {scene.spokeForces && (scene.spokeForces || []).filter(sf => sf.layer === 'base').map(sf => {
+        const pos = posMap.get(sf.stakeholder);
+        if (!pos) return null;
+        const aOff = sf._arrowOffset || { dx: 0, dy: 0 };
+        const lOff = sf._labelOffset || { dx: 0, dy: 0 };
+        return <SpokeForceArrow key={sf.id} nodeX={pos.x} nodeY={pos.y} nodeRadius={pos.radius}
+          direction={sf.direction} label={sf.label} style={sf.style} strength={sf.strength}
+          position={sf.position} length={sf.length} labelSide={sf.labelSide} showLabel={false}
+          labelFontSize={eh?.fontSizes?.arrowLabel || 9}
+          arrowDx={aOff.dx} arrowDy={aOff.dy} labelDx={lOff.dx} labelDy={lOff.dy}
+          onArrowMouseDown={e => eh?.startSpokeForceDrag(e, sf.id, aOff)} />;
+      })}
+
+      {/* Uncertainty markers */}
+      {scene.uncertainties.map(u => {
+        const pos = posMap.get(u.stakeholder);
+        if (!pos) return null;
+        return <UncertaintyMarker key={u.id} x={pos.x + (u.offset?.x||0)} y={pos.y + (u.offset?.y||0)} type={u.type} size={u.size} />;
+      })}
+
+      {/* Annotations */}
+      {showAnnotations && scene.annotations.map(a => {
+        const ct = a.connectTo ? posMap.get(a.connectTo) : null;
+        const st = STYLE_MAP[a.style] || STYLE_MAP.secondary;
+        const textW = a.text.length * ((a.fontSize || 10) * 0.5);
+        const anchor = a.textAnchor || 'middle';
+        const centerX = anchor === 'end' ? a.position.x - textW / 2 : anchor === 'start' ? a.position.x + textW / 2 : a.position.x;
+        return (
+          <g key={a.id} opacity={st.opacity} style={{ cursor: 'grab' }}
+            onMouseDown={e => eh?.startDrag(e, 'annotation', a.id, { dx: 0, dy: 0 })}>
+            {ct && <line x1={centerX} y1={a.position.y} x2={ct.x} y2={ct.y} stroke="#c0c0c0" strokeWidth={0.75} strokeDasharray="3,2" />}
+            <text x={a.position.x} y={a.position.y} textAnchor={anchor} dominantBaseline="central" fontSize={a.fontSize || 10} fontFamily={CHAPTER_FONT} fontWeight={st.weight} fill={st.color}
+              onDoubleClick={e => { e.stopPropagation(); eh?.startTextEdit('annotation', a.id, a.text, e.target, a.fontSize || 10, st.weight, anchor); }}>{a.text}</text>
+          </g>
+        );
+      })}
+
+      {/* Callout box */}
+      {showAnnotations && scene.callout && (
+        <TextCalloutBox lines={scene.callout.lines}
+          x={scene.callout.position.x + (scene._calloutOffset?.dx || 0)}
+          y={scene.callout.position.y + (scene._calloutOffset?.dy || 0)}
+          width={scene.callout.width}
+          onMouseDown={e => eh?.startDrag(e, 'callout', null, scene._calloutOffset || { dx: 0, dy: 0 })} />
+      )}
+
+      {/* Spoke force label overlay — rendered last so labels are never occluded by later-layer pill backgrounds */}
+      {showAnnotations && scene.spokeForces && scene.spokeForces.map(sf => {
+        const pos = posMap.get(sf.stakeholder);
+        if (!pos) return null;
+        const layerVis = sf.layer === 'base' ? 'active' : scene.layers[sf.layer];
+        if (layerVis === 'hidden') return null;
+        const op = { active: 1, faded: 0.25, projected: 0.7 }[layerVis] || 1;
+        const aOff = sf._arrowOffset || { dx: 0, dy: 0 };
+        const lOff = sf._labelOffset || { dx: 0, dy: 0 };
+        // Replicate SpokeForceArrow label math using module constants
+        const sfCX = CX, sfCY = CY;
+        const sdx = pos.x - sfCX, sdy = pos.y - sfCY;
+        const sDist = Math.sqrt(sdx * sdx + sdy * sdy);
+        if (sDist === 0) return null;
+        const sux = sdx / sDist, suy = sdy / sDist;
+        const spokeStart = FULCRUM_RADIUS, spokeEnd = sDist - pos.radius;
+        const spokeLength = spokeEnd - spokeStart;
+        if (spokeLength <= 0) return null;
+        const arrowCenter = spokeStart + spokeLength * sf.position;
+        const perpX = -suy, perpY = sux;
+        const side = sf.labelSide === 'right' ? 1 : -1;
+        const baseLx = sfCX + sux * arrowCenter + perpX * 14 * side + aOff.dx;
+        const baseLy = sfCY + suy * arrowCenter + perpY * 14 * side + aOff.dy;
+        const lx = baseLx + lOff.dx, ly = baseLy + lOff.dy;
+        const lw = sf.label.length * 5.5 + 14;
+        const color = sf.style === 'solid' ? '#505050' : sf.style === 'dashed' ? '#707070' : '#909090';
+        return (
+          <g key={'lbl-overlay-'+sf.id} opacity={op}>
+            <rect x={lx - lw/2} y={ly - 7} width={lw} height={14} rx={3} fill="white" stroke="none" />
+            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central"
+              fontSize={eh?.fontSizes?.arrowLabel || 9} fontFamily={CHAPTER_FONT} fontWeight="500" fill={color}
+              style={{ cursor: 'pointer' }}
+              onDoubleClick={e => eh?.startTextEdit('spokeForceLabel', sf.id, sf.label, e.target, eh?.fontSizes?.arrowLabel || 9, 500, 'middle')}
+              onMouseDown={e => eh?.startDrag(e, 'spokeForceLabel', sf.id, lOff)}>{sf.label}</text>
+          </g>
+        );
+      })}
+
+      {/* Stakeholder labels — rendered last so they're never covered by spoke force pills */}
+      {showLabels && vis.map(s => {
+        const pos = posMap.get(s.key);
+        const angle = s.angle ?? ANGLES[s.key];
+        const name = s.labelOverride || s.key.charAt(0).toUpperCase() + s.key.slice(1);
+        let lx = pos.x, ly = pos.y, ta = 'middle';
+        if (angle > 60 && angle < 120) { ly = pos.y - pos.radius - 16; }
+        else if (angle >= 0 && angle <= 60) { lx = pos.x + pos.radius + 10; ly = pos.y - 8; ta = 'start'; }
+        else if (angle < 0 && angle >= -90) { lx = pos.x + pos.radius + 10; ly = pos.y + 4; ta = 'start'; }
+        else if (angle < -90) { lx = pos.x - pos.radius - 10; ly = pos.y + 4; ta = 'end'; }
+        else { lx = pos.x - pos.radius - 10; ly = pos.y - 8; ta = 'end'; }
+        const off = s._labelOffset || { dx: 0, dy: 0 };
+        lx += off.dx; ly += off.dy;
+        return (
+          <g key={'l-'+s.key} style={{ cursor: 'grab' }} opacity={s.ghosted ? 0.35 : 1}
+            onMouseDown={e => eh?.startDrag(e, 'stakeholderLabel', s.key, off)}>
+            <text x={lx} y={ly} textAnchor={ta} fontSize={eh?.fontSizes?.label || 12} fontFamily={CHAPTER_FONT} fontWeight="600" fill="#171717"
+              onDoubleClick={e => { e.stopPropagation(); eh?.startTextEdit('stakeholderLabel', s.key, name, e.target, eh?.fontSizes?.label || 12, 600, ta); }}>{name}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function SeesawScene({ scene, fillMode, eh }) {
+  const left = scene.stakeholders.find(s => s.seesawSide === 'left');
+  const right = scene.stakeholders.find(s => s.seesawSide === 'right');
+  if (!left || !right) return null;
+  return (
+    <LiteralSeesaw fillMode={fillMode} eh={eh} showMotion={true}
+      leftNode={{ stakeholderKey: left.key, fillTier: impactToTier(left.impact), radius: impactToRadius(left.impact), label: left.labelOverride || 'Providers', sublabel: left.sublabel }}
+      rightNode={{ stakeholderKey: right.key, fillTier: impactToTier(right.impact), radius: impactToRadius(right.impact), label: right.labelOverride || 'Payers', sublabel: right.sublabel }}
+    />
+  );
+}
+
+function ZoomedPairScene({ scene, fillMode, showAnnotations, eh }) {
+  const payer = scene.stakeholders.find(s => s.key === 'payers');
+  const provider = scene.stakeholders.find(s => s.key === 'providers');
+  const patient = scene.stakeholders.find(s => s.key === 'patients');
+  if (!payer || !provider) return null;
+
+  const payR = Math.max(35, impactToRadius(payer.impact)), provR = Math.max(35, impactToRadius(provider.impact));
+  const posMap = new Map();
+  posMap.set('payers', { x: 200, y: 260, radius: payR });
+  posMap.set('providers', { x: 600, y: 260, radius: provR });
+  if (patient) posMap.set('patients', { x: 400, y: 400, radius: Math.max(35, impactToRadius(patient.impact)) });
+
+  return (
+    <g>
+      {/* Connecting line */}
+      <line x1={200 + payR + 4} y1={260} x2={600 - provR - 4} y2={260} stroke="#c0c0c0" strokeWidth="1" strokeDasharray="6,4" />
+
+      {/* Payer */}
+      <StakeholderNode stakeholderKey="payers" x={200} y={260} radius={payR} fillTier={impactToTier(payer.impact)} fillMode={fillMode} />
+      <text x={200} y={260-payR-16} textAnchor="middle" fontSize="14" fontFamily={CHAPTER_FONT} fontWeight="600" fill="#171717" style={{ cursor: 'pointer' }}
+        onDoubleClick={e => eh?.startTextEdit('stakeholderLabel', 'payers', payer.labelOverride || 'Payers', e.target, 14, 600, 'middle')}>
+        {payer.labelOverride || 'Payers'}</text>
+
+      {/* Provider */}
+      <StakeholderNode stakeholderKey="providers" x={600} y={260} radius={provR} fillTier={impactToTier(provider.impact)} fillMode={fillMode} />
+      <text x={600} y={260-provR-16} textAnchor="middle" fontSize="14" fontFamily={CHAPTER_FONT} fontWeight="600" fill="#171717" style={{ cursor: 'pointer' }}
+        onDoubleClick={e => eh?.startTextEdit('stakeholderLabel', 'providers', provider.labelOverride || 'Providers', e.target, 14, 600, 'middle')}>
+        {provider.labelOverride || 'Providers'}</text>
+
+      {/* Patient at bottom */}
+      {patient && (
+        <g>
+          <line x1={400} y1={400-impactToRadius(patient.impact)-4} x2={400} y2={260} stroke="#d0d0d0" strokeWidth="0.75" strokeDasharray="4,3" />
+          <StakeholderNode stakeholderKey="patients" x={400} y={400} radius={impactToRadius(patient.impact)} fillTier={impactToTier(patient.impact)} fillMode={fillMode} />
+          <text x={400} y={400+impactToRadius(patient.impact)+14} textAnchor="middle" fontSize="11" fontFamily={CHAPTER_FONT} fontWeight="500" fill="#707070" style={{ cursor: 'pointer' }}
+            onDoubleClick={e => eh?.startTextEdit('stakeholderLabel', 'patients', 'Patients', e.target, 11, 500, 'middle')}>Patients</text>
+        </g>
+      )}
+
+      {/* Force arrows */}
+      {scene.forceArrows.map(a => {
+        const ep = resolveArrow(a, posMap);
+        if (!ep) return null;
+        const lOff = a._labelOffset || { dx: 0, dy: 0 };
+        return (
+          <g key={a.id}
+            onMouseEnter={() => eh?.setHoveredArrow(a.id)}
+            onMouseLeave={() => eh?.setHoveredArrow(null)}>
+            <ForceArrow {...ep} label={a.label} style={a.style} strength={a.strength} curveOffset={a.curveOffset || 50} showLabel={showAnnotations}
+              labelDx={lOff.dx} labelDy={lOff.dy}
+              onLabelDblClick={e => eh?.startTextEdit('arrowLabel', a.id, a.label, e.target, 9, 500, 'middle')}
+              onLabelMouseDown={e => eh?.startDrag(e, 'arrowLabel', a.id, lOff)} />
+            {eh?.hoveredArrow === a.id && (
+              <CurveHandle fromX={ep.fromX} fromY={ep.fromY} toX={ep.toX} toY={ep.toY} curveOffset={a.curveOffset || 50}
+                onMouseDown={e => eh?.startCurveDrag(e, a.id, ep.fromX, ep.fromY, ep.toX, ep.toY, a.curveOffset || 30)} />
+            )}
+          </g>
+        );
+      })}
+
+      {/* Uncertainty markers */}
+      {scene.uncertainties.map(u => {
+        const pos = posMap.get(u.stakeholder);
+        if (!pos) return null;
+        return <UncertaintyMarker key={u.id} x={pos.x + (u.offset?.x||0)} y={pos.y + (u.offset?.y||0)} type={u.type} size={u.size} />;
+      })}
+
+      {/* Annotations */}
+      {showAnnotations && scene.annotations?.map(a => (
+        <g key={a.id} style={{ cursor: 'grab' }}
+          onMouseDown={e => eh?.startDrag(e, 'annotation', a.id, { dx: 0, dy: 0 })}>
+          <text x={a.position.x} y={a.position.y} textAnchor="middle" dominantBaseline="central" fontSize={a.fontSize || 10} fontFamily={CHAPTER_FONT} fontWeight="400" fill="#505050" style={{ cursor: 'pointer' }}
+            onDoubleClick={e => { e.stopPropagation(); eh?.startTextEdit('annotation', a.id, a.text, e.target, a.fontSize || 10, 400, 'middle'); }}>{a.text}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ─── Main App ───────────────────────────────────────────────────────────
+
+// ─── TextEditOverlay ─────────────────────────────────────────────────────
+
+function TextEditOverlay({ editing, containerRef, onChange, onCommit, onCancel }) {
+  const inputRef = useRef(null);
+  useEffect(() => { if (inputRef.current) { inputRef.current.focus(); inputRef.current.select(); } }, [editing]);
+  if (!editing || !containerRef.current) return null;
+  const cr = containerRef.current.getBoundingClientRect();
+  const r = editing.rect;
+  return (
+    <input ref={inputRef} value={editing.value}
+      onChange={e => onChange(e.target.value)}
+      onBlur={() => onCommit()}
+      onKeyDown={e => { if (e.key === 'Enter') onCommit(); if (e.key === 'Escape') onCancel(); }}
+      style={{
+        position: 'absolute', left: r.left - cr.left - 4, top: r.top - cr.top - 2,
+        width: Math.max(r.width + 40, 100), height: r.height + 6,
+        fontSize: editing.fontSize || 12, fontFamily: "'IBM Plex Sans', sans-serif",
+        fontWeight: editing.fontWeight || 400, border: '2px solid #4a90d9', borderRadius: 2,
+        padding: '0 4px', background: 'white', outline: 'none', zIndex: 1000,
+        textAlign: editing.textAnchor === 'end' ? 'right' : editing.textAnchor === 'start' ? 'left' : 'center',
+      }}
+    />
+  );
+}
+
+// ─── CurveHandle ─────────────────────────────────────────────────────────
+
+function CurveHandle({ fromX, fromY, toX, toY, curveOffset, onMouseDown }) {
+  const midX = (fromX + toX) / 2, midY = (fromY + toY) / 2;
+  const dx = toX - fromX, dy = toY - fromY, len = Math.sqrt(dx*dx + dy*dy);
+  if (len === 0) return null;
+  const nx = -dy / len, ny = dx / len;
+  const cx = midX + nx * (curveOffset || 0), cy = midY + ny * (curveOffset || 0);
+  return (
+    <circle cx={cx} cy={cy} r={6} fill="rgba(74,144,217,0.3)" stroke="#4a90d9" strokeWidth={1.5}
+      style={{ cursor: 'grab' }} onMouseDown={onMouseDown} />
+  );
+}
+
+// ─── Main App ───────────────────────────────────────────────────────────
+
+function App() {
+  const svgRef = useRef(null);
+  const svgContainerRef = useRef(null);
+  const [activeScene, setActiveScene] = useState(0);
+  const [fillMode, setFillMode] = useState('stipple');
+  const [showLabels, setShowLabels] = useState(true);
+  const [showAnnotations, setShowAnnotations] = useState(true);
+  const [exportSizeKey, setExportSizeKey] = useState('medium');
+
+  // Font size controls (multipliers)
+  const [fontSizes, setFontSizes] = useState({ title: 22, subtitle: 13, label: 12, sublabel: 9, annotation: 9, arrowLabel: 9 });
+
+  // Interactive editing state
+  const [overrides, setOverrides] = useState(loadOverrides);
+  const [editingText, setEditingText] = useState(null);
+  const [dragCandidate, setDragCandidate] = useState(null);
+  const [dragging, setDragging] = useState(null);
+  const [hoveredArrow, setHoveredArrow] = useState(null);
+  const [curveDragging, setCurveDragging] = useState(null);
+  const [spokeForceDragging, setSpokeForceDragging] = useState(null);
+  const [selectedGhost, setSelectedGhost] = useState(null);
+  const saveTimer = useRef(null);
+
+  // Persist overrides to localStorage
+  useEffect(() => { clearTimeout(saveTimer.current); saveTimer.current = setTimeout(() => saveOverrides(overrides), 500); }, [overrides]);
+  // Dismiss editing on scene switch
+  useEffect(() => { setEditingText(null); setDragging(null); setDragCandidate(null); setSelectedGhost(null); }, [activeScene]);
+
+  const EXPORT_SIZES = {
+    small: { width: 533, height: 400, label: 'Small (533\u00d7400)' },
+    medium: { width: 800, height: 600, label: 'Medium (800\u00d7600)' },
+    large: { width: 1067, height: 800, label: 'Large (1067\u00d7800)' },
+    print: { width: 1600, height: 1200, label: 'Print (1600\u00d71200)' },
+  };
+
+  const scene = getEffectiveScene(SCENES[activeScene], overrides[activeScene]);
+  const hasOverrides = !!overrides[activeScene];
+  const exportSize = EXPORT_SIZES[exportSizeKey];
+
+  // Dynamic SVG height based on caption length
+  const svgHeight = React.useMemo(() => {
+    if (!scene.caption) return 600;
+    const lines = wrapCaption(scene.caption, 76);
+    const captionY = scene.layout === 'seesaw' ? 410 : (scene.layout === 'zoomed-pair' ? 470 : 525);
+    const captionBottom = captionY + lines.length * 14.5 + 10;
+    return Math.max(600, captionBottom);
+  }, [scene.caption, scene.layout]);
+
+  // ─── Text editing handlers ───
+  const startTextEdit = useCallback((type, id, value, targetEl, fontSize, fontWeight, textAnchor) => {
+    const rect = targetEl.getBoundingClientRect();
+    setEditingText({ type, id, value, rect, fontSize, fontWeight, textAnchor });
+  }, []);
+
+  const commitTextEdit = useCallback(() => {
+    if (!editingText) return;
+    const { type, id, value } = editingText;
+    const pathMap = {
+      title: ['title'], subtitle: ['subtitle'],
+      stakeholderLabel: ['stakeholders', id, 'labelOverride'],
+      stakeholderSublabel: ['stakeholders', id, 'sublabel'],
+      annotation: ['annotations', id, 'text'],
+      arrowLabel: ['forceArrows', id, 'label'],
+      spokeForceLabel: ['spokeForces', id, 'label'],
+    };
+    if (pathMap[type]) doSetOverride(setOverrides, activeScene, pathMap[type], value);
+    setEditingText(null);
+  }, [editingText, activeScene]);
+
+  // ─── Drag handlers ───
+  const startDrag = useCallback((e, type, id, currentOffset) => {
+    e.preventDefault(); e.stopPropagation();
+    const svgPt = screenToSVG(svgRef.current, e.clientX, e.clientY);
+    setDragCandidate({ type, id, startSVG: svgPt, startOffset: currentOffset || { dx: 0, dy: 0 } });
+  }, []);
+
+  const startCurveDrag = useCallback((e, arrowId, fromX, fromY, toX, toY, curveOffset) => {
+    e.preventDefault(); e.stopPropagation();
+    const svgPt = screenToSVG(svgRef.current, e.clientX, e.clientY);
+    setCurveDragging({ arrowId, fromX, fromY, toX, toY, startSVG: svgPt, origOffset: curveOffset || 0 });
+  }, []);
+
+  const startSpokeForceDrag = useCallback((e, sfId, currentOffset) => {
+    e.preventDefault(); e.stopPropagation();
+    const svgPt = screenToSVG(svgRef.current, e.clientX, e.clientY);
+    setSpokeForceDragging({ sfId, startSVG: svgPt, startOffset: currentOffset || { dx: 0, dy: 0 } });
+  }, []);
+
+  const handleMouseMove = useCallback((e) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    if (curveDragging) {
+      const svgPt = screenToSVG(svg, e.clientX, e.clientY);
+      const { fromX, fromY, toX, toY } = curveDragging;
+      const midX = (fromX+toX)/2, midY = (fromY+toY)/2;
+      const dx = toX-fromX, dy = toY-fromY, len = Math.sqrt(dx*dx+dy*dy);
+      if (len === 0) return;
+      const nx = -dy/len, ny = dx/len;
+      const newOffset = Math.round((svgPt.x - midX) * nx + (svgPt.y - midY) * ny);
+      doSetOverride(setOverrides, activeScene, ['forceArrows', curveDragging.arrowId, 'curveOffset'], newOffset);
+      return;
+    }
+
+    if (spokeForceDragging) {
+      const svgPt = screenToSVG(svg, e.clientX, e.clientY);
+      const dx = svgPt.x - spokeForceDragging.startSVG.x + spokeForceDragging.startOffset.dx;
+      const dy = svgPt.y - spokeForceDragging.startSVG.y + spokeForceDragging.startOffset.dy;
+      doSetOverride(setOverrides, activeScene, ['spokeForces', spokeForceDragging.sfId, 'arrowOffset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      return;
+    }
+
+    if (dragCandidate && !dragging) {
+      const svgPt = screenToSVG(svg, e.clientX, e.clientY);
+      const dist = Math.hypot(svgPt.x - dragCandidate.startSVG.x, svgPt.y - dragCandidate.startSVG.y);
+      if (dist < 3) return;
+      setDragging(dragCandidate);
+      setDragCandidate(null);
+    }
+
+    if (dragging) {
+      const svgPt = screenToSVG(svg, e.clientX, e.clientY);
+      const dx = svgPt.x - dragging.startSVG.x + dragging.startOffset.dx;
+      const dy = svgPt.y - dragging.startSVG.y + dragging.startOffset.dy;
+      if (dragging.type === 'annotation') {
+        const baseA = SCENES[activeScene].annotations.find(a => a.id === dragging.id);
+        if (baseA) doSetOverride(setOverrides, activeScene, ['annotations', dragging.id, 'position'], { x: baseA.position.x + dx, y: baseA.position.y + dy });
+      } else if (dragging.type === 'stakeholderLabel') {
+        doSetOverride(setOverrides, activeScene, ['stakeholders', dragging.id, 'labelOffset'], { dx, dy });
+      } else if (dragging.type === 'arrowLabel') {
+        doSetOverride(setOverrides, activeScene, ['forceArrows', dragging.id, 'labelOffset'], { dx, dy });
+      } else if (dragging.type === 'spokeForceLabel') {
+        doSetOverride(setOverrides, activeScene, ['spokeForces', dragging.id, 'labelOffset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      } else if (dragging.type === 'title') {
+        doSetOverride(setOverrides, activeScene, ['titleOffset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      } else if (dragging.type === 'subtitle') {
+        doSetOverride(setOverrides, activeScene, ['subtitleOffset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      } else if (dragging.type === 'callout') {
+        const baseC = SCENES[activeScene].callout;
+        if (baseC) doSetOverride(setOverrides, activeScene, ['calloutOffset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      } else if (dragging.type === 'ghostNode') {
+        doSetOverride(setOverrides, activeScene, ['movementTrails', dragging.id, 'offset'], { dx: Math.round(dx), dy: Math.round(dy) });
+      }
+    }
+  }, [dragCandidate, dragging, curveDragging, spokeForceDragging, activeScene]);
+
+  const handleMouseUp = useCallback(() => {
+    setDragging(null); setDragCandidate(null); setCurveDragging(null); setSpokeForceDragging(null);
+  }, []);
+
+  const resetScene = () => { setOverrides(prev => { const n = {...prev}; delete n[activeScene]; return n; }); };
+  const resetAll = () => { setOverrides({}); localStorage.removeItem(OV_KEY); };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setActiveScene(p => Math.min(p+1, SCENES.length-1)); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); setActiveScene(p => Math.max(p-1, 0)); }
+  };
+
+  const doExportPNG = (sz, filename) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const canvas = document.createElement('canvas');
+    canvas.width = sz.width; canvas.height = sz.height;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, sz.width, sz.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      a.click();
+    };
+    img.src = url;
+  };
+
+  const doExportSVG = (filename) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePNG = () => { setEditingText(null); setTimeout(() => doExportPNG(exportSize, `${scene.id}_${scene.title.toLowerCase().replace(/[^a-z0-9]+/g,'_')}.png`), 50); };
+  const handleSVG = () => { setEditingText(null); setTimeout(() => doExportSVG(`${scene.id}_${scene.title.toLowerCase().replace(/[^a-z0-9]+/g,'_')}.svg`), 50); };
+
+  const titleY = scene.layout === 'seesaw' ? 60 : 40;
+
+  const removeMovementTrail = useCallback((trailId) => {
+    doSetOverride(setOverrides, activeScene, ['movementTrails', trailId, 'hidden'], true);
+  }, [activeScene]);
+
+  const eh = { startTextEdit, startDrag, hoveredArrow, setHoveredArrow, startCurveDrag, startSpokeForceDrag, fontSizes, removeMovementTrail, selectedGhost, setSelectedGhost };
+
+  const renderScene = () => {
+    if (scene.layout === 'seesaw') return <SeesawScene scene={scene} fillMode={fillMode} eh={eh} />;
+    if (scene.layout === 'zoomed-pair') return <ZoomedPairScene scene={scene} fillMode={fillMode} showAnnotations={showAnnotations} eh={eh} />;
+    return <PentagonScene scene={scene} fillMode={fillMode} showLabels={showLabels} showAnnotations={showAnnotations} eh={eh} />;
+  };
+
+  return (
+    <div onKeyDown={handleKeyDown} tabIndex={0} style={{ outline: 'none', maxWidth: 1100, margin: '0 auto' }}>
+      <header style={{ marginBottom: 16, textAlign: 'center' }}>
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: '#171717', margin: '0 0 4px', letterSpacing: '-0.02em' }}>Chapter Visuals</h1>
+        <p style={{ fontSize: 13, color: '#707070', margin: 0 }}>The Five-Way Seesaw &mdash; 9 Progressive Visualizations</p>
+      </header>
+
+      {/* Scene tabs */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginBottom: 16 }}>
+        {SCENES.map((s, i) => (
+          <button key={s.id} onClick={() => setActiveScene(i)} title={s.title}
+            style={{ width: 36, height: 36, border: i===activeScene ? '2px solid #171717' : '1px solid #d0d0d0', borderRadius: 6,
+              backgroundColor: i===activeScene ? '#171717' : '#fff', color: i===activeScene ? '#fff' : '#505050',
+              fontSize: 14, fontWeight: i===activeScene ? 700 : 500, fontFamily: "'IBM Plex Mono', monospace", cursor: 'pointer', position: 'relative' }}>
+            {s.id}
+            {overrides[i] && <span style={{ position: 'absolute', top: 2, right: 2, width: 6, height: 6, borderRadius: 3, backgroundColor: '#4a90d9' }} />}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+        {/* SVG */}
+        <div ref={svgContainerRef} style={{ flex: 1, backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12, display: 'flex', justifyContent: 'center', position: 'relative' }}>
+          <svg ref={svgRef} width="800" height={svgHeight} viewBox={`0 0 800 ${svgHeight}`}
+            style={{ overflow: 'visible', maxWidth: '100%', height: 'auto' }}
+            onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+            <StipplePatterns />
+            <rect x="0" y="0" width="800" height={svgHeight} fill="#ffffff" onClick={() => setSelectedGhost(null)} />
+            <text x={400 + (scene._titleOffset?.dx || 0)} y={titleY + (scene._titleOffset?.dy || 0)} textAnchor="middle" fontSize={fontSizes.title} fontFamily={CHAPTER_FONT} fontWeight="700" fill="#171717" letterSpacing="-0.02em" style={{ cursor: 'grab' }}
+              onDoubleClick={e => startTextEdit('title', null, scene.title, e.target, fontSizes.title, 700, 'middle')}
+              onMouseDown={e => startDrag(e, 'title', null, scene._titleOffset || { dx: 0, dy: 0 })}>{scene.title}</text>
+            <text x={400 + (scene._subtitleOffset?.dx || 0)} y={titleY+18 + (scene._subtitleOffset?.dy || 0)} textAnchor="middle" fontSize={fontSizes.subtitle} fontFamily={CHAPTER_FONT} fontWeight="400" fill="#707070" style={{ cursor: 'grab' }}
+              onDoubleClick={e => startTextEdit('subtitle', null, scene.subtitle, e.target, fontSizes.subtitle, 400, 'middle')}
+              onMouseDown={e => startDrag(e, 'subtitle', null, scene._subtitleOffset || { dx: 0, dy: 0 })}>{scene.subtitle}</text>
+            <line x1={200} y1={titleY+30} x2={600} y2={titleY+30} stroke="#e0e0e0" strokeWidth="0.5" />
+            {renderScene()}
+            {scene.caption && (() => {
+              const lines = wrapCaption(scene.caption, 76);
+              const captionY = scene.layout === 'seesaw' ? 410 : (scene.layout === 'zoomed-pair' ? 470 : 525);
+              return lines.map((line, i) => (
+                <text key={i} x={200} y={captionY + i * 14.5} textAnchor="start" fontSize="10.5" fontFamily={CHAPTER_FONT} fontWeight={i === 0 ? undefined : "400"} fill="#505050">
+                  {i === 0 ? <>
+                    <tspan fontWeight="700" fill="#303030">{line.match(/^Figure \d+\./)?.[0] || ''}</tspan>
+                    <tspan>{line.replace(/^Figure \d+\./, '')}</tspan>
+                  </> : line}
+                </text>
+              ));
+            })()}
+          </svg>
+          <TextEditOverlay editing={editingText} containerRef={svgContainerRef}
+            onChange={v => setEditingText(p => ({...p, value: v}))}
+            onCommit={commitTextEdit}
+            onCancel={() => setEditingText(null)} />
+        </div>
+
+        {/* Controls */}
+        <div style={{ width: 220, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#909090', marginBottom: 6 }}>Scene {scene.id} of {SCENES.length}</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: '#171717', marginBottom: 4 }}>{scene.title}</div>
+            <div style={{ fontSize: 11, color: '#707070', lineHeight: '1.4' }}>{scene.description}</div>
+          </div>
+
+          <div style={{ backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#909090', marginBottom: 8 }}>Display</div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#303030', marginBottom: 6, cursor: 'pointer' }}>
+              <input type="checkbox" checked={showLabels} onChange={e => setShowLabels(e.target.checked)} /> Labels
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#303030', marginBottom: 6, cursor: 'pointer' }}>
+              <input type="checkbox" checked={showAnnotations} onChange={e => setShowAnnotations(e.target.checked)} /> Annotations
+            </label>
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 11, color: '#707070', marginBottom: 4 }}>Fill style</div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                {['stipple', 'solid'].map(mode => (
+                  <button key={mode} onClick={() => setFillMode(mode)}
+                    style={{ flex: 1, padding: '4px 8px', border: fillMode===mode ? '1.5px solid #171717' : '1px solid #d0d0d0', borderRadius: 4,
+                      backgroundColor: fillMode===mode ? '#f0f0f0' : '#fff', fontSize: 11, fontWeight: fillMode===mode ? 600 : 400,
+                      color: '#303030', cursor: 'pointer', textTransform: 'capitalize' }}>
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Font size controls */}
+          <div style={{ backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#909090', marginBottom: 8 }}>Font Sizes</div>
+            {[
+              { key: 'title', label: 'Title', min: 14, max: 32, step: 1 },
+              { key: 'subtitle', label: 'Subtitle', min: 8, max: 20, step: 1 },
+              { key: 'label', label: 'Labels', min: 8, max: 18, step: 1 },
+              { key: 'sublabel', label: 'Sublabels', min: 6, max: 14, step: 1 },
+              { key: 'arrowLabel', label: 'Arrows', min: 6, max: 14, step: 1 },
+              { key: 'annotation', label: 'Notes', min: 6, max: 14, step: 1 },
+            ].map(({ key, label, min, max, step }) => (
+              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                <span style={{ fontSize: 10, color: '#707070', width: 52, flexShrink: 0 }}>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={fontSizes[key]}
+                  onChange={e => setFontSizes(p => ({...p, [key]: Number(e.target.value)}))}
+                  style={{ flex: 1, height: 14 }} />
+                <span style={{ fontSize: 10, color: '#505050', width: 20, textAlign: 'right' }}>{fontSizes[key]}</span>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#909090', marginBottom: 8 }}>Export</div>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ fontSize: 11, color: '#707070', marginBottom: 4 }}>Size</div>
+              <select value={exportSizeKey} onChange={e => setExportSizeKey(e.target.value)}
+                style={{ width: '100%', padding: '4px 6px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Sans', sans-serif", backgroundColor: '#fff' }}>
+                {Object.entries(EXPORT_SIZES).map(([k,v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+              <button onClick={handlePNG} style={{ flex: 1, padding: '6px 8px', border: '1px solid #d0d0d0', borderRadius: 4, backgroundColor: '#fff', fontSize: 11, fontWeight: 500, cursor: 'pointer', color: '#303030' }}>PNG</button>
+              <button onClick={handleSVG} style={{ flex: 1, padding: '6px 8px', border: '1px solid #d0d0d0', borderRadius: 4, backgroundColor: '#fff', fontSize: 11, fontWeight: 500, cursor: 'pointer', color: '#303030' }}>SVG</button>
+            </div>
+          </div>
+
+          {/* Reset controls */}
+          {hasOverrides && (
+            <div style={{ backgroundColor: '#fff', border: '1px solid #e0e0e0', borderRadius: 8, padding: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#909090', marginBottom: 8 }}>Edits</div>
+              <button onClick={resetScene} style={{ width: '100%', padding: '6px 8px', border: '1px solid #d0d0d0', borderRadius: 4, backgroundColor: '#fff', fontSize: 11, fontWeight: 500, cursor: 'pointer', color: '#303030', marginBottom: 4 }}>Reset This Scene</button>
+              <button onClick={resetAll} style={{ width: '100%', padding: '6px 8px', border: '1px solid #d0d0d0', borderRadius: 4, backgroundColor: '#fff', fontSize: 11, fontWeight: 500, cursor: 'pointer', color: '#909090' }}>Reset All Scenes</button>
+            </div>
+          )}
+
+          <div style={{ fontSize: 10, color: '#b0b0b0', textAlign: 'center' }}>
+            Arrow keys to navigate &bull; Double-click to edit text &bull; Drag anything to reposition &bull; Hover ghost nodes to remove
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
